@@ -51,17 +51,17 @@ public class WarpPrice {
         if (state.getBlock() instanceof TrapDoorBlock)
             return WarpPrice.getPrice(distance, ConfigRegistry.WARP_TRAPDOOR_XP_PRICE_MULTIPLIER.get(), ConfigRegistry.WARP_TRAPDOOR_FUEL_PRICE_MULTIPLIER.get());
         if (state.getBlock() instanceof WarpPipeBlock)
-            return WarpPrice.getPrice(distance, ConfigRegistry.WARP_PIPE_XP_PRICE_MULTIPLIER.get(), ConfigRegistry.WARP_PIPE_FUEL_PRICE_MULTIPLIER.get());
+            return WarpPrice.getPipePrice(distance);
         return FREE;
     }
 
     public static boolean hasConfigPipePrice() {
-        return ConfigRegistry.WARP_PIPE_XP_PRICE_MULTIPLIER.get() > 0.0 || ConfigRegistry.WARP_PIPE_FUEL_PRICE_MULTIPLIER.get() > 0.0;
+        return ConfigRegistry.DISABLE_PIPE_PRICES.get() || ConfigRegistry.WARP_PIPE_XP_PRICE_MULTIPLIER.get() > 0.0
+                || ConfigRegistry.WARP_PIPE_FUEL_PRICE_MULTIPLIER.get() > 0.0;
     }
 
     public static Price getConfigPipePrice(Level level, BlockPos source, @Nullable BlockPos destination) {
-        return WarpPrice.getPrice(WarpPrice.getDistance(level, source, destination),
-                ConfigRegistry.WARP_PIPE_XP_PRICE_MULTIPLIER.get(), ConfigRegistry.WARP_PIPE_FUEL_PRICE_MULTIPLIER.get());
+        return WarpPrice.getPipePrice(WarpPrice.getDistance(level, source, destination));
     }
 
     public static Price getEntityPrice(Level level, BlockPos source, @Nullable BlockPos destination, boolean isPainting) {
@@ -310,5 +310,12 @@ public class WarpPrice {
         if (level >= 30)
             return 112 + (level - 30) * 9;
         return level >= 15 ? 37 + (level - 15) * 5 : 7 + level * 2;
+    }
+
+    private static Price getPipePrice(double distance) {
+        if (ConfigRegistry.DISABLE_PIPE_PRICES.get())
+            return FREE;
+        return WarpPrice.getPrice(distance, ConfigRegistry.WARP_PIPE_XP_PRICE_MULTIPLIER.get(),
+                ConfigRegistry.WARP_PIPE_FUEL_PRICE_MULTIPLIER.get());
     }
 }

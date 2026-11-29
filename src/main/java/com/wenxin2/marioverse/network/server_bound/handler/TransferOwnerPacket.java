@@ -31,7 +31,7 @@ public class TransferOwnerPacket {
                     return;
 
                 menu.getAccess().execute((level, pos) -> {
-                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canManagePayments(player))
+                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
                         return;
 
                     MinecraftServer server = player.server;
@@ -66,7 +66,7 @@ public class TransferOwnerPacket {
     }
 
     private static void transferPipe(ServerPlayer player, Level level, BlockPos pos, GameProfile newOwner) {
-        if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canManagePayments(player))
+        if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
             return;
 
         Component newOwnerName = Component.literal(newOwner.getName());

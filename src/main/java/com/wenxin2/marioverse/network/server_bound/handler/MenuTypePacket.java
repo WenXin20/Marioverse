@@ -38,7 +38,7 @@ public class MenuTypePacket {
                         if (level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) {
                             int menuType = Mth.clamp(payload.menuTypeID(), WarpPipeMenu.WARP_PIPE_TAB, WarpPipeMenu.PAYMENTS_TAB);
 
-                            if (menuType != WarpPipeMenu.PAYMENTS_TAB || pipeBE.canManagePayments(player))
+                            if (menuType != WarpPipeMenu.PAYMENTS_TAB || pipeBE.canAccessPayments(player))
                                 pipeBE.setMenuType(menuType);
                         }
                     });

@@ -21,7 +21,7 @@ public class PaymentsPacket {
                     return;
 
                 menu.getAccess().execute((level, pos) -> {
-                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canManagePayments(player))
+                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
                         return;
 
                     switch (payload.action()) {

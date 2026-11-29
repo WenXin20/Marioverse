@@ -129,6 +129,8 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue DISABLE_JUMP_SOUND;
     public static ModConfigSpec.BooleanValue DISABLE_MARIOVERSE_TABS;
     public static ModConfigSpec.BooleanValue DISABLE_MOB_MASKS;
+    public static ModConfigSpec.BooleanValue DISABLE_PAYMENTS_TAB;
+    public static ModConfigSpec.BooleanValue DISABLE_PIPE_PRICES;
     public static ModConfigSpec.BooleanValue DISABLE_PLAYER_WARP_DISRUPTING;
     public static ModConfigSpec.BooleanValue DISABLE_REWARD_PARTICLES;
     public static ModConfigSpec.BooleanValue DISABLE_TEXT;
@@ -416,31 +418,10 @@ public class ConfigRegistry {
                     .comment("Disable reward particles when squashing enemies.")
                     .comment("§9[Default: false]")
                     .define("disable_reward_particles", false);
-            DISABLE_TEXT = BUILDER.translation("configuration.marioverse.disable_text")
-                    .comment("Disable text rendering on pipes.")
-                    .comment("§9[Default: false]")
-                    .define("disable_text", false);
-            DISABLE_WARP_COOLDOWN_PARTICLES = BUILDER.translation("configuration.marioverse.disable_warp_cooldown_particles")
-                    .comment("Disable the smoke particles at warp pipe entrances while on warp cooldown.")
-                    .comment("§9[Default: false]")
-                    .define("disable_warp_cooldown_particles", false);
             DISPLAY_BUTTON_TOOLTIP = BUILDER.translation("configuration.marioverse.display_button_tooltip")
                     .comment("Display \"ticks to stay pressed\" on button tooltips.")
                     .comment("§9[Default: true]")
                     .define("display_button_tooltip", true);
-            LIFETIME_PANEL_ITEM = BUILDER.translation("configuration.marioverse.lifetime_panel_item")
-                    .comment("The item icon displayed in the Warp Pipe's lifetime earnings panel.")
-                    .comment("Leave blank to use the lifetime payments icon.")
-                    .comment("§9[Default: \"\"]")
-                    .define("lifetime_panel_item", "", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
-            WARP_PIPE_OWNER_HEAD_X = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_x")
-                    .comment("The horizontal position of the owner's head in the payments tab, relative to the GUI.")
-                    .comment("§9[Default: 182]")
-                    .defineInRange("warp_pipe_owner_head_x", 182, -10000, 10000);
-            WARP_PIPE_OWNER_HEAD_Y = BUILDER.translation("configuration.marioverse.owner_head_y")
-                    .comment("The vertical position of the owner's head in the payments tab, relative to the GUI.")
-                    .comment("§9[Default: 4]")
-                    .defineInRange("owner_head_y", 4, -10000, 10000);
             RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
                     .comment("Render the 1-Up on the player or mobs when in an Accessory slot.")
                     .comment("§9[Default: true]")
@@ -454,6 +435,30 @@ public class ConfigRegistry {
                     .comment("§cRequires \"Warp Cooldown Message\"")
                     .comment("§9[Default: false]")
                     .define("warp_cooldown_message_with_ticks", false);
+
+            BUILDER.push(CATEGORY_WARP_PIPES);
+                DISABLE_TEXT = BUILDER.translation("configuration.marioverse.disable_text")
+                        .comment("Disable text rendering on pipes.")
+                        .comment("§9[Default: false]")
+                        .define("disable_text", false);
+                DISABLE_WARP_COOLDOWN_PARTICLES = BUILDER.translation("configuration.marioverse.disable_warp_cooldown_particles")
+                        .comment("Disable the smoke particles at warp pipe entrances while on warp cooldown.")
+                        .comment("§9[Default: false]")
+                        .define("disable_warp_cooldown_particles", false);
+                LIFETIME_PANEL_ITEM = BUILDER.translation("configuration.marioverse.lifetime_panel_item")
+                        .comment("The item icon displayed in the Warp Pipe's lifetime earnings panel.")
+                        .comment("Leave blank to use the lifetime payments icon.")
+                        .comment("§9[Default: \"\"]")
+                        .define("lifetime_panel_item", "", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
+                WARP_PIPE_OWNER_HEAD_X = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_x")
+                        .comment("The horizontal position of the owner's head in the payments tab, relative to the GUI.")
+                        .comment("§9[Default: 182]")
+                        .defineInRange("warp_pipe_owner_head_x", 182, -10000, 10000);
+                WARP_PIPE_OWNER_HEAD_Y = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_y")
+                        .comment("The vertical position of the owner's head in the payments tab, relative to the GUI.")
+                        .comment("§9[Default: 4]")
+                        .defineInRange("warp_pipe_owner_head_y", 4, -10000, 10000);
+            BUILDER.pop();
         BUILDER.pop();
 
         BUILDER.push(CATEGORY_COMMON);
@@ -884,6 +889,15 @@ public class ConfigRegistry {
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_PIPES);
+                    DISABLE_PAYMENTS_TAB = BUILDER.translation("configuration.marioverse.disable_payments_tab")
+                            .comment("Disables the payments tab, including collecting, automating, and bottling payments, and transferring ownership.")
+                            .comment("Players are still charged and earnings are still saved unless prices are also disabled.")
+                            .comment("§9[Default: false]")
+                            .define("disable_payments_tab", false);
+                    DISABLE_PIPE_PRICES = BUILDER.translation("configuration.marioverse.disable_pipe_prices")
+                            .comment("Makes all warp pipes free, ignoring pipe prices and price multipliers.")
+                            .comment("§9[Default: false]")
+                            .define("disable_pipe_prices", false);
                     REQUIRE_CONNECTED_PIPES = BUILDER.translation("configuration.marioverse.require_connected_pipes")
                             .comment("Only teleport to a linked warp pipe connected to the destination pipe by pipes of the same color. Pipe Junctions can connect pipes of different colors. Links between pipes and doors, trapdoors, or paintings stop working.")
                             .comment("§9[Default: false]")

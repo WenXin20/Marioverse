@@ -27,7 +27,7 @@ public class WarpPipeItemHandler implements IItemHandler {
     public ItemStack getStackInSlot(int slot) {
         if (slot == SPAWN_ITEM_SLOT)
             return this.spawnItemHandler.getStackInSlot(slot);
-        if (!this.pipeBE.isAllowAutomation() || this.pipeBE.getDepositCount() <= 0)
+        if (!this.pipeBE.canAutomatePayments() || this.pipeBE.getDepositCount() <= 0)
             return ItemStack.EMPTY;
 
         ItemStack payment = this.pipeBE.getDeposit();
@@ -45,7 +45,7 @@ public class WarpPipeItemHandler implements IItemHandler {
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         if (slot == SPAWN_ITEM_SLOT)
             return this.spawnItemHandler.extractItem(slot, amount, simulate);
-        if (!this.pipeBE.isAllowAutomation())
+        if (!this.pipeBE.canAutomatePayments())
             return ItemStack.EMPTY;
         if (simulate) {
             ItemStack stack = this.getStackInSlot(slot);

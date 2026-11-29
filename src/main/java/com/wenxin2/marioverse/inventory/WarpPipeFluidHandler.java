@@ -90,7 +90,7 @@ public class WarpPipeFluidHandler implements IFluidHandler {
 
     @Nullable
     private Fluid getXpFluid() {
-        return this.pipeBE.isAllowAutomation() ? WarpPipeFluidHandler.getExperienceFluid() : null;
+        return this.pipeBE.canAutomatePayments() ? WarpPipeFluidHandler.getExperienceFluid() : null;
     }
 
     @Nullable

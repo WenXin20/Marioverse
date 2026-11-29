@@ -5,7 +5,6 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.blocks.entities.WarpPipeBlockEntity;
 import com.wenxin2.marioverse.inventory.slots.GhostSlot;
 import com.wenxin2.marioverse.registries.MenuRegistry;
-import com.wenxin2.marioverse.utils.WarpPrice;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -33,7 +32,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
             .fromNamespaceAndPath(Marioverse.MOD_ID, "slot/empty_void_slot");
     public static final int PRICE_SLOT_X = 38;
     public static final int PRICE_SLOT_Y = 22;
-    public static final int DATA_COUNT = 11;
+    public static final int DATA_COUNT = 14;
     public static final int PAYMENTS_TAB = 2;
     public static final int DEPOSIT_SLOT_X = 151;
     public static final int DEPOSIT_SLOT_Y = 22;
@@ -232,7 +231,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
     public int getMenuType() {
         int menuType = this.data.get(10);
-        return menuType == PAYMENTS_TAB && !this.canManagePayments() ? WARP_PIPE_TAB : menuType;
+        return menuType == PAYMENTS_TAB && !this.canAccessPayments() ? WARP_PIPE_TAB : menuType;
     }
 
     public boolean canManagePayments() {
@@ -240,7 +239,19 @@ public class WarpPipeMenu extends AbstractContainerMenu {
     }
 
     public boolean canEditPrice() {
-        return this.canManagePayments() && !WarpPrice.hasConfigPipePrice();
+        return this.canManagePayments() && !this.hasConfigPrice();
+    }
+
+    public boolean canAccessPayments() {
+        return this.canManagePayments() && this.data.get(11) == 0;
+    }
+
+    public boolean hasConfigPrice() {
+        return this.data.get(12) == 1;
+    }
+
+    public boolean arePricesDisabled() {
+        return this.data.get(13) == 1;
     }
 
     public Slot getPriceSlot() {
@@ -256,7 +267,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
             return;
 
         this.access.execute((level, pos) -> {
-            if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canManagePayments(player))
+            if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
                 return;
 
             if (clickType == ClickType.QUICK_MOVE)

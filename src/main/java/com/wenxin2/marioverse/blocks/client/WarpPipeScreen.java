@@ -290,10 +290,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             @NotNull
             @Override
             public String getValueString() {
-                return WarpPrice.hasConfigPipePrice() ? String.valueOf(WarpPipeScreen.this.getPriceItemCount()) : super.getValueString();
+                return WarpPipeScreen.this.menu.hasConfigPrice() ? String.valueOf(WarpPipeScreen.this.getPriceItemCount()) : super.getValueString();
             }
         });
-        this.itemPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.item_price_slider"));
 
         this.lastXpPrice = this.getXpPrice();
         this.xpPriceBox = new EditBox(this.font, x + 34, y + 53, 24, 12,
@@ -305,7 +304,6 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.xpPriceBox.setFilter(value -> value.chars().allMatch(Character::isDigit));
         this.xpPriceBox.setValue(String.valueOf(this.lastXpPrice));
         this.xpPriceBox.setResponder(this::xpPriceBoxOnChange);
-        this.xpPriceBox.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_box"));
         this.addRenderableWidget(this.xpPriceBox);
 
         this.xpPriceSlider = this.addRenderableWidget(new TexturedSlider(x + 61, y + 48, 90, 18,
@@ -330,7 +328,6 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                     WarpPipeScreen.this.xpPriceBox.setValue(String.valueOf(WarpPrice.getExperienceForLevel(this.getValueInt())));
             }
         });
-        this.xpPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_slider"));
 
         this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 156, y + 49, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isVoidPayments(), button -> this.sendPayments(PaymentsPayload.TOGGLE_VOID),
@@ -406,6 +403,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         }
         this.xpPriceBox.setEditable(this.menu.canEditPrice());
         this.collectXpButton.active = this.getStashedXp() > 0;
+        this.itemPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.item_price_slider"));
+        this.xpPriceBox.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_box"));
+        this.xpPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_slider"));
     }
 
     @Override
@@ -453,7 +453,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
         if (this.hoveredSlot == this.menu.getPriceSlot() && this.hoveredSlot != null && !this.hoveredSlot.hasItem())
             graphics.renderTooltip(this.font, this.font.split(Component
-                    .translatable("menu.marioverse.warp_pipe.item_price_slot.tooltip"), 200), mouseX, mouseY);
+                    .translatable(this.menu.arePricesDisabled() ? "menu.marioverse.warp_pipe.item_price_slot_disabled.tooltip"
+                            : "menu.marioverse.warp_pipe.item_price_slot.tooltip"), 200), mouseX, mouseY);
 
         if (this.isWaxLocked(ConfigRegistry.WAX_DISABLES_RENAMING.get()))
             tooltip = Component.translatable("menu.marioverse.warp_pipe.rename_button_waxed.tooltip");
@@ -847,7 +848,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private void updateTabWidgets() {
-        this.paymentsTab.visible = this.menu.canManagePayments();
+        this.paymentsTab.visible = this.menu.canAccessPayments();
         int menuType = this.menu.getMenuType();
 
         if (menuType != this.lastMenuType) {
@@ -884,7 +885,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private int getPriceItemCount() {
-        if (WarpPrice.hasConfigPipePrice())
+        if (this.menu.hasConfigPrice())
             return this.getPriceItem().getCount();
 
         WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
@@ -896,7 +897,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private int getXpPrice() {
-        if (WarpPrice.hasConfigPipePrice())
+        if (this.menu.arePricesDisabled())
+            return 0;
+        if (this.menu.hasConfigPrice())
             return this.menu.getConfigXpPrice();
 
         WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
@@ -904,7 +907,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private Tooltip getPriceTooltip(String key) {
-        return Tooltip.create(Component.translatable(WarpPrice.hasConfigPipePrice() ? key + "_config.tooltip" : key + ".tooltip"));
+        if (this.menu.arePricesDisabled())
+            return Tooltip.create(Component.translatable(key + "_disabled.tooltip"));
+        return Tooltip.create(Component.translatable(this.menu.hasConfigPrice() ? key + "_config.tooltip" : key + ".tooltip"));
     }
 
     private void xpPriceBoxOnChange(String value) {

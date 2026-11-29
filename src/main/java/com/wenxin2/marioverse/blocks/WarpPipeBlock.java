@@ -237,7 +237,7 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
                     if (!pipeBlockEntity.hasOwner())
                         pipeBlockEntity.setPipeOwner(player);
                     boolean canManagePayments = pipeBlockEntity.canManagePayments(player);
-                    if (!canManagePayments && pipeBlockEntity.getMenuType() == WarpPipeMenu.PAYMENTS_TAB)
+                    if (!pipeBlockEntity.canAccessPayments(player) && pipeBlockEntity.getMenuType() == WarpPipeMenu.PAYMENTS_TAB)
                         pipeBlockEntity.setMenuType(WarpPipeMenu.WARP_PIPE_TAB);
 
                     player.openMenu(new SimpleMenuProvider((id, playerInventory, playerIn) ->
@@ -735,7 +735,7 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
     public static boolean canBottleXp(BlockState state, ItemStack stack, Player player, @Nullable BlockEntity blockEntity) {
         return state.getValue(ENTRANCE) && stack.is(Items.GLASS_BOTTLE)
                 && blockEntity instanceof WarpPipeBlockEntity pipeBE
-                && pipeBE.getStashedXp() >= XP_PER_BOTTLE && pipeBE.canManagePayments(player);
+                && pipeBE.getStashedXp() >= XP_PER_BOTTLE && pipeBE.canAccessPayments(player);
     }
 
     public static boolean hasBubbles(BlockGetter blockGetter, BlockPos pos) {

@@ -194,6 +194,9 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
                 case 8 -> WarpPipeBlockEntity.this.requiresConnection() ? 1 : 0;
                 case 9 -> state.getBlock() instanceof ClearWarpPipeBlock ? 1 : 0;
                 case 10 -> WarpPipeBlockEntity.this.getMenuType();
+                case 11 -> ConfigRegistry.DISABLE_PAYMENTS_TAB.get() ? 1 : 0;
+                case 12 -> WarpPrice.hasConfigPipePrice() ? 1 : 0;
+                case 13 -> ConfigRegistry.DISABLE_PIPE_PRICES.get() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -723,6 +726,14 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     public boolean canManagePayments(Player player) {
         return this.isPipeOwner(player) || player.hasPermissions(2);
+    }
+
+    public boolean canAccessPayments(Player player) {
+        return !ConfigRegistry.DISABLE_PAYMENTS_TAB.get() && this.canManagePayments(player);
+    }
+
+    public boolean canAutomatePayments() {
+        return !ConfigRegistry.DISABLE_PAYMENTS_TAB.get() && this.allowAutomation;
     }
 
     public ItemStack getDeposit() {
