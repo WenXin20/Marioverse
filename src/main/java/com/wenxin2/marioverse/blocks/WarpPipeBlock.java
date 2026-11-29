@@ -442,6 +442,9 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
                 pipeBE.setChanged();
             }
 
+            if (!world.isClientSide && !pipeBE.hasOwner() && entity instanceof Player player && !player.isFakePlayer())
+                pipeBE.setPipeOwner(player);
+
             pipeBE.onLoad();
         }
     }
