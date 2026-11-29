@@ -273,7 +273,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.lastPriceItemCount = this.getPriceItemCount();
         this.itemPriceSlider = this.addRenderableWidget(new TexturedSlider(x + 61, y + 21, 90, 18,
                 Component.translatable("menu.marioverse.warp_pipe.item_price_slider"), Component.empty(),
-                1D, WarpPipeBlockEntity.MAX_PRICE_ITEM_COUNT, Math.max(1, this.lastPriceItemCount), 1D, 0, true) {
+                0D, WarpPipeBlockEntity.MAX_PRICE_ITEM_COUNT, this.lastPriceItemCount, 1D, 0, true) {
             @Override
             public boolean isLocked() {
                 return !WarpPipeScreen.this.menu.canEditPrice();
@@ -385,7 +385,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         if (priceItemCount != this.lastPriceItemCount) {
             this.lastPriceItemCount = priceItemCount;
             if (this.sliderSyncDelay == 0)
-                this.itemPriceSlider.setValue(Math.max(1, priceItemCount));
+                this.itemPriceSlider.setValue(priceItemCount);
         }
 
         int xpPrice = this.getXpPrice();
@@ -408,14 +408,16 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     protected void renderSlot(GuiGraphics graphics, Slot slot) {
-        if (slot != this.menu.getDepositSlot() || !slot.hasItem()) {
+        boolean isFreeItem = slot == this.menu.getPriceSlot() && this.getPriceItemCount() <= 0;
+        if ((slot != this.menu.getDepositSlot() && !isFreeItem) || !slot.hasItem()) {
             super.renderSlot(graphics, slot);
             return;
         }
 
         ItemStack stack = slot.getItem();
         graphics.renderItem(stack, slot.x, slot.y);
-        graphics.renderItemDecorations(this.font, stack, slot.x, slot.y, WarpPipeScreen.formatCount(stack.getCount()));
+        graphics.renderItemDecorations(this.font, stack, slot.x, slot.y,
+                isFreeItem ? "0" : WarpPipeScreen.formatCount(stack.getCount()));
     }
 
     @Override
@@ -849,10 +851,10 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     private int getPriceItemCount() {
         if (WarpPrice.hasConfigPipePrice())
-            return Math.max(1, this.getPriceItem().getCount());
+            return this.getPriceItem().getCount();
 
         WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
-        return pipeBE == null ? 1 : pipeBE.getPriceItemCount();
+        return pipeBE == null ? 0 : pipeBE.getPriceItemCount();
     }
 
     private void sendPipePrice(int action, int value) {

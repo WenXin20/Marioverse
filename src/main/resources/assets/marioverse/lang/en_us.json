@@ -2725,8 +2725,8 @@
   "menu.marioverse.warp_pipe.deposit_slot.tooltip.info": "§7• Click to take one stack\n§7• Shift-click to take all\n§7• Scroll to take one item",
 
   "menu.marioverse.warp_pipe.item_price_slider": "Item Price: ",
-  "menu.marioverse.warp_pipe.item_price_slider.tooltip": "Item Price Amount",
-  "menu.marioverse.warp_pipe.item_price_slider_config.tooltip": "Item Price Amount\n§e• Set by the config",
+  "menu.marioverse.warp_pipe.item_price_slider.tooltip": "Item Price Amount\n§7• Set to 0 for no charge",
+  "menu.marioverse.warp_pipe.item_price_slider_config.tooltip": "Item Price Amount\n§c• Set by the config",
   "menu.marioverse.warp_pipe.item_price_slot.tooltip": "Item Price\n§7• Click with a stack to set the item and amount",
 
   "menu.marioverse.warp_pipe.lifetime_panel.item": "• %s Item Earned",
@@ -2781,10 +2781,10 @@
 
   "menu.marioverse.warp_pipe.xp_price_box.narrate": "Exact XP Price",
   "menu.marioverse.warp_pipe.xp_price_box.tooltip": "Exact XP Price\n§7• Insert an exact amount of xp",
-  "menu.marioverse.warp_pipe.xp_price_box_config.tooltip": "Exact XP Price\n§e• Set by the config",
+  "menu.marioverse.warp_pipe.xp_price_box_config.tooltip": "Exact XP Price\n§c• Set by the config",
   "menu.marioverse.warp_pipe.xp_price_slider": "XP Price: ",
   "menu.marioverse.warp_pipe.xp_price_slider.tooltip": "XP Price\n§7• Set the xp price in levels",
-  "menu.marioverse.warp_pipe.xp_price_slider_config.tooltip": "XP Price\n§e• Set by the config",
+  "menu.marioverse.warp_pipe.xp_price_slider_config.tooltip": "XP Price\n§c• Set by the config",
 
   "display.marioverse.rename_pipes.pipe_waxed": "Pipe is waxed!",
   "display.marioverse.close_pipes.requires_creative": "Requires creative to open/close pipes!",

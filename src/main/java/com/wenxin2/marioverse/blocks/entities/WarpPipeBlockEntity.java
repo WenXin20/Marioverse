@@ -228,7 +228,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     private boolean voidPayments;
     private boolean waterSpout = true;
     public int bubblesDistance = 3;
-    private int priceItemCount = 1;
+    private int priceItemCount;
     private int lifetimeWarps;
     public int spawnItemDelay = 20;
     public int spoutHeight = 4;
@@ -345,7 +345,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.bubblesDistance = tag.getInt(BUBBLES_DISTANCE);
         this.priceItem = tag.contains(PRICE_ITEM, 10)
                 ? ItemStack.parse(provider, tag.getCompound(PRICE_ITEM)).map(stack -> new ItemStack(stack.getItem())).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
-        this.priceItemCount = Math.max(1, tag.getInt(PRICE_ITEM_COUNT));
+        this.priceItemCount = tag.contains(PRICE_ITEM_COUNT) ? Math.max(0, tag.getInt(PRICE_ITEM_COUNT)) : this.priceItem.isEmpty() ? 0 : 1;
         this.displayTextAbove = tag.getBoolean(DISPLAY_TEXT_ABOVE);
         this.displayTextBelow = tag.getBoolean(DISPLAY_TEXT_BELOW);
         this.displayTextEast = tag.getBoolean(DISPLAY_TEXT_EAST);
@@ -867,15 +867,14 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             return false;
 
         this.priceItem = stack.isEmpty() ? ItemStack.EMPTY : new ItemStack(stack.getItem());
-        if (!stack.isEmpty())
-            this.priceItemCount = Mth.clamp(stack.getCount(), 1, MAX_PRICE_ITEM_COUNT);
+        this.priceItemCount = Mth.clamp(stack.getCount(), 0, MAX_PRICE_ITEM_COUNT);
         this.setChanged();
         this.sendData();
         return true;
     }
 
     public void setPriceItemCount(int count) {
-        this.priceItemCount = Mth.clamp(count, 1, MAX_PRICE_ITEM_COUNT);
+        this.priceItemCount = Mth.clamp(count, 0, MAX_PRICE_ITEM_COUNT);
         this.setChanged();
         this.sendData();
     }
@@ -924,7 +923,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
                     return coins > 0 ? new ItemStack(BlockRegistry.COIN.asItem(), coins) : ItemStack.EMPTY;
                 }
                 return WarpPipeBlockEntity.this.priceItem.isEmpty() ? ItemStack.EMPTY
-                        : WarpPipeBlockEntity.this.priceItem.copyWithCount(WarpPipeBlockEntity.this.priceItemCount);
+                        : WarpPipeBlockEntity.this.priceItem.copyWithCount(Math.max(1, WarpPipeBlockEntity.this.priceItemCount));
             }
 
             @Override

@@ -152,7 +152,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
         if (!this.access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE
                 && pipeBE.canManagePayments(player), true))
             return;
-        
+
         ItemStack stack = button == 1 || clickType == ClickType.QUICK_MOVE ? ItemStack.EMPTY
                 : new ItemStack(this.getCarried().getItem(), this.getCarried().getCount());
         this.access.execute((level, pos) -> {
