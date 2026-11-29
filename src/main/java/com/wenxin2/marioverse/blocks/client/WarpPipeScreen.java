@@ -110,7 +110,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int LIFETIME_PANEL_BORDER_TOP = 0xA000FF00;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
     private static final int LIFETIME_PANEL_WIDTH = 105;
-    private static final int LIFETIME_PANEL_X = 34;
+    private static final int LIFETIME_PANEL_X = 37;
     private static final int LIFETIME_PANEL_Y = 46;
     private static final int OWNER_HEAD_SIZE = 12;
     private static final int OWNER_HEAD_X = 182;
@@ -123,7 +123,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int XP_BAR_END_WIDTH = 2;
     private static final int XP_BAR_HEIGHT = 5;
     private static final int XP_BAR_WIDTH = 105;
-    private static final int XP_BAR_X = 34;
+    private static final int XP_BAR_X = 37;
     private static final int XP_BAR_Y = 31;
     private static final int XP_PRICE_SLIDER_MAX = 30;
 
@@ -326,17 +326,17 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         });
         this.xpPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_slider"));
 
-        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 14, y + 49, 10, 8, CHECKBOX_SPRITES,
+        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 152, y + 49, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isVoidPayments(), button -> this.sendPayments(PaymentsPayload.TOGGLE_VOID),
                 Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.narrate")));
         this.voidPaymentsCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.tooltip")));
 
-        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 14, y + 59, 10, 8, CHECKBOX_SPRITES,
+        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 152, y + 59, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isAllowAutomation(), button -> this.sendPayments(PaymentsPayload.TOGGLE_AUTOMATION),
                 Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.narrate")));
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
 
-        this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 145, y + 17, 24, 24, COLLECT_XP_SPRITES,
+        this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 18, 24, 24, COLLECT_XP_SPRITES,
                 () -> this.getStashedXp() > 0, button -> this.sendPayments(!Screen.hasShiftDown()
                     ? PaymentsPayload.COLLECT_XP : Screen.hasControlDown()
                     ? PaymentsPayload.COLLECT_XP_LEVEL : PaymentsPayload.COLLECT_XP_TEN_LEVELS),
@@ -352,7 +352,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.transferBox.setMaxLength(16);
         this.addRenderableWidget(this.transferBox);
 
-        this.transferButton = this.addRenderableWidget(new StateImageButton(x + 145, y + 45, 24, 24, TRANSFER_OWNER_SPRITES,
+        this.transferButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 45, 24, 24, TRANSFER_OWNER_SPRITES,
                 () -> true, button -> this.transferButtonOnPress(),
                 Component.translatable("menu.marioverse.warp_pipe.transfer_button.narrate")));
         this.transferButton.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.transfer_button.tooltip")));
