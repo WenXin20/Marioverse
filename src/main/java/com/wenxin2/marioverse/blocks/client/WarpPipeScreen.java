@@ -105,7 +105,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     private static final int LIFETIME_PANEL_BACKGROUND = 0xF0100010;
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
-    private static final int LIFETIME_PANEL_BORDER_TOP = 0xF000FF00;
+    private static final int LIFETIME_PANEL_BORDER_TOP = 0xA000FF00;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
     private static final int LIFETIME_PANEL_WIDTH = 105;
     private static final int LIFETIME_PANEL_X = 34;
@@ -335,7 +335,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
 
         this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 145, y + 17, 24, 24, COLLECT_XP_SPRITES,
-                () -> this.getStashedXp() > 0, button -> this.sendPayments(PaymentsPayload.COLLECT_XP),
+                () -> this.getStashedXp() > 0, button -> this.sendPayments(Screen.hasShiftDown()
+                    ? PaymentsPayload.COLLECT_XP_LEVEL : PaymentsPayload.COLLECT_XP),
                 Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.narrate")));
         this.collectXpButton.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.tooltip")));
 

@@ -748,19 +748,20 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return taken;
     }
 
-    public void collectXp(Player player) {
-        if (this.stashedXp <= 0 || !(player instanceof ServerPlayer serverPlayer))
+    public void collectXp(Player player, int points) {
+        if (!(player instanceof ServerPlayer serverPlayer))
             return;
 
-        int xp = WarpPipeBlockEntity.repairWithXp(serverPlayer, this.stashedXp);
+        int taken = this.takeStashedXp(points);
+        if (taken <= 0)
+            return;
+
+        int xp = WarpPipeBlockEntity.repairWithXp(serverPlayer, taken);
         if (xp > 0)
             serverPlayer.giveExperiencePoints(xp);
 
-        this.stashedXp = 0;
         serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
                 0.1F, 0.9F + serverPlayer.getRandom().nextFloat() * 0.2F);
-        this.setChanged();
-        this.sendData();
     }
 
     private static int repairWithXp(ServerPlayer player, int xp) {
@@ -837,6 +838,15 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.xpPrice = Mth.clamp(xpPrice, 0, MAX_XP_PRICE);
         this.setChanged();
         this.sendData();
+    }
+
+    public void collectXpLevel(Player player) {
+        int levelXp = player.getXpNeededForNextLevel();
+        int points = Math.max(1, levelXp - Math.round(player.experienceProgress * levelXp));
+        if (player.experienceProgress + (float) points / levelXp < 1.0F)
+            points++;
+
+        this.collectXp(player, points);
     }
 
     public ItemStack getPriceItem() {

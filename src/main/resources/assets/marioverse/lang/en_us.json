@@ -2712,7 +2712,7 @@
   "menu.marioverse.warp_pipe.bubbles_slider_creative.tooltip": "§mPipe Bubbles Distance§r \n§c• Creative Only!",
   "menu.marioverse.warp_pipe.bubbles_slider_waxed.tooltip": "§mPipe Bubbles Distance§r \n§c• Pipe is Waxed!",
   "menu.marioverse.warp_pipe.collect_xp_button.narrate": "Collect XP",
-  "menu.marioverse.warp_pipe.collect_xp_button.tooltip": "Collect XP\n§7• Collect all stashed XP",
+  "menu.marioverse.warp_pipe.collect_xp_button.tooltip": "Collect XP\n§7• Click to collect all XP\n§7• Shift-click to collect 1 level",
 
   "menu.marioverse.warp_pipe.connection_checkbox.coordinates": "X: %s, Y: %s, Z: %s",
   "menu.marioverse.warp_pipe.connection_checkbox.destination": "\nat %s",

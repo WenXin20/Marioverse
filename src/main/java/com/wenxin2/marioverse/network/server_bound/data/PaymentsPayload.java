@@ -9,11 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public record PaymentsPayload(int containerId, int action) implements CustomPacketPayload {
-    public static final int TAKE_ONE = 0;
-    public static final int TOGGLE_VOID = 1;
     public static final int COLLECT_XP = 2;
-    public static final int TOGGLE_AUTOMATION = 3;
+    public static final int COLLECT_XP_LEVEL = 5;
     public static final int RESET_LIFETIME = 4;
+    public static final int TAKE_ONE = 0;
+    public static final int TOGGLE_AUTOMATION = 3;
+    public static final int TOGGLE_VOID = 1;
     public static final Type<PaymentsPayload> PAYLOAD = new Type<>(ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "payments_payload"));
 
     @NotNull
