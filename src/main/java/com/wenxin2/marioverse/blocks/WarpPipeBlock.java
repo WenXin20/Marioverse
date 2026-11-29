@@ -56,6 +56,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.TooltipFlag;
@@ -90,12 +91,13 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 public class WarpPipeBlock extends BaseEntityDirectionalBlock {
+    private static final Map<Level, Map<PipeConnection, CachedConnection>> CONNECTION_CACHE = new WeakHashMap<>();
+    private static final int CONNECTION_CACHE_TICKS = 40;
     public static final int MAX_ENTRANCE_GROUP_SIZE = 64;
     public static final int MAX_WATER_SEARCH_SIZE = 512;
     public static final int MAX_CONNECTION_SEARCH_SIZE = 4096;
     private static final int MAX_CONNECTION_CACHE_SIZE = 1024;
-    private static final int CONNECTION_CACHE_TICKS = 40;
-    private static final Map<Level, Map<PipeConnection, CachedConnection>> CONNECTION_CACHE = new WeakHashMap<>();
+    public static final int XP_PER_BOTTLE = 13;
 
     private record PipeConnection(BlockPos from, BlockPos to) {}
 
@@ -258,6 +260,21 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
                 }
             }
             return ItemInteractionResult.SUCCESS;
+        }
+
+        if (WarpPipeBlock.canBottleXp(state, stack, player, blockEntity)) {
+            if (!level.isClientSide && blockEntity instanceof WarpPipeBlockEntity pipeBE) {
+                if (player instanceof ServerPlayer serverPlayer)
+                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+                player.awardStat(Stats.ITEM_USED.get(item));
+
+                pipeBE.takeStashedXp(XP_PER_BOTTLE);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player,
+                        new ItemStack(Items.EXPERIENCE_BOTTLE), false));
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, pitch);
+                level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (state.getValue(ENTRANCE) && player.isCreative()
@@ -710,6 +727,12 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
         for(Direction direction : Direction.values()) {
             ParticleUtils.spawnParticlesOnBlockFace(world, pos, particles, amountRange, direction, () -> speedRange, 0.55D);
         }
+    }
+
+    public static boolean canBottleXp(BlockState state, ItemStack stack, Player player, @Nullable BlockEntity blockEntity) {
+        return state.getValue(ENTRANCE) && stack.is(Items.GLASS_BOTTLE)
+                && blockEntity instanceof WarpPipeBlockEntity pipeBE
+                && pipeBE.getStashedXp() >= XP_PER_BOTTLE && pipeBE.canManagePayments(player);
     }
 
     public static boolean hasBubbles(BlockGetter blockGetter, BlockPos pos) {

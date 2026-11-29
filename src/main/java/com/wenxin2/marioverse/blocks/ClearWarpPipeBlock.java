@@ -281,7 +281,8 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         int blockZ = pos.getZ();
 
         if (state.getValue(ENTRANCE) && (!player.isCreative() || player.getItemInHand(hand).is(TagRegistry.WARP_PIPE_CANNOT_SPAWN_ITEMS))
-                && !player.getItemInHand(hand).is(TagRegistry.CAN_SELECT_CLEAR_WARP_PIPES)) {
+                && !player.getItemInHand(hand).is(TagRegistry.CAN_SELECT_CLEAR_WARP_PIPES)
+                && !WarpPipeBlock.canBottleXp(state, stack, player, level.getBlockEntity(pos))) {
             Direction facing = state.getValue(FACING);
             boolean yPosCheck = entityY + height >= blockY && entityY - height < blockY + 0.75;
 
