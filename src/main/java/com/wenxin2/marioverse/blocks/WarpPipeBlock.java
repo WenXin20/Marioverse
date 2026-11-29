@@ -80,6 +80,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.phys.BlockHitResult;
@@ -716,16 +717,21 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
     }
 
     public static boolean isConnectedToWater(Level level, BlockPos start) {
-        BlockState startState = level.getBlockState(start);
-        Set<BlockPos> visited = new HashSet<>(Set.of(start));
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+        return WarpPipeBlock.findConnectedWater(level, start, false) != null;
+    }
+
+    @Nullable
+    public static BlockPos findConnectedWater(Level level, BlockPos startPos, boolean sourceOnly) {
+        BlockState startState = level.getBlockState(startPos);
+        Set<BlockPos> visited = new HashSet<>(Set.of(startPos));
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(startPos));
 
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
             BlockState state = level.getBlockState(pos);
 
-            if (WarpPipeBlock.isColoredPipe(state) && state.getValue(ENTRANCE) && WarpPipeBlock.isOpeningInWater(level, pos, state))
-                return true;
+            if (WarpPipeBlock.isColoredPipe(state) && state.getValue(ENTRANCE) && WarpPipeBlock.isOpeningInWater(level, pos, state, sourceOnly))
+                return pos.relative(state.getValue(FACING));
 
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
@@ -737,7 +743,7 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
                 }
             }
         }
-        return false;
+        return null;
     }
 
     public static boolean arePipesConnected(Level level, BlockPos from, BlockPos to) {
@@ -856,8 +862,9 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
         return state.getValue(FACING).getAxis() == direction.getAxis();
     }
 
-    private static boolean isOpeningInWater(Level level, BlockPos pos, BlockState state) {
-        return level.getFluidState(pos.relative(state.getValue(FACING))).is(FluidTags.WATER);
+    private static boolean isOpeningInWater(Level level, BlockPos pos, BlockState state, boolean sourceOnly) {
+        FluidState fluidState = level.getFluidState(pos.relative(state.getValue(FACING)));
+        return fluidState.is(FluidTags.WATER) && (!sourceOnly || fluidState.isSource());
     }
 
     public static boolean hasWaterSpout(BlockGetter blockGetter, BlockPos pos) {

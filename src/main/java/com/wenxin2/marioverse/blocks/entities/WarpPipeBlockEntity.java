@@ -109,6 +109,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -120,6 +121,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaterniondc;
@@ -231,6 +233,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     public int spawnItemDelay = 20;
     public int spoutHeight = 4;
     private int depositCount;
+    private int spoutWaterRemaining;
     private int stashedXp;
     private int xpPrice;
     private long lifetimeItemsEarned;
@@ -1252,6 +1255,60 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     // Only returning default of 4
     public int getSpoutHeight() {
         return this.spoutHeight;
+    }
+
+    public boolean requiresSpoutWaterSource() {
+        return this.getBlockState().getBlock() instanceof ClearWarpPipeBlock
+                || ConfigRegistry.WATER_SPOUTS_REQUIRE_WATER.get() || this.requiresWaterSource;
+    }
+
+    public boolean drainSpoutWater(int amount) {
+        if (!this.requiresSpoutWaterSource())
+            return true;
+        if (this.spoutWaterRemaining < amount) {
+            if (!this.consumeSpoutWaterSource())
+                return false;
+            this.spoutWaterRemaining += FluidType.BUCKET_VOLUME;
+        }
+        this.spoutWaterRemaining -= amount;
+        this.setChanged();
+        return true;
+    }
+
+    public boolean consumeSpoutWaterSource() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !this.requiresSpoutWaterSource())
+            return false;
+
+        BlockState pipeState = this.getBlockState();
+        if (pipeState.getBlock() instanceof ClearWarpPipeBlock) {
+            if (!pipeState.getValue(ClearWarpPipeBlock.WATERLOGGED))
+                return false;
+
+            serverLevel.setBlock(this.worldPosition, pipeState.setValue(ClearWarpPipeBlock.WATERLOGGED, false), Block.UPDATE_ALL);
+            this.breakWaterSpout(serverLevel, pipeState.getValue(WarpPipeBlock.FACING));
+            return true;
+        }
+
+        BlockPos waterPos = WarpPipeBlock.findConnectedWater(serverLevel, this.worldPosition, true);
+        if (waterPos == null)
+            return false;
+
+        BlockState waterState = serverLevel.getBlockState(waterPos);
+        if (!(waterState.getBlock() instanceof BucketPickup pickup)
+                || pickup.pickupBlock(null, serverLevel, waterPos, waterState).isEmpty())
+            return false;
+
+        this.nextSpoutWaterCheckTime = 0;
+        return true;
+    }
+
+    private void breakWaterSpout(ServerLevel level, Direction facing) {
+        BlockPos spoutPos = this.worldPosition.relative(facing);
+        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing, this.spoutHeight);
+        for (int i = length - 1; i >= 0; i--)
+            level.destroyBlock(spoutPos.relative(facing, i), false);
+        this.spoutRetractTime = 0L;
+        this.setSpoutRetracting(false);
     }
 
     public void bubblesDistance(ServerPlayer player, int bubblesDistance) {

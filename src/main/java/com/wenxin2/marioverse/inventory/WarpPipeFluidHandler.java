@@ -8,6 +8,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,7 +30,7 @@ public class WarpPipeFluidHandler implements IFluidHandler {
     public FluidStack getFluidInTank(int tank) {
         Fluid xpFluid = this.getXpFluid();
         if (xpFluid == null)
-            return this.pipeBE.isSpoutActive() ? new FluidStack(Fluids.WATER, Integer.MAX_VALUE) : FluidStack.EMPTY;
+            return this.pipeBE.isSpoutActive() ? new FluidStack(Fluids.WATER, this.pipeBE.requiresSpoutWaterSource() ? FluidType.BUCKET_VOLUME : Integer.MAX_VALUE) : FluidStack.EMPTY;
         if (this.pipeBE.getStashedXp() <= 0)
             return FluidStack.EMPTY;
         return new FluidStack(xpFluid, (int) Math.min(Integer.MAX_VALUE, (long) this.pipeBE.getStashedXp() * MB_PER_XP));
@@ -56,7 +57,7 @@ public class WarpPipeFluidHandler implements IFluidHandler {
         if (resource.isEmpty())
             return FluidStack.EMPTY;
         if (this.getXpFluid() == null)
-            return resource.is(Fluids.WATER) ? this.drainWater(resource.getAmount()) : FluidStack.EMPTY;
+            return resource.is(Fluids.WATER) ? this.drainWater(resource.getAmount(), action) : FluidStack.EMPTY;
         return resource.is(Tags.Fluids.EXPERIENCE) ? this.drainXp(resource.getFluid(), resource.getAmount(), action) : FluidStack.EMPTY;
     }
 
@@ -64,11 +65,17 @@ public class WarpPipeFluidHandler implements IFluidHandler {
     @Override
     public FluidStack drain(int maxDrain, @NotNull FluidAction action) {
         Fluid xpFluid = this.getXpFluid();
-        return xpFluid == null ? this.drainWater(maxDrain) : this.drainXp(xpFluid, maxDrain, action);
+        return xpFluid == null ? this.drainWater(maxDrain, action) : this.drainXp(xpFluid, maxDrain, action);
     }
 
-    private FluidStack drainWater(int maxDrain) {
-        return maxDrain > 0 && this.pipeBE.isSpoutActive() ? new FluidStack(Fluids.WATER, maxDrain) : FluidStack.EMPTY;
+    private FluidStack drainWater(int maxDrain, FluidAction action) {
+        if (maxDrain <= 0 || !this.pipeBE.isSpoutActive())
+            return FluidStack.EMPTY;
+
+        int amount = this.pipeBE.requiresSpoutWaterSource() ? Math.min(maxDrain, FluidType.BUCKET_VOLUME) : maxDrain;
+        if (action.execute() && !this.pipeBE.drainSpoutWater(amount))
+            return FluidStack.EMPTY;
+        return new FluidStack(Fluids.WATER, amount);
     }
 
     private FluidStack drainXp(Fluid fluid, int maxDrain, FluidAction action) {
