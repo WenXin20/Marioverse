@@ -107,10 +107,10 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     private static final int LIFETIME_PANEL_BACKGROUND = 0xF0100010;
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
-    private static final int LIFETIME_PANEL_BORDER_TOP = 0xA000FF00;
+    private static final int LIFETIME_PANEL_BORDER_TOP = 0x8000FF00;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
-    private static final int LIFETIME_PANEL_WIDTH = 105;
-    private static final int LIFETIME_PANEL_X = 37;
+    private static final int LIFETIME_PANEL_WIDTH = 103;
+    private static final int LIFETIME_PANEL_X = 38;
     private static final int LIFETIME_PANEL_Y = 46;
     private static final int OWNER_HEAD_SIZE = 12;
     private static final int OWNER_HEAD_X = 182;
@@ -122,8 +122,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int VANILLA_XP_BAR_WIDTH = 182;
     private static final int XP_BAR_END_WIDTH = 2;
     private static final int XP_BAR_HEIGHT = 5;
-    private static final int XP_BAR_WIDTH = 105;
-    private static final int XP_BAR_X = 37;
+    private static final int XP_BAR_WIDTH = 103;
+    private static final int XP_BAR_X = 38;
     private static final int XP_BAR_Y = 31;
     private static final int XP_PRICE_SLIDER_MAX = 30;
 
@@ -584,7 +584,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && Screen.hasShiftDown() && this.isHoveringLifetimePanel(mouseX, mouseY)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && Screen.hasShiftDown()
+                && this.isHoveringLifetimePanel(mouseX, mouseY) && this.canResetLifetime()) {
             if (this.confirmLifetimeReset)
                 this.sendPayments(PaymentsPayload.RESET_LIFETIME);
             this.confirmLifetimeReset = !this.confirmLifetimeReset;
@@ -1041,7 +1042,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
         int warps = pipeBE.getLifetimeWarps();
         long items = pipeBE.getLifetimeItemsEarned();
-        List<Component> lines = List.of(
+        List<Component> lines = new ArrayList<>(List.of(
                 Component.translatable("menu.marioverse.warp_pipe.lifetime_panel.tooltip"),
                 Component.translatable(warps == 1 ? "menu.marioverse.warp_pipe.lifetime_panel.warp"
                                 : "menu.marioverse.warp_pipe.lifetime_panel.warps", String.format(Locale.ROOT, "%,d", warps))
@@ -1051,15 +1052,25 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                         .withStyle(ChatFormatting.GREEN),
                 Component.translatable("menu.marioverse.warp_pipe.lifetime_panel.xp",
                                 String.format(Locale.ROOT, "%,d", pipeBE.getLifetimeXpEarned()))
-                        .withStyle(ChatFormatting.GREEN),
-                Component.translatable(this.confirmLifetimeReset ? "menu.marioverse.warp_pipe.lifetime_panel.tooltip.confirm"
-                        : "menu.marioverse.warp_pipe.lifetime_panel.tooltip.info"));
+                        .withStyle(ChatFormatting.GREEN)));
+
+        if (pipeBE.hasLifetimeStats())
+            lines.add(Component.translatable(this.confirmLifetimeReset
+                    ? "menu.marioverse.warp_pipe.lifetime_panel.tooltip.confirm"
+                    : "menu.marioverse.warp_pipe.lifetime_panel.tooltip.info"));
+        else this.confirmLifetimeReset = false;
+
         graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
 
     private static ItemStack getLifetimePanelIcon() {
         ResourceLocation id = ResourceLocation.tryParse(ConfigRegistry.LIFETIME_PANEL_ITEM.get());
         return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id));
+    }
+
+    private boolean canResetLifetime() {
+        WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
+        return pipeBE != null && pipeBE.hasLifetimeStats();
     }
 
     private void renderOwnerHead(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {

@@ -773,6 +773,10 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return this.lifetimeXpEarned;
     }
 
+    public boolean hasLifetimeStats() {
+        return this.lifetimeWarps > 0 || this.lifetimeItemsEarned > 0 || this.lifetimeXpEarned > 0;
+    }
+
     public void resetLifetimeEarnings() {
         this.lifetimeWarps = 0;
         this.lifetimeItemsEarned = 0;
