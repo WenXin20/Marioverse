@@ -26,7 +26,8 @@ public class PaymentsPacket {
 
                     switch (payload.action()) {
                         case PaymentsPayload.COLLECT_XP -> pipeBE.collectXp(player, pipeBE.getStashedXp());
-                        case PaymentsPayload.COLLECT_XP_LEVEL -> pipeBE.collectXpLevel(player);
+                        case PaymentsPayload.COLLECT_XP_LEVEL -> pipeBE.collectXpLevels(player, 1);
+                        case PaymentsPayload.COLLECT_XP_TEN_LEVELS -> pipeBE.collectXpLevels(player, 10);
                         case PaymentsPayload.RESET_LIFETIME -> pipeBE.resetLifetimeEarnings();
                         case PaymentsPayload.TAKE_ONE -> pipeBE.collectDeposit(player, 1);
                         case PaymentsPayload.TOGGLE_AUTOMATION -> pipeBE.setAllowAutomation(!pipeBE.isAllowAutomation());

@@ -335,8 +335,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
 
         this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 145, y + 17, 24, 24, COLLECT_XP_SPRITES,
-                () -> this.getStashedXp() > 0, button -> this.sendPayments(Screen.hasShiftDown()
-                    ? PaymentsPayload.COLLECT_XP_LEVEL : PaymentsPayload.COLLECT_XP),
+                () -> this.getStashedXp() > 0, button -> this.sendPayments(!Screen.hasShiftDown()
+                    ? PaymentsPayload.COLLECT_XP : Screen.hasControlDown()
+                    ? PaymentsPayload.COLLECT_XP_LEVEL : PaymentsPayload.COLLECT_XP_TEN_LEVELS),
                 Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.narrate")));
         this.collectXpButton.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.tooltip")));
 

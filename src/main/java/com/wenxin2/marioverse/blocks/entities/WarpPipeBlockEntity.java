@@ -733,55 +733,6 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return this.depositCount;
     }
 
-    public int getStashedXp() {
-        return this.stashedXp;
-    }
-
-    public int takeStashedXp(int points) {
-        int taken = Math.min(points, this.stashedXp);
-        if (taken <= 0)
-            return 0;
-
-        this.stashedXp -= taken;
-        this.setChanged();
-        this.sendData();
-        return taken;
-    }
-
-    public void collectXp(Player player, int points) {
-        if (!(player instanceof ServerPlayer serverPlayer))
-            return;
-
-        int taken = this.takeStashedXp(points);
-        if (taken <= 0)
-            return;
-
-        int xp = WarpPipeBlockEntity.repairWithXp(serverPlayer, taken);
-        if (xp > 0)
-            serverPlayer.giveExperiencePoints(xp);
-
-        serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
-                0.1F, 0.9F + serverPlayer.getRandom().nextFloat() * 0.2F);
-    }
-
-    private static int repairWithXp(ServerPlayer player, int xp) {
-        while (xp > 0) {
-            Optional<EnchantedItemInUse> item = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
-            if (item.isEmpty())
-                return xp;
-
-            ItemStack stack = item.get().itemStack();
-            int repairable = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), stack, (int) (xp * stack.getXpRepairRatio()));
-            int repaired = Math.min(repairable, stack.getDamageValue());
-            if (repaired <= 0)
-                return xp;
-
-            stack.setDamageValue(stack.getDamageValue() - repaired);
-            xp -= (int) ((long) repaired * xp / repairable);
-        }
-        return 0;
-    }
-
     public boolean isVoidPayments() {
         return this.voidPayments;
     }
@@ -840,13 +791,62 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.sendData();
     }
 
-    public void collectXpLevel(Player player) {
+    public void collectXpLevels(Player player, int levels) {
         int levelXp = player.getXpNeededForNextLevel();
-        int points = Math.max(1, levelXp - Math.round(player.experienceProgress * levelXp));
-        if (player.experienceProgress + (float) points / levelXp < 1.0F)
-            points++;
+        int points = levelXp - Math.round(player.experienceProgress * levelXp) + 1;
+        points += WarpPrice.getExperienceForLevel(player.experienceLevel + levels)
+                - WarpPrice.getExperienceForLevel(player.experienceLevel + 1);
 
         this.collectXp(player, points);
+    }
+
+    public int getStashedXp() {
+        return this.stashedXp;
+    }
+
+    public int takeStashedXp(int points) {
+        int taken = Math.min(points, this.stashedXp);
+        if (taken <= 0)
+            return 0;
+
+        this.stashedXp -= taken;
+        this.setChanged();
+        this.sendData();
+        return taken;
+    }
+
+    public void collectXp(Player player, int points) {
+        if (!(player instanceof ServerPlayer serverPlayer))
+            return;
+
+        int taken = this.takeStashedXp(points);
+        if (taken <= 0)
+            return;
+
+        int xp = WarpPipeBlockEntity.repairWithXp(serverPlayer, taken);
+        if (xp > 0)
+            serverPlayer.giveExperiencePoints(xp);
+
+        serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
+                0.1F, 0.9F + serverPlayer.getRandom().nextFloat() * 0.2F);
+    }
+
+    private static int repairWithXp(ServerPlayer player, int xp) {
+        while (xp > 0) {
+            Optional<EnchantedItemInUse> item = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+            if (item.isEmpty())
+                return xp;
+
+            ItemStack stack = item.get().itemStack();
+            int repairable = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), stack, (int) (xp * stack.getXpRepairRatio()));
+            int repaired = Math.min(repairable, stack.getDamageValue());
+            if (repaired <= 0)
+                return xp;
+
+            stack.setDamageValue(stack.getDamageValue() - repaired);
+            xp -= (int) ((long) repaired * xp / repairable);
+        }
+        return 0;
     }
 
     public ItemStack getPriceItem() {
