@@ -23,6 +23,7 @@ import com.wenxin2.marioverse.inventory.WarpPipeMenu;
 import com.wenxin2.marioverse.sounds.MarioverseSoundTypes;
 import com.wenxin2.marioverse.utils.WarpPrice;
 import com.wenxin2.marioverse.world.PipeSpawner;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -143,6 +144,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     public static final String ALLOW_AUTOMATION = "AllowAutomation";
     public static final String BUBBLES = "Bubbles";
     public static final String BUBBLES_DISTANCE = "BubblesDistance";
+    public static final String CO_OWNERS = "CoOwners";
     public static final String PRICE_ITEM = "PriceItem";
     public static final String PRICE_ITEM_COUNT = "PriceItemCount";
     public static final String CUSTOM_NAME = "CustomName";
@@ -211,6 +213,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     };
 
     @Nullable private ResolvableProfile owner;
+    private final List<ResolvableProfile> coOwners = new ArrayList<>();
     private ItemStack priceItem = ItemStack.EMPTY;
     private ItemStack spawnItemStack = ItemStack.EMPTY;
     private ItemStack deposit = ItemStack.EMPTY;
@@ -332,6 +335,9 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
                     .ifPresent(owner -> tag.put(OWNER, owner));
         if (!this.priceItem.isEmpty())
             tag.put(PRICE_ITEM, this.priceItem.save(provider));
+        if (!this.coOwners.isEmpty())
+            ResolvableProfile.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.coOwners).resultOrPartial(LOGGER::error)
+                    .ifPresent(coOwners -> tag.put(CO_OWNERS, coOwners));
         if (!this.deposit.isEmpty())
             tag.put(DEPOSIT, this.deposit.save(provider));
 
@@ -392,6 +398,11 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             PipeText.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(PIPE_NAME)).resultOrPartial(LOGGER::error)
                     .ifPresent(text -> this.pipeText = this.loadLines(text));
         }
+
+        this.coOwners.clear();
+        if (tag.contains(CO_OWNERS))
+            ResolvableProfile.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get(CO_OWNERS))
+                    .resultOrPartial(LOGGER::error).ifPresent(this.coOwners::addAll);
     }
 
     @Override
@@ -701,17 +712,12 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return this.owner != null;
     }
 
-    @Nullable
-    public ResolvableProfile getPipeOwner() {
-        return this.owner;
-    }
-
     public void setPipeOwner(Player player) {
         this.setPipeOwner(player.getGameProfile());
     }
 
     public void setPipeOwner(GameProfile profile) {
-        this.owner = new ResolvableProfile(profile);
+        this.coOwners.removeIf(coOwner -> coOwner.id().map(profile.getId()::equals).orElse(false));
         this.setChanged();
         this.sendData();
     }
@@ -724,8 +730,47 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return this.owner != null && this.owner.id().map(id::equals).orElse(false);
     }
 
-    public boolean canManagePayments(Player player) {
+    @Nullable
+    public ResolvableProfile getPipeOwner() {
+        return this.owner;
+    }
+
+    public List<ResolvableProfile> getPipeOwners() {
+        List<ResolvableProfile> owners = new ArrayList<>(this.coOwners);
+        if (this.owner != null)
+            owners.add(0, this.owner);
+        return owners;
+    }
+
+    public boolean isCoOwner(UUID id) {
+        return this.coOwners.stream().anyMatch(coOwner -> coOwner.id().map(id::equals).orElse(false));
+    }
+
+    public boolean canManageOwners(Player player) {
         return this.isPipeOwner(player) || player.hasPermissions(2);
+    }
+
+    public void addCoOwner(GameProfile profile) {
+        this.coOwners.add(new ResolvableProfile(profile));
+        this.setChanged();
+        this.sendData();
+    }
+
+    @Nullable
+    public ResolvableProfile removeCoOwner(String name) {
+        for (ResolvableProfile coOwner : this.coOwners) {
+            if (coOwner.gameProfile().getName().equalsIgnoreCase(name)) {
+                this.coOwners.remove(coOwner);
+                this.setChanged();
+                this.sendData();
+                return coOwner;
+            }
+        }
+        return null;
+    }
+
+    public boolean canManagePayments(Player player) {
+        return this.isPipeOwner(player) || this.isCoOwner(player.getUUID()) || player.hasPermissions(2);
     }
 
     public boolean canAccessPayments(Player player) {

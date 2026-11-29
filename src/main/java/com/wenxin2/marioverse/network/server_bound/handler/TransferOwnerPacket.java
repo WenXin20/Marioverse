@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
@@ -31,13 +32,20 @@ public class TransferOwnerPacket {
                     return;
 
                 menu.getAccess().execute((level, pos) -> {
-                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
+                    if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE)
+                            || !TransferOwnerPacket.canChangeOwners(player, pipeBE))
                         return;
+
+                    if (payload.action() == TransferOwnerPayload.REMOVE) {
+                        TransferOwnerPacket.removeOwner(player, level, pos, pipeBE, payload.playerName());
+                        return;
+                    }
 
                     MinecraftServer server = player.server;
                     ServerPlayer onlinePlayer = server.getPlayerList().getPlayerByName(payload.playerName());
+
                     if (onlinePlayer != null) {
-                        TransferOwnerPacket.transferPipe(player, level, pos, onlinePlayer.getGameProfile());
+                        TransferOwnerPacket.changeOwner(player, level, pos, onlinePlayer.getGameProfile(), payload.action());
                         return;
                     }
 
@@ -53,7 +61,7 @@ public class TransferOwnerPacket {
                         }
 
                         SkullBlockEntity.fetchGameProfile(profile.get().getId()).thenAcceptAsync(fullProfile ->
-                                TransferOwnerPacket.transferPipe(player, level, pos, fullProfile.orElse(profile.get())), server);
+                                TransferOwnerPacket.changeOwner(player, level, pos, fullProfile.orElse(profile.get()), payload.action()), server);
                     }, server);
                 });
             });
@@ -66,7 +74,7 @@ public class TransferOwnerPacket {
     }
 
     private static void transferPipe(ServerPlayer player, Level level, BlockPos pos, GameProfile newOwner) {
-        if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
+        if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !TransferOwnerPacket.canChangeOwners(player, pipeBE))
             return;
 
         Component newOwnerName = Component.literal(newOwner.getName());
@@ -87,5 +95,62 @@ public class TransferOwnerPacket {
 
         if (!pipeBE.canManagePayments(player) && player.containerMenu instanceof WarpPipeMenu)
             player.closeContainer();
+    }
+
+    private static boolean canChangeOwners(ServerPlayer player, WarpPipeBlockEntity pipeBE) {
+        return pipeBE.canAccessPayments(player) && pipeBE.canManageOwners(player);
+    }
+
+    private static void changeOwner(ServerPlayer player, Level level, BlockPos pos, GameProfile profile, int action) {
+        if (action == TransferOwnerPayload.ADD)
+            TransferOwnerPacket.addOwner(player, level, pos, profile);
+        else if (action == TransferOwnerPayload.TRANSFER)
+            TransferOwnerPacket.transferPipe(player, level, pos, profile);
+    }
+
+    private static void addOwner(ServerPlayer player, Level level, BlockPos pos, GameProfile newOwner) {
+        if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !TransferOwnerPacket.canChangeOwners(player, pipeBE))
+            return;
+
+        Component newOwnerName = Component.literal(newOwner.getName());
+        if (pipeBE.isPipeOwner(newOwner.getId()) || pipeBE.isCoOwner(newOwner.getId())) {
+            player.displayClientMessage(Component.translatable("display.marioverse.transfer_pipe.already_owner",
+                    newOwnerName).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+
+        pipeBE.addCoOwner(newOwner);
+        player.displayClientMessage(Component.translatable("display.marioverse.transfer_pipe.added",
+                newOwnerName).withStyle(ChatFormatting.GREEN), true);
+
+        ServerPlayer onlineOwner = player.server.getPlayerList().getPlayer(newOwner.getId());
+        if (onlineOwner != null && onlineOwner != player)
+            onlineOwner.displayClientMessage(Component.translatable("display.marioverse.transfer_pipe.added_by",
+                    player.getDisplayName(), pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GREEN), false);
+    }
+
+    private static void removeOwner(ServerPlayer player, Level level, BlockPos pos, WarpPipeBlockEntity pipeBE, String name) {
+        ResolvableProfile removedOwner = pipeBE.removeCoOwner(name);
+        if (removedOwner == null) {
+            ResolvableProfile firstOwner = pipeBE.getPipeOwner();
+            boolean isFirstOwner = firstOwner != null && firstOwner.gameProfile().getName().equalsIgnoreCase(name);
+            player.displayClientMessage(Component.translatable(isFirstOwner ? "display.marioverse.transfer_pipe.first_owner"
+                    : "display.marioverse.transfer_pipe.not_owner", name).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+
+        player.displayClientMessage(Component.translatable("display.marioverse.transfer_pipe.removed",
+                removedOwner.gameProfile().getName()).withStyle(ChatFormatting.GREEN), true);
+
+        ServerPlayer onlineOwner = player.server.getPlayerList().getPlayer(removedOwner.gameProfile().getId());
+        if (onlineOwner == null || onlineOwner == player)
+            return;
+
+        onlineOwner.displayClientMessage(Component.translatable("display.marioverse.transfer_pipe.removed_by",
+                player.getDisplayName(), pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.RED), false);
+
+        if (onlineOwner.level() == level && onlineOwner.containerMenu instanceof WarpPipeMenu menu
+                && menu.getBlockPos().equals(pos) && !pipeBE.canManagePayments(onlineOwner))
+            onlineOwner.closeContainer();
     }
 }

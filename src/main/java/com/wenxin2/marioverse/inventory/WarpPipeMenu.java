@@ -34,7 +34,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
     public static final int PRICE_SLOT_Y = 22;
     public static final int DATA_COUNT = 14;
     public static final int PAYMENTS_TAB = 2;
-    public static final int DEPOSIT_SLOT_X = 151;
+    public static final int DEPOSIT_SLOT_X = 152;
     public static final int DEPOSIT_SLOT_Y = 22;
     public static final int WARP_PIPE_TAB = 0;
     public static final int WATERWORKS_TAB = 1;
