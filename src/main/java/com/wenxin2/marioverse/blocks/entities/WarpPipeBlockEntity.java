@@ -792,12 +792,12 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public void collectXpLevels(Player player, int levels) {
-        int levelXp = player.getXpNeededForNextLevel();
-        int points = levelXp - Math.round(player.experienceProgress * levelXp) + 1;
-        points += WarpPrice.getExperienceForLevel(player.experienceLevel + levels)
-                - WarpPrice.getExperienceForLevel(player.experienceLevel + 1);
+        int level = WarpPrice.getLevelForExperience(this.stashedXp);
+        if (WarpPrice.getExperienceForLevel(level) > this.stashedXp)
+            level--;
 
-        this.collectXp(player, points);
+        this.collectXp(player, level < levels ? this.stashedXp
+                : WarpPrice.getExperienceForLevel(level) - WarpPrice.getExperienceForLevel(level - levels));
     }
 
     public int getStashedXp() {
