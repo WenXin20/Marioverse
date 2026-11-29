@@ -2739,6 +2739,11 @@
   "menu.marioverse.warp_pipe.lifetime_panel.warps": "• %s Warps",
   "menu.marioverse.warp_pipe.lifetime_panel.xp": "• %s XP Earned",
 
+  "menu.marioverse.warp_pipe.owner_head.tooltip": "Pipe Owner",
+  "menu.marioverse.warp_pipe.owner_head.tooltip.confirm": "§c• Shift-right-click again to confirm",
+  "menu.marioverse.warp_pipe.owner_head.tooltip.drag": "§7• Click and drag to move",
+  "menu.marioverse.warp_pipe.owner_head.tooltip.reset": "§7• Shift-right-click to reset its position",
+
   "menu.marioverse.warp_pipe.rename_button": "",
   "menu.marioverse.warp_pipe.rename_button.tooltip": "Rename Pipe",
   "menu.marioverse.warp_pipe.rename_button_waxed.tooltip": "§mRename Pipe§r \n§c• Pipe is Waxed!",
@@ -3097,6 +3102,8 @@
   "configuration.marioverse.one_up_cooldown": "Reward Cooldown",
   "configuration.marioverse.one_up_heals_mobs": "Heals All Mobs",
   "configuration.marioverse.one_up_health_healed": "Health Healed",
+  "configuration.marioverse.warp_pipe_owner_head_x": "Owner Head X Position",
+  "configuration.marioverse.warp_pipe_owner_head_y": "Owner Head Y Position",
   "configuration.marioverse.peach_ability_double_jump": "Double Jump",
   "configuration.marioverse.peach_ability_gravity": "Gravity Multiplier",
   "configuration.marioverse.peach_ability_height_scale": "Height Scale Multiplier",

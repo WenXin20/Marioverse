@@ -330,6 +330,8 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_DURATION;
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_MINING_RADIUS;
     public static ModConfigSpec.IntValue ONE_UP_COOLDOWN;
+    public static ModConfigSpec.IntValue WARP_PIPE_OWNER_HEAD_X;
+    public static ModConfigSpec.IntValue WARP_PIPE_OWNER_HEAD_Y;
     public static ModConfigSpec.IntValue PICKET_FENCE_PAINT_RATE;
     public static ModConfigSpec.IntValue PICKET_FENCE_PAINT_RANGE;
     public static ModConfigSpec.IntValue PICKET_FENCE_GATE_PAINT_RATE;
@@ -431,6 +433,14 @@ public class ConfigRegistry {
                     .comment("Leave blank to use the lifetime payments icon.")
                     .comment("§9[Default: \"\"]")
                     .define("lifetime_panel_item", "", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
+            WARP_PIPE_OWNER_HEAD_X = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_x")
+                    .comment("The horizontal position of the owner's head in the payments tab, relative to the GUI.")
+                    .comment("§9[Default: 182]")
+                    .defineInRange("warp_pipe_owner_head_x", 182, -10000, 10000);
+            WARP_PIPE_OWNER_HEAD_Y = BUILDER.translation("configuration.marioverse.owner_head_y")
+                    .comment("The vertical position of the owner's head in the payments tab, relative to the GUI.")
+                    .comment("§9[Default: 4]")
+                    .defineInRange("owner_head_y", 4, -10000, 10000);
             RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
                     .comment("Render the 1-Up on the player or mobs when in an Accessory slot.")
                     .comment("§9[Default: true]")

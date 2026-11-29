@@ -16,7 +16,6 @@ import com.wenxin2.marioverse.network.server_bound.data.PaymentsPayload;
 import com.wenxin2.marioverse.network.server_bound.data.PipePricePayload;
 import com.wenxin2.marioverse.network.server_bound.data.TransferOwnerPayload;
 import com.wenxin2.marioverse.network.server_bound.data.WaterSourceCheckboxPayload;
-import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.inventory.WarpPipeMenu;
 import com.wenxin2.marioverse.network.PacketHandler;
@@ -55,10 +54,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
@@ -113,8 +112,6 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int LIFETIME_PANEL_X = 38;
     private static final int LIFETIME_PANEL_Y = 46;
     private static final int OWNER_HEAD_SIZE = 12;
-    private static final int OWNER_HEAD_X = 182;
-    private static final int OWNER_HEAD_Y = 4;
     private static final int SLIDER_SYNC_DELAY = 10;
     private static final int TAB_SPACING = 27;
     private static final int TAB_X_OFFSET = -30;
@@ -122,9 +119,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int VANILLA_XP_BAR_WIDTH = 182;
     private static final int XP_BAR_END_WIDTH = 2;
     private static final int XP_BAR_HEIGHT = 5;
-    private static final int XP_BAR_WIDTH = 103;
-    private static final int XP_BAR_X = 38;
-    private static final int XP_BAR_Y = 31;
+    private static final int XP_BAR_WIDTH = 111;
+    private static final int XP_BAR_X = 35;
+    private static final int XP_BAR_Y = 27;
     private static final int XP_PRICE_SLIDER_MAX = 30;
 
     Button allowAutomationCheckbox;
@@ -152,11 +149,17 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     public ExtendedSlider bubblesSlider;
     private String pipeName = "";
     private boolean confirmLifetimeReset;
+    private boolean confirmOwnerHeadReset;
+    private boolean isDraggingOwnerHead;
+    private double ownerHeadDragX;
+    private double ownerHeadDragY;
     private int lastBubblesDistance;
     private int lastPriceItemCount;
     private int lastMenuType = -1;
     private int lastSpoutHeight;
     private int lastXpPrice;
+    private int ownerHeadX;
+    private int ownerHeadY;
     private int sliderSyncDelay;
 
     public WarpPipeScreen(WarpPipeMenu container, Inventory inventory, Component name) {
@@ -199,7 +202,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         if (this.menu.getMenuType() == WarpPipeMenu.PAYMENTS_TAB) {
             graphics.blitSprite(GENERIC_SLOT, x + WarpPipeMenu.DEPOSIT_SLOT_X - 1,
                     y + WarpPipeMenu.DEPOSIT_SLOT_Y - 1, 18, 18);
-            this.renderOwnerHead(graphics, x, y, mouseX, mouseY);
+            this.renderOwnerHead(graphics, mouseX, mouseY);
             this.renderStashedXpBar(graphics, x, y);
             this.renderLifetimePanel(graphics, x, y);
         }
@@ -221,6 +224,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         final int y = (this.height - this.imageHeight) / 2;
 
         this.ownerHeadModel = new SkullModel(this.minecraft.getEntityModels().bakeLayer(ModelLayers.PLAYER_HEAD));
+
+        this.ownerHeadX = ConfigRegistry.WARP_PIPE_OWNER_HEAD_X.get();
+        this.ownerHeadY = ConfigRegistry.WARP_PIPE_OWNER_HEAD_Y.get();
 
         this.renameBox = new EditBox(this.font, x + 8, y + 6, 160, 12,
                 Component.translatable("menu.marioverse.warp_pipe.rename_box.narrate"));
@@ -326,12 +332,12 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         });
         this.xpPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_slider"));
 
-        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 152, y + 49, 10, 8, CHECKBOX_SPRITES,
+        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 156, y + 49, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isVoidPayments(), button -> this.sendPayments(PaymentsPayload.TOGGLE_VOID),
                 Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.narrate")));
         this.voidPaymentsCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.tooltip")));
 
-        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 152, y + 59, 10, 8, CHECKBOX_SPRITES,
+        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 156, y + 59, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isAllowAutomation(), button -> this.sendPayments(PaymentsPayload.TOGGLE_AUTOMATION),
                 Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.narrate")));
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
@@ -440,6 +446,11 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             this.renderLifetimeTooltip(graphics, mouseX, mouseY);
         else this.confirmLifetimeReset = false;
 
+        if (this.isDraggingOwnerHead || !this.isHoveringOwnerHead(mouseX, mouseY) || !this.canResetOwnerHead())
+            this.confirmOwnerHeadReset = false;
+        if (!this.isDraggingOwnerHead && this.menu.getCarried().isEmpty() && this.isHoveringOwnerHead(mouseX, mouseY))
+            this.renderOwnerHeadTooltip(graphics, mouseX, mouseY);
+
         if (this.hoveredSlot == this.menu.getPriceSlot() && this.hoveredSlot != null && !this.hoveredSlot.hasItem())
             graphics.renderTooltip(this.font, this.font.split(Component
                     .translatable("menu.marioverse.warp_pipe.item_price_slot.tooltip"), 200), mouseX, mouseY);
@@ -524,6 +535,11 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (this.isDraggingOwnerHead && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            this.isDraggingOwnerHead = false;
+            this.saveOwnerHeadPosition();
+            return true;
+        }
         if (waterSpoutSlider.isFocused())
             this.waterSpoutSliderOnPress();
         if (bubblesSlider.isFocused())
@@ -537,9 +553,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.isDragging() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.getFocused() instanceof ExtendedSlider slider) {
-            this.sliderSyncDelay = SLIDER_SYNC_DELAY;
-            return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        if (this.isDraggingOwnerHead && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            this.dragOwnerHead(mouseX, mouseY);
+            return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
@@ -584,13 +600,27 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.menu.getCarried().isEmpty() && this.isHoveringOwnerHead(mouseX, mouseY)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                this.startOwnerHeadDrag(mouseX, mouseY);
+                return true;
+            }
+
+            if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && Screen.hasShiftDown() && this.canResetOwnerHead()) {
+                if (this.confirmOwnerHeadReset)
+                    this.resetOwnerHead();
+                this.confirmOwnerHeadReset = !this.confirmOwnerHeadReset;
+                this.playClickSound();
+                return true;
+            }
+        }
+
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && Screen.hasShiftDown()
                 && this.isHoveringLifetimePanel(mouseX, mouseY) && this.canResetLifetime()) {
             if (this.confirmLifetimeReset)
                 this.sendPayments(PaymentsPayload.RESET_LIFETIME);
             this.confirmLifetimeReset = !this.confirmLifetimeReset;
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK,
-                    0.9F + this.inventory.player.getRandom().nextFloat() * 0.2F));
+            this.playClickSound();
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -1073,14 +1103,14 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         return pipeBE != null && pipeBE.hasLifetimeStats();
     }
 
-    private void renderOwnerHead(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
-        if (pipeBE == null || pipeBE.getPipeOwner() == null)
+    private void renderOwnerHead(GuiGraphics graphics, int mouseX, int mouseY) {
+        ResolvableProfile owner = this.getPipeOwner();
+        if (owner == null)
             return;
 
-        ResolvableProfile owner = pipeBE.getPipeOwner();
-        float headX = x + OWNER_HEAD_X + OWNER_HEAD_SIZE / 2.0F;
-        float headY = y + OWNER_HEAD_Y + OWNER_HEAD_SIZE;
+        int headTop = this.getOwnerHeadTop();
+        float headX = this.getOwnerHeadLeft(owner) + OWNER_HEAD_SIZE / 2.0F;
+        float headY = headTop + OWNER_HEAD_SIZE;
         float yaw = (float) Math.atan((headX - mouseX) / 40.0F) * 40.0F;
         float pitch = -(float) Math.atan((headY - OWNER_HEAD_SIZE / 2.0F - mouseY) / 40.0F) * 20.0F;
 
@@ -1096,7 +1126,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         Lighting.setupFor3DItems();
         pose.popPose();
 
-        this.renderOwnerNametag(graphics, owner, headX, y + OWNER_HEAD_Y);
+        this.renderOwnerNametag(graphics, owner, headX, headTop);
     }
 
     private void renderOwnerNametag(GuiGraphics graphics, ResolvableProfile owner, float headX, int headTop) {
@@ -1129,21 +1159,106 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             if (tab.visible)
                 areas.add(new Rect2i(tab.getX(), tab.getY(), tab.getWidth(), tab.getHeight()));
 
-        WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
-        if (this.menu.getMenuType() != WarpPipeMenu.PAYMENTS_TAB || pipeBE == null || pipeBE.getPipeOwner() == null)
-            return areas;
-
-        int nameWidth = this.font.width(WarpPipeScreen.getOwnerName(pipeBE.getPipeOwner()));
-        int headCenterX = this.leftPos + OWNER_HEAD_X + OWNER_HEAD_SIZE / 2;
-        int left = Math.max(this.leftPos + this.imageWidth, Math.min(this.leftPos + OWNER_HEAD_X - 2, headCenterX - nameWidth / 2 - 1));
-        int right = Math.max(this.leftPos + OWNER_HEAD_X + OWNER_HEAD_SIZE + 2, headCenterX + (nameWidth + 1) / 2 + 1);
-        int top = this.topPos + OWNER_HEAD_Y - 12;
-        int bottom = this.topPos + OWNER_HEAD_Y + OWNER_HEAD_SIZE + 2;
-        areas.add(new Rect2i(left, top, right - left, bottom - top));
+        ResolvableProfile owner = this.getPipeOwner();
+        if (this.menu.getMenuType() == WarpPipeMenu.PAYMENTS_TAB && owner != null)
+            areas.add(this.getOwnerHeadArea(owner));
         return areas;
     }
 
     private static String getOwnerName(ResolvableProfile owner) {
         return owner.name().orElse(owner.gameProfile().getName());
+    }
+
+    @Nullable
+    private ResolvableProfile getPipeOwner() {
+        WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
+        return pipeBE == null ? null : pipeBE.getPipeOwner();
+    }
+
+    private int getOwnerHeadHalfWidth(ResolvableProfile owner) {
+        int nameWidth = this.font.width(WarpPipeScreen.getOwnerName(owner));
+        return Math.max(OWNER_HEAD_SIZE / 2 + 2, (nameWidth + 1) / 2 + 1);
+    }
+
+    private int getOwnerHeadLeft(ResolvableProfile owner) {
+        int halfWidth = this.getOwnerHeadHalfWidth(owner);
+        int centerX = this.leftPos + this.ownerHeadX + OWNER_HEAD_SIZE / 2;
+        return Mth.clamp(centerX, halfWidth, this.width - halfWidth) - OWNER_HEAD_SIZE / 2;
+    }
+
+    private int getOwnerHeadTop() {
+        return Mth.clamp(this.topPos + this.ownerHeadY, 12, this.height - OWNER_HEAD_SIZE - 2);
+    }
+
+    private Rect2i getOwnerHeadArea(ResolvableProfile owner) {
+        int halfWidth = this.getOwnerHeadHalfWidth(owner);
+        int centerX = this.getOwnerHeadLeft(owner) + OWNER_HEAD_SIZE / 2;
+        return new Rect2i(centerX - halfWidth, this.getOwnerHeadTop() - 12, halfWidth * 2, OWNER_HEAD_SIZE + 14);
+    }
+
+    private boolean isHoveringOwnerHead(double mouseX, double mouseY) {
+        ResolvableProfile owner = this.getPipeOwner();
+        if (this.menu.getMenuType() != WarpPipeMenu.PAYMENTS_TAB || owner == null)
+            return false;
+
+        int left = this.getOwnerHeadLeft(owner);
+        int top = this.getOwnerHeadTop();
+        return mouseX >= left - 2 && mouseX < left + OWNER_HEAD_SIZE + 2
+                && mouseY >= top - 2 && mouseY < top + OWNER_HEAD_SIZE + 2;
+    }
+
+    private boolean canResetOwnerHead() {
+        return this.ownerHeadX != ConfigRegistry.WARP_PIPE_OWNER_HEAD_X.getDefault()
+                || this.ownerHeadY != ConfigRegistry.WARP_PIPE_OWNER_HEAD_Y.getDefault();
+    }
+
+    private void startOwnerHeadDrag(double mouseX, double mouseY) {
+        ResolvableProfile owner = this.getPipeOwner();
+        if (owner == null)
+            return;
+
+        this.isDraggingOwnerHead = true;
+        this.ownerHeadDragX = mouseX - this.getOwnerHeadLeft(owner);
+        this.ownerHeadDragY = mouseY - this.getOwnerHeadTop();
+    }
+
+    private void dragOwnerHead(double mouseX, double mouseY) {
+        ResolvableProfile owner = this.getPipeOwner();
+        if (owner == null)
+            return;
+
+        this.ownerHeadX = (int) Math.round(mouseX - this.ownerHeadDragX) - this.leftPos;
+        this.ownerHeadY = (int) Math.round(mouseY - this.ownerHeadDragY) - this.topPos;
+        this.ownerHeadX = this.getOwnerHeadLeft(owner) - this.leftPos;
+        this.ownerHeadY = this.getOwnerHeadTop() - this.topPos;
+    }
+
+    private void resetOwnerHead() {
+        this.ownerHeadX = ConfigRegistry.WARP_PIPE_OWNER_HEAD_X.getDefault();
+        this.ownerHeadY = ConfigRegistry.WARP_PIPE_OWNER_HEAD_Y.getDefault();
+        this.saveOwnerHeadPosition();
+    }
+
+    private void saveOwnerHeadPosition() {
+        ConfigRegistry.WARP_PIPE_OWNER_HEAD_X.set(this.ownerHeadX);
+        ConfigRegistry.WARP_PIPE_OWNER_HEAD_Y.set(this.ownerHeadY);
+        ConfigRegistry.WARP_PIPE_OWNER_HEAD_X.save();
+    }
+
+    private void renderOwnerHeadTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        List<Component> lines = new ArrayList<>(List.of(
+                Component.translatable("menu.marioverse.warp_pipe.owner_head.tooltip"),
+                Component.translatable("menu.marioverse.warp_pipe.owner_head.tooltip.drag")));
+
+        if (this.canResetOwnerHead())
+            lines.add(Component.translatable(this.confirmOwnerHeadReset
+                    ? "menu.marioverse.warp_pipe.owner_head.tooltip.confirm"
+                    : "menu.marioverse.warp_pipe.owner_head.tooltip.reset"));
+        graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
+    }
+
+    private void playClickSound() {
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK,
+                0.9F + this.inventory.player.getRandom().nextFloat() * 0.2F));
     }
 }
