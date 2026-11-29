@@ -72,6 +72,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             .fromNamespaceAndPath(Marioverse.MOD_ID, "textures/gui/warp_pipe.png");
     private static final ResourceLocation GENERIC_SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final ResourceLocation TEXT_FIELD = ResourceLocation.withDefaultNamespace("widget/text_field");
+    private static final ResourceLocation PAYMENTS_ICON = ResourceLocation
+            .fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/lifetime_payments");
     private static final ResourceLocation XP_BAR_BACKGROUND = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
     private static final ResourceLocation XP_BAR_PROGRESS = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
     private static final ResourceLocation XP_PRICE_ICON = ResourceLocation
@@ -1020,11 +1022,15 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private int renderLifetimeEntry(GuiGraphics graphics, ItemStack icon, long count, int x, int y) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y - 1, 0);
-        graphics.pose().scale(0.5F, 0.5F, 1.0F);
-        graphics.renderFakeItem(icon, 0, 0);
-        graphics.pose().popPose();
+        if (icon.isEmpty())
+            graphics.blitSprite(PAYMENTS_ICON, x - 2, y - 3, 12, 12);
+        else {
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y - 1, 0);
+            graphics.pose().scale(0.5F, 0.5F, 1.0F);
+            graphics.renderFakeItem(icon, 0, 0);
+            graphics.pose().popPose();
+        }
         return graphics.drawString(this.font, WarpPipeScreen.formatCompact(count), x + 10, y, 0xFFFFFF);
     }
 
@@ -1053,8 +1059,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     private static ItemStack getLifetimePanelIcon() {
         ResourceLocation id = ResourceLocation.tryParse(ConfigRegistry.LIFETIME_PANEL_ITEM.get());
-        Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-        return new ItemStack(item == Items.AIR ? BlockRegistry.COIN.get().asItem() : item);
+        return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id));
     }
 
     private void renderOwnerHead(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {

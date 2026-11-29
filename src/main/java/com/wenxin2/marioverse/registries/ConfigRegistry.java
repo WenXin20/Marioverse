@@ -428,8 +428,9 @@ public class ConfigRegistry {
                     .define("display_button_tooltip", true);
             LIFETIME_PANEL_ITEM = BUILDER.translation("configuration.marioverse.lifetime_panel_item")
                     .comment("The item icon displayed in the Warp Pipe's lifetime earnings panel.")
-                    .comment("§9[Default: marioverse:coin]")
-                    .define("lifetime_panel_item", "marioverse:coin", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
+                    .comment("Leave blank to use the lifetime payments icon.")
+                    .comment("§9[Default: \"\"]")
+                    .define("lifetime_panel_item", "", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
             RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
                     .comment("Render the 1-Up on the player or mobs when in an Accessory slot.")
                     .comment("§9[Default: true]")
