@@ -96,7 +96,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkbox_selected_forced"));
     private static final WidgetSprites COLLECT_XP_SPRITES = new WidgetSprites(
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp"),
-            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp"),
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_empty"),
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_highlighted"));
     private static final WidgetSprites TRANSFER_OWNER_SPRITES = new WidgetSprites(
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/transfer_owner"),
@@ -397,6 +397,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             }
         }
         this.xpPriceBox.setEditable(this.menu.canEditPrice());
+        this.collectXpButton.active = this.getStashedXp() > 0;
     }
 
     @Override
