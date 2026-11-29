@@ -2780,7 +2780,7 @@
   "menu.marioverse.warp_pipe.water_source_checkbox_waxed.tooltip": "§mRequire Water Source§r\n§7• Water spout only flows if the opposite entrance has water\n§c• Pipe is Waxed!",
 
   "menu.marioverse.warp_pipe.xp_price_box.narrate": "Exact XP Price",
-  "menu.marioverse.warp_pipe.xp_price_box.tooltip": "Exact XP Price\n§7• Insert an exact amount of xp",
+  "menu.marioverse.warp_pipe.xp_price_box.tooltip": "Exact XP Price\n§7• Set an exact amount of xp to charge",
   "menu.marioverse.warp_pipe.xp_price_box_config.tooltip": "Exact XP Price\n§c• Set by the config",
   "menu.marioverse.warp_pipe.xp_price_slider": "XP Price: ",
   "menu.marioverse.warp_pipe.xp_price_slider.tooltip": "XP Price\n§7• Set the xp price in levels",
