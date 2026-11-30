@@ -118,7 +118,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
     private static final int LIFETIME_PANEL_BORDER_TOP = 0x8090F65A;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
-    private static final int LIFETIME_PANEL_WIDTH = 103;
+    private static final int LIFETIME_PANEL_WIDTH = 105;
     private static final int LIFETIME_PANEL_X = 38;
     private static final int LIFETIME_PANEL_Y = 46;
     private static final int LOCKED_TEXT_COLOR = 0xFF5555;
@@ -136,7 +136,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int XP_BAR_HEIGHT = 5;
     private static final int XP_BAR_LEVEL_COLOR = 0x80FF20;
     private static final int XP_BAR_NEARLY_FULL_COLOR = 0xFFFF55;
-    private static final int XP_BAR_WIDTH = 110;
+    private static final int XP_BAR_WIDTH = 112;
     private static final int XP_BAR_X = 34;
     private static final int XP_BAR_Y = 28;
     private static final int XP_PRICE_SLIDER_MAX = 30;
