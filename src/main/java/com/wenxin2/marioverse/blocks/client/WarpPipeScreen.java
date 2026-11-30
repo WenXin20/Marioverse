@@ -116,24 +116,29 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     private static final int LIFETIME_PANEL_BACKGROUND = 0xF0100010;
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
-    private static final int LIFETIME_PANEL_BORDER_TOP = 0x8000FF00;
+    private static final int LIFETIME_PANEL_BORDER_TOP = 0x80B7E45A;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
-    private static final int LIFETIME_PANEL_WIDTH = 92;
+    private static final int LIFETIME_PANEL_WIDTH = 103;
     private static final int LIFETIME_PANEL_X = 38;
     private static final int LIFETIME_PANEL_Y = 46;
+    private static final int LOCKED_TEXT_COLOR = 0xFF5555;
+    private static final int NEARLY_FULL_LEVELS = 5;
     private static final int OWNER_CYCLE_MILLIS = 2000;
     private static final int OWNER_HEAD_SIZE = 12;
     private static final int SLIDER_SYNC_DELAY = 10;
     private static final int TAB_SPACING = 27;
     private static final int TAB_X_OFFSET = -30;
     private static final int TAB_Y_OFFSET = 3;
-    private static final int TRANSFER_BOX_WIDTH = 140;
+    private static final int TRANSFER_BOX_WIDTH = 126;
     private static final int VANILLA_XP_BAR_WIDTH = 182;
     private static final int XP_BAR_END_WIDTH = 2;
+    private static final int XP_BAR_FULL_COLOR = 0xFF5555;
     private static final int XP_BAR_HEIGHT = 5;
+    private static final int XP_BAR_LEVEL_COLOR = 0x80FF20;
+    private static final int XP_BAR_NEARLY_FULL_COLOR = 0xFFFF55;
     private static final int XP_BAR_WIDTH = 110;
     private static final int XP_BAR_X = 34;
-    private static final int XP_BAR_Y = 27;
+    private static final int XP_BAR_Y = 28;
     private static final int XP_PRICE_SLIDER_MAX = 30;
 
     Button allowAutomationCheckbox;
@@ -316,7 +321,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         this.xpPriceBox.setBordered(false);
         this.xpPriceBox.setVisible(false);
         this.xpPriceBox.setMaxLength(6);
-        this.xpPriceBox.setTextColorUneditable(ChatFormatting.RED.getColor());
+        this.xpPriceBox.setTextColorUneditable(LOCKED_TEXT_COLOR);
         this.xpPriceBox.setFilter(value -> value.chars().allMatch(Character::isDigit));
         this.xpPriceBox.setValue(String.valueOf(this.lastXpPrice));
         this.xpPriceBox.setResponder(this::xpPriceBoxOnChange);
@@ -345,12 +350,12 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             }
         });
 
-        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 61, 10, 8, CHECKBOX_SPRITES,
+        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 7, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isVoidPayments(), button -> this.sendPayments(PaymentsPayload.TOGGLE_VOID),
                 Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.narrate")));
         this.voidPaymentsCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.tooltip")));
 
-        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 71, 10, 8, CHECKBOX_SPRITES,
+        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 17, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isAllowAutomation(), button -> this.sendPayments(PaymentsPayload.TOGGLE_AUTOMATION),
                 Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.narrate")));
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
@@ -461,7 +466,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         else super.renderTooltip(graphics, mouseX, mouseY);
 
         if (this.menu.getMenuType() == WarpPipeMenu.PAYMENTS_TAB
-                && this.isHovering(XP_BAR_X, XP_BAR_Y - 7, XP_BAR_WIDTH, 12, mouseX, mouseY))
+                && this.isHovering(XP_BAR_X, XP_BAR_Y - 2, XP_BAR_WIDTH, 13, mouseX, mouseY))
             this.renderStashedXpTooltip(graphics, mouseX, mouseY);
 
         if (this.isHoveringLifetimePanel(mouseX, mouseY))
@@ -1006,7 +1011,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private boolean isStashedXpFull() {
-        return this.getStashedXp() >= WarpPipeBlockEntity.MAX_STASHED_XP;
+        int maxLevel = this.menu.getMaxStashedLevel();
+        return maxLevel > 0 && this.getStashedXp() >= WarpPrice.getExperienceForLevel(maxLevel);
     }
 
     private int getStashedLevel() {
@@ -1048,14 +1054,13 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         if (level <= 0)
             return;
 
-        String text = String.valueOf(level);
-        int textX = x + XP_BAR_X + (XP_BAR_WIDTH - this.font.width(text)) / 2;
-        int textY = y + XP_BAR_Y - 6;
-        graphics.drawString(this.font, text, textX + 1, textY, 0, false);
-        graphics.drawString(this.font, text, textX - 1, textY, 0, false);
-        graphics.drawString(this.font, text, textX, textY + 1, 0, false);
-        graphics.drawString(this.font, text, textX, textY - 1, 0, false);
-        graphics.drawString(this.font, text, textX, textY, 8453920, false);
+        this.renderXpBarText(graphics, Component.literal(String.valueOf(level)), x, y + XP_BAR_Y - 6, XP_BAR_LEVEL_COLOR);
+        if (this.isStashedXpFull())
+            this.renderXpBarText(graphics, Component.translatable("menu.marioverse.warp_pipe.stashed_xp_bar.full"),
+                    x, y + XP_BAR_Y + 4, XP_BAR_FULL_COLOR);
+        else if (this.menu.getMaxStashedLevel() > 0 && level >= this.menu.getMaxStashedLevel() - NEARLY_FULL_LEVELS)
+            this.renderXpBarText(graphics, Component.translatable("menu.marioverse.warp_pipe.stashed_xp_bar.nearly_full"),
+                    x, y + XP_BAR_Y + 4, XP_BAR_NEARLY_FULL_COLOR);
     }
 
     private void renderXpBarPart(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width) {
@@ -1324,5 +1329,14 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private void playClickSound() {
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK,
                 0.9F + this.inventory.player.getRandom().nextFloat() * 0.2F));
+    }
+
+    private void renderXpBarText(GuiGraphics graphics, Component text, int x, int textY, int color) {
+        int textX = x + XP_BAR_X + (XP_BAR_WIDTH - this.font.width(text)) / 2;
+        graphics.drawString(this.font, text, textX + 1, textY, 0, false);
+        graphics.drawString(this.font, text, textX - 1, textY, 0, false);
+        graphics.drawString(this.font, text, textX, textY + 1, 0, false);
+        graphics.drawString(this.font, text, textX, textY - 1, 0, false);
+        graphics.drawString(this.font, text, textX, textY, color, false);
     }
 }

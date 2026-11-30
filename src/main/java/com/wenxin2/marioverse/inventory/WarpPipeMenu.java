@@ -34,7 +34,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
             .fromNamespaceAndPath(Marioverse.MOD_ID, "slot/empty_void_slot");
     public static final int PRICE_SLOT_X = 38;
     public static final int PRICE_SLOT_Y = 22;
-    public static final int DATA_COUNT = 14;
+    public static final int DATA_COUNT = 15;
     public static final int PAYMENTS_TAB = 2;
     public static final int DEPOSIT_SLOT_X = 152;
     public static final int DEPOSIT_SLOT_Y = 8;
@@ -259,6 +259,10 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
     public boolean arePricesDisabled() {
         return this.data.get(13) == 1;
+    }
+
+    public int getMaxStashedLevel() {
+        return this.data.get(14);
     }
 
     public Slot getPriceSlot() {

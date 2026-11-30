@@ -186,8 +186,6 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             WARP_POS, WARP_SUB_LEVEL, WARP_SUB_LEVEL_POS, WARP_UUID);
     public static final int DEPOSIT_SLOTS = 4;
     public static final int MAX_PRICE_ITEM_COUNT = Item.ABSOLUTE_MAX_STACK_SIZE;
-    public static final int MAX_STASHED_LEVEL = 60;
-    public static final int MAX_STASHED_XP = WarpPrice.getExperienceForLevel(MAX_STASHED_LEVEL);
     public static final int MAX_XP_PRICE = 100000;
     @Nullable public Component name;
     public Component pipeName;
@@ -214,6 +212,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
                 case 11 -> ConfigRegistry.DISABLE_PAYMENTS_TAB.get() ? 1 : 0;
                 case 12 -> WarpPrice.hasConfigPipePrice() ? 1 : 0;
                 case 13 -> ConfigRegistry.DISABLE_PIPE_PRICES.get() ? 1 : 0;
+                case 14 -> ConfigRegistry.MAX_STASHED_XP_LEVEL.get();
                 default -> 0;
             };
         }
@@ -987,7 +986,8 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.lifetimeXpEarned += xp;
 
         if (!this.voidPayments) {
-            this.stashedXp += Mth.clamp(MAX_STASHED_XP - this.stashedXp, 0, xp);
+            int maxStashedXp = WarpPrice.getExperienceForLevel(ConfigRegistry.MAX_STASHED_XP_LEVEL.get());
+            this.stashedXp += Mth.clamp(maxStashedXp - this.stashedXp, 0, xp);
             this.addDeposit(paymentItem, itemCount);
         }
         this.setChanged();

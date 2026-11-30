@@ -329,6 +329,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue MAX_PLAYER_ICE_BALLS;
     public static ModConfigSpec.IntValue MAX_POKEY_HEIGHT;
     public static ModConfigSpec.IntValue MAX_SNOW_POKEY_HEIGHT;
+    public static ModConfigSpec.IntValue MAX_STASHED_XP_LEVEL;
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_DURATION;
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_MINING_RADIUS;
     public static ModConfigSpec.IntValue ONE_UP_COOLDOWN;
@@ -898,6 +899,11 @@ public class ConfigRegistry {
                             .comment("Makes all warp pipes free, ignoring pipe prices and price multipliers.")
                             .comment("§9[Default: false]")
                             .define("disable_pipe_prices", false);
+                    MAX_STASHED_XP_LEVEL = BUILDER.translation("configuration.marioverse.max_stashed_xp_level")
+                            .comment("The maximum level of XP a warp pipe can stash. XP earned above this level is voided.")
+                            .comment("Pipes already above this level keep their XP.")
+                            .comment("§9[Default: 60]")
+                            .defineInRange("max_stashed_xp_level", 60, 1, 1000);
                     REQUIRE_CONNECTED_PIPES = BUILDER.translation("configuration.marioverse.require_connected_pipes")
                             .comment("Only teleport to a linked warp pipe connected to the destination pipe by pipes of the same color. Pipe Junctions can connect pipes of different colors. Links between pipes and doors, trapdoors, or paintings stop working.")
                             .comment("§9[Default: false]")
