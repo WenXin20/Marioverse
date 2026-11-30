@@ -4,6 +4,8 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.blocks.CheckpointFlagBlock;
 import com.wenxin2.marioverse.blocks.GoalPoleBlock;
 import com.wenxin2.marioverse.blocks.entities.CheckpointFlagBlockEntity;
+import com.wenxin2.marioverse.client.renderers.flags.FlagWave;
+import com.wenxin2.marioverse.client.renderers.flags.WavingFlagRenderer;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import java.util.Map;
 import java.util.Optional;
@@ -84,5 +86,11 @@ public class CheckpointFlagBlockModel extends GeoModel<CheckpointFlagBlockEntity
 
         Optional<GeoBone> poleBone = getBone("flag_rotator");
         poleBone.ifPresent(geoBone -> geoBone.setRotY((float) Math.toRadians(rotationDegrees)));
+
+        FlagWave wave = FlagWave.update(animatable, animatable.getBlockPos().above(2), (float) Math.toRadians(rotationDegrees), animationState.getPartialTick());
+        if (wave != null) {
+            poleBone.ifPresent(geoBone -> geoBone.setRotY((float) Math.toRadians(rotationDegrees) + wave.turn()));
+            getBone(WavingFlagRenderer.FLAG_BONE).ifPresent(geoBone -> geoBone.setRotY(0.0F));
+        }
     }
 }

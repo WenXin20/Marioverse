@@ -24,6 +24,7 @@ import com.wenxin2.marioverse.client.renderers.blocks.ArrowSignBlockEntityRender
 import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.GoalPoleBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.PottedPiranhaPlantBlockEntityRenderer;
@@ -347,6 +348,8 @@ public class MarioverseClient {
     @SubscribeEvent
     private static void registerShaders(final RegisterShadersEvent event) {
         PaintingRippleRenderTypes.ripplingPaintingShader = null;
+        FlagRenderTypes.wavingFlagShader = null;
+        FlagRenderTypes.checkpointGlowShader = null;
 
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
@@ -354,6 +357,17 @@ public class MarioverseClient {
                     shader -> PaintingRippleRenderTypes.ripplingPaintingShader = shader);
         } catch (Exception exception) {
             Marioverse.LOGGER.error("Failed to load the rippling painting shader", exception);
+        }
+
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "waving_flag"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FlagRenderTypes.wavingFlagShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkpoint_glow"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FlagRenderTypes.checkpointGlowShader = shader);
+        } catch (Exception exception) {
+            Marioverse.LOGGER.error("Failed to load the flag shaders", exception);
         }
     }
 

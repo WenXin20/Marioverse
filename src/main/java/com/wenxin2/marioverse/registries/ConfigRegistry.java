@@ -31,6 +31,7 @@ public class ConfigRegistry {
     public static final String CATEGORY_DAISY_ABILITY_BLOCK = "daisy_ability_block";
     public static final String CATEGORY_DECORATED_POTS = "decorated_pots";
     public static final String CATEGORY_DYED_CALCITE = "dyed_calcite";
+    public static final String CATEGORY_FLAGS = "flags";
     public static final String CATEGORY_IRON_SPIKES = "iron_spikes";
     public static final String CATEGORY_LUIGI_ABILITY_BLOCK = "luigi_ability_block";
     public static final String CATEGORY_MARIO_ABILITY_BLOCK = "mario_ability_block";
@@ -101,6 +102,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_APPLIES_POWER_UPS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_BUCKET_TWEAKS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_CLAIM_USES_ITEMS;
+    public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_GLOW;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_MODIFY_HEALTH;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_REMOVE_ITEMS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_RESPAWN_USES_ITEMS;
@@ -146,6 +148,9 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue EQUIP_COSTUMES_MOBS;
     public static ModConfigSpec.BooleanValue EQUIP_COSTUMES_PLAYERS;
     public static ModConfigSpec.BooleanValue FIRE_FLOWER_POWERS_ALL_MOBS;
+    public static ModConfigSpec.BooleanValue FLAG_WAVING;
+    public static ModConfigSpec.BooleanValue FLAG_WEATHER_MOD_COMPAT;
+    public static ModConfigSpec.BooleanValue FLAG_WEATHER_REACTIONS;
     public static ModConfigSpec.BooleanValue FORCE_CHRISTMAS_HATS;
     public static ModConfigSpec.BooleanValue FORCE_MOB_MASKS;
     public static ModConfigSpec.BooleanValue ICE_FLOWER_POWERS_ALL_MOBS;
@@ -199,6 +204,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue WAX_DISABLES_WARP_LINKING;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_WATER_SPOUTS;
 
+    public static ModConfigSpec.DoubleValue CHECKPOINT_FLAG_GLOW_STRENGTH;
     public static ModConfigSpec.DoubleValue CHECKPOINT_FLAG_RESPAWN_HEALTH;
     public static ModConfigSpec.DoubleValue CHEEP_CHEEP_LURE_RADIUS;
     public static ModConfigSpec.DoubleValue DAISY_ABILITY_GRAVITY;
@@ -213,6 +219,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue DRY_BONES_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue EEP_CHEEP_LURE_RADIUS;
     public static ModConfigSpec.DoubleValue FIREBALL_DAMAGE;
+    public static ModConfigSpec.DoubleValue FLAG_WAVE_STRENGTH;
     public static ModConfigSpec.DoubleValue GOLD_KOOPA_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue GREEN_KOOPA_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue ICE_BALL_DAMAGE;
@@ -304,6 +311,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue DRY_BONES_REASSEMBLE_DURATION;
     public static ModConfigSpec.IntValue FIREBALL_COOLDOWN;
     public static ModConfigSpec.IntValue FIRE_FLOWER_DURATION;
+    public static ModConfigSpec.IntValue FLAG_WAVE_FRAME_RATE;
     public static ModConfigSpec.IntValue GOLD_KOOPA_SHELL_COIN_CIRCLE_RADIUS;
     public static ModConfigSpec.IntValue GOLD_KOOPA_TROOPA_HIDE_DURATION;
     public static ModConfigSpec.IntValue GOOMBA_SPLIT_COUNT;
@@ -441,6 +449,40 @@ public class ConfigRegistry {
                     .comment("§cRequires \"Warp Cooldown Message\"")
                     .comment("§9[Default: false]")
                     .define("warp_cooldown_message_with_ticks", false);
+
+            BUILDER.push(CATEGORY_FLAGS);
+                CHECKPOINT_FLAG_GLOW = BUILDER.translation("configuration.marioverse.checkpoint_flag_glow")
+                        .comment("Enables the glow shader at the base of checkpoint flags.")
+                        .comment("§9[Default: true]")
+                        .define("checkpoint_flag_glow", true);
+                CHECKPOINT_FLAG_GLOW_STRENGTH = BUILDER.translation("configuration.marioverse.checkpoint_flag_glow_strength")
+                        .comment("How bright the glow at the base of checkpoint flags is.§b")
+                        .defineInRange("checkpoint_flag_glow_strength", 1.0, 0.0, 2.0);
+                FLAG_WAVING = BUILDER.translation("configuration.marioverse.flag_waving")
+                        .comment("Checkpoint flags & goal pole flags ripple in the wind.")
+                        .comment("Uses the old swinging animation when disabled.")
+                        .comment("§9[Default: true]")
+                        .define("flag_waving", true);
+                FLAG_WAVE_STRENGTH = BUILDER.translation("configuration.marioverse.flag_wave_strength")
+                        .comment("How far flags ripple & lean in the wind.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_strength", 1.0, 0.0, 2.0);
+                FLAG_WAVE_FRAME_RATE = BUILDER.translation("configuration.marioverse.flag_wave_frame_rate")
+                        .comment("How many times per second waving flags move, lower values look choppier.")
+                        .comment("Set to 0 for smooth movement.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_frame_rate", 12, 0, 60);
+                FLAG_WEATHER_REACTIONS = BUILDER.translation("configuration.marioverse.flag_weather_reactions")
+                        .comment("Waving flags react to rain, storms & wind.")
+                        .comment("§cRequires \"Waving Flags\"")
+                        .comment("§9[Default: true]")
+                        .define("flag_weather_reactions", true);
+                FLAG_WEATHER_MOD_COMPAT = BUILDER.translation("configuration.marioverse.flag_weather_mod_compat")
+                        .comment("Waving flags use the wind from ProtoManly's Weather, Weather2 or Simple Clouds.")
+                        .comment("§cRequires \"React to Weather\"")
+                        .comment("§9[Default: true]")
+                        .define("flag_weather_mod_compat", true);
+            BUILDER.pop();
 
             BUILDER.push(CATEGORY_WARP_PIPES);
                 DISABLE_TEXT = BUILDER.translation("configuration.marioverse.disable_text")
