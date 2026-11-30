@@ -264,8 +264,6 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                 && this.canHitEntity(player) && !player.getType().is(TagRegistry.ICE_BALL_IMMUNE)
                 && !entity.getData(DataAttachmentRegistry.HAS_SUPER_STAR)) {
             ItemStack shield = player.getUseItem();
-            float width = player.getBbWidth() * 2.55F;
-            float height = player.getBbHeight() * 1.55F;
             if (this.getOwner() != null && player.getTeam() != null && this.getOwner().getTeam() != null
                     && player.getTeam() == this.getOwner().getTeam())
                 return;
@@ -300,7 +298,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                     }
                     if (!player.onGround() && !player.isInWaterOrBubble())
                         iceCube.setTicksInAir(120);
-                    iceCube.setSize(width, height);
+                    iceCube.setSize(IceCubeEntity.getPlayerCubeSize(player, 1.0F));
                     iceCube.setOwner(this.getOwner());
                     player.level().addFreshEntity(iceCube);
                     player.startRiding(iceCube, false);

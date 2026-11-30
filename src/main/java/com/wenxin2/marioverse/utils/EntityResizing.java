@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.utils;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.IceCubeEntity;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -18,6 +19,9 @@ import net.minecraft.world.level.GameRules;
 
 public class EntityResizing {
     public static void updatePowerUpScale(LivingEntity entity) {
+        if (entity instanceof IceCubeEntity)
+            return;
+
         boolean hasMegaMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MEGA_MUSHROOM);
         boolean hasMiniMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MINI_MUSHROOM);
         boolean hasSuperMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM);

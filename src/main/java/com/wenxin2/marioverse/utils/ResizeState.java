@@ -96,6 +96,14 @@ public class ResizeState {
         return animating;
     }
 
+    public void hold(float eyeHeight, float height, float width) {
+        this.eyeHeight.snap(eyeHeight);
+        this.height.snap(height);
+        this.width.snap(width);
+        this.elapsed = this.duration;
+        this.initialized = true;
+    }
+
     private void tickGlow() {
         float progress = this.elapsed < this.duration ? (float) this.elapsed / this.duration : 1.0F;
         float targetGlow = this.glowing ? 4.0F * progress * (1.0F - progress) : 0.0F;
