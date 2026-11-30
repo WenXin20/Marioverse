@@ -13,7 +13,7 @@ public record PaymentsPayload(int containerId, int action) implements CustomPack
     public static final int COLLECT_XP_LEVEL = 5;
     public static final int COLLECT_XP_TEN_LEVELS = 6;
     public static final int RESET_LIFETIME = 4;
-    public static final int TAKE_ONE = 0;
+    public static final int TAKE_ONE = 7;
     public static final int TOGGLE_AUTOMATION = 3;
     public static final int TOGGLE_VOID = 1;
     public static final Type<PaymentsPayload> PAYLOAD = new Type<>(ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "payments_payload"));

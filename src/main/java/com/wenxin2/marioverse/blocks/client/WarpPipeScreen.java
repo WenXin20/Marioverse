@@ -100,6 +100,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp"),
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_empty"),
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_highlighted"));
+    private static final WidgetSprites COLLECT_XP_FULL_SPRITES = new WidgetSprites(
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_full"),
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/collect_xp_full"));
     private static final WidgetSprites TRANSFER_OWNER_SPRITES = new WidgetSprites(
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/transfer_owner"),
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/transfer_owner"),
@@ -115,7 +118,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
     private static final int LIFETIME_PANEL_BORDER_TOP = 0x8000FF00;
     private static final int LIFETIME_PANEL_HEIGHT = 21;
-    private static final int LIFETIME_PANEL_WIDTH = 103;
+    private static final int LIFETIME_PANEL_WIDTH = 92;
     private static final int LIFETIME_PANEL_X = 38;
     private static final int LIFETIME_PANEL_Y = 46;
     private static final int OWNER_CYCLE_MILLIS = 2000;
@@ -124,6 +127,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private static final int TAB_SPACING = 27;
     private static final int TAB_X_OFFSET = -30;
     private static final int TAB_Y_OFFSET = 3;
+    private static final int TRANSFER_BOX_WIDTH = 140;
     private static final int VANILLA_XP_BAR_WIDTH = 182;
     private static final int XP_BAR_END_WIDTH = 2;
     private static final int XP_BAR_HEIGHT = 5;
@@ -209,8 +213,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         }
 
         if (this.menu.getMenuType() == WarpPipeMenu.PAYMENTS_TAB) {
-            graphics.blitSprite(GENERIC_SLOT, x + WarpPipeMenu.DEPOSIT_SLOT_X - 1,
-                    y + WarpPipeMenu.DEPOSIT_SLOT_Y - 1, 18, 18);
+            for (int slot = 0; slot < WarpPipeBlockEntity.DEPOSIT_SLOTS; slot++)
+                graphics.blitSprite(GENERIC_SLOT, x + WarpPipeMenu.DEPOSIT_SLOT_X - 1,
+                        y + WarpPipeMenu.DEPOSIT_SLOT_Y + slot * WarpPipeMenu.DEPOSIT_SLOT_SPACING - 1, 18, 18);
             this.renderOwnerHead(graphics, mouseX, mouseY);
             this.renderStashedXpBar(graphics, x, y);
             this.renderLifetimePanel(graphics, x, y);
@@ -222,8 +227,10 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         if (this.xpPriceBox.visible)
             graphics.blit(WARP_PIPE_GUI, x + 33, y + 51, 0, 180, 26, 12);
 
-        if (this.transferBox.visible)
-            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, 162, 12);
+        if (this.transferBox.visible) {
+            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, TRANSFER_BOX_WIDTH, 12);
+            graphics.blit(WARP_PIPE_GUI, x + 7 + TRANSFER_BOX_WIDTH, y + 4, 160, 167, 2, 12);
+        }
     }
 
     @Override
@@ -338,24 +345,24 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             }
         });
 
-        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 155, y + 49, 10, 8, CHECKBOX_SPRITES,
+        this.voidPaymentsCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 61, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isVoidPayments(), button -> this.sendPayments(PaymentsPayload.TOGGLE_VOID),
                 Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.narrate")));
         this.voidPaymentsCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.void_payments_checkbox.tooltip")));
 
-        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 155, y + 59, 10, 8, CHECKBOX_SPRITES,
+        this.allowAutomationCheckbox = this.addRenderableWidget(new StateImageButton(x + 137, y + 71, 10, 8, CHECKBOX_SPRITES,
                 () -> !this.isAllowAutomation(), button -> this.sendPayments(PaymentsPayload.TOGGLE_AUTOMATION),
                 Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.narrate")));
         this.allowAutomationCheckbox.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.allow_automation_checkbox.tooltip")));
 
-        this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 18, 24, 24, COLLECT_XP_SPRITES,
+        this.collectXpButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 18, 24, 24,
+                () -> this.isStashedXpFull() ? COLLECT_XP_FULL_SPRITES : COLLECT_XP_SPRITES,
                 () -> this.getStashedXp() > 0, button -> this.sendPayments(!Screen.hasShiftDown()
                     ? PaymentsPayload.COLLECT_XP : Screen.hasControlDown()
                     ? PaymentsPayload.COLLECT_XP_LEVEL : PaymentsPayload.COLLECT_XP_TEN_LEVELS),
                 Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.narrate")));
-        this.collectXpButton.setTooltip(Tooltip.create(Component.translatable("menu.marioverse.warp_pipe.collect_xp_button.tooltip")));
 
-        this.transferBox = new EditBox(this.font, x + 8, y + 6, 160, 12,
+        this.transferBox = new EditBox(this.font, x + 8, y + 6, TRANSFER_BOX_WIDTH, 12,
                 Component.translatable("menu.marioverse.warp_pipe.transfer_box.narrate"));
         this.transferBox.setHint(Component.translatable("menu.marioverse.warp_pipe.transfer_box.hint").withStyle(ChatFormatting.GRAY));
         this.transferBox.setBordered(false);
@@ -410,6 +417,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         }
         this.xpPriceBox.setEditable(this.menu.canEditPrice());
         this.collectXpButton.active = this.getStashedXp() > 0;
+        this.collectXpButton.setTooltip(Tooltip.create(Component.translatable(this.isStashedXpFull()
+                ? "menu.marioverse.warp_pipe.collect_xp_button_full.tooltip"
+                : "menu.marioverse.warp_pipe.collect_xp_button.tooltip")));
         this.itemPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.item_price_slider"));
         this.xpPriceBox.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_box"));
         this.xpPriceSlider.setTooltip(this.getPriceTooltip("menu.marioverse.warp_pipe.xp_price_slider"));
@@ -431,16 +441,14 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
 
     @Override
     protected void renderSlot(GuiGraphics graphics, Slot slot) {
-        boolean isFreeItem = slot == this.menu.getPriceSlot() && this.getPriceItemCount() <= 0;
-        if ((slot != this.menu.getDepositSlot() && !isFreeItem) || !slot.hasItem()) {
+        if (slot != this.menu.getPriceSlot() || this.getPriceItemCount() > 0 || !slot.hasItem()) {
             super.renderSlot(graphics, slot);
             return;
         }
 
         ItemStack stack = slot.getItem();
         graphics.renderItem(stack, slot.x, slot.y);
-        graphics.renderItemDecorations(this.font, stack, slot.x, slot.y,
-                isFreeItem ? "0" : WarpPipeScreen.formatCount(stack.getCount()));
+        graphics.renderItemDecorations(this.font, stack, slot.x, slot.y, "0");
     }
 
     @Override
@@ -448,8 +456,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         Component tooltip;
         Player player = this.inventory.player;
 
-        if (this.hoveredSlot != null && this.hoveredSlot == this.menu.getDepositSlot() && this.menu.getCarried().isEmpty())
-            this.renderDepositSlotTooltip(graphics, mouseX, mouseY);
+        if (this.menu.isDepositSlot(this.hoveredSlot) && this.menu.getCarried().isEmpty())
+            this.renderDepositSlotTooltip(graphics, this.hoveredSlot.getItem(), mouseX, mouseY);
         else super.renderTooltip(graphics, mouseX, mouseY);
 
         if (this.menu.getMenuType() == WarpPipeMenu.PAYMENTS_TAB
@@ -572,14 +580,18 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             this.dragOwnerHead(mouseX, mouseY);
             return true;
         }
+
+        if (this.isDragging() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.getFocused() instanceof ExtendedSlider slider) {
+            this.sliderSyncDelay = SLIDER_SYNC_DELAY;
+            return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY != 0 && this.hoveredSlot != null && this.hoveredSlot == this.menu.getDepositSlot()
-                && this.hoveredSlot.hasItem()) {
-            this.sendPayments(PaymentsPayload.TAKE_ONE);
+        if (scrollY != 0 && this.menu.isDepositSlot(this.hoveredSlot) && this.hoveredSlot.hasItem()) {
+            this.sendPayments(PaymentsPayload.TAKE_ONE + this.hoveredSlot.getContainerSlot());
             return true;
         }
 
@@ -970,8 +982,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         PacketHandler.sendToServer(new PaymentsPayload(this.menu.containerId, action));
     }
 
-    private void renderDepositSlotTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        ItemStack paymentStack = this.menu.getDepositSlot().getItem();
+    private void renderDepositSlotTooltip(GuiGraphics graphics, ItemStack paymentStack, int mouseX, int mouseY) {
+        WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
         List<FormattedCharSequence> lines = new ArrayList<>();
 
         lines.add(Component.translatable("menu.marioverse.warp_pipe.deposit_slot.tooltip").getVisualOrderText());
@@ -980,6 +992,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                     String.format(Locale.ROOT, "%,d", paymentStack.getCount()), paymentStack.getHoverName(),
                     WarpPrice.getItemPlural(paymentStack, paymentStack.getCount()))
                     .withStyle(ChatFormatting.GREEN).getVisualOrderText());
+        if (pipeBE != null && pipeBE.isDepositFull())
+            lines.add(Component.translatable("menu.marioverse.warp_pipe.deposit_slot.tooltip.full")
+                    .withStyle(ChatFormatting.RED).getVisualOrderText());
 
         lines.addAll(this.font.split(Component.translatable("menu.marioverse.warp_pipe.deposit_slot.tooltip.info"), 200));
         graphics.renderTooltip(this.font, lines, mouseX, mouseY);
@@ -988,6 +1003,10 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     private int getStashedXp() {
         WarpPipeBlockEntity pipeBE = this.getPipeBlockEntity();
         return pipeBE == null ? 0 : pipeBE.getStashedXp();
+    }
+
+    private boolean isStashedXpFull() {
+        return this.getStashedXp() >= WarpPipeBlockEntity.MAX_STASHED_XP;
     }
 
     private int getStashedLevel() {
@@ -1009,6 +1028,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         lines.add(Component.translatable(stashedXp == 1 ? "menu.marioverse.warp_pipe.stashed_xp.point"
                 : "menu.marioverse.warp_pipe.stashed_xp.points", String.format(Locale.ROOT, "%,d", stashedXp))
                 .withStyle(ChatFormatting.GREEN));
+        if (this.isStashedXpFull())
+            lines.add(Component.translatable("menu.marioverse.warp_pipe.stashed_xp.full").withStyle(ChatFormatting.RED));
 
         graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
@@ -1018,7 +1039,8 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         int level = this.getStashedLevel();
 
         int levelXp = WarpPrice.getExperienceForLevel(level);
-        float progress = (stashedXp - levelXp) / (float) (WarpPrice.getExperienceForLevel(level + 1) - levelXp);
+        float progress = this.isStashedXpFull() ? 1.0F
+                : (stashedXp - levelXp) / (float) (WarpPrice.getExperienceForLevel(level + 1) - levelXp);
 
         this.renderXpBarPart(graphics, XP_BAR_BACKGROUND, x + XP_BAR_X, y + XP_BAR_Y, XP_BAR_WIDTH);
         this.renderXpBarPart(graphics, XP_BAR_PROGRESS, x + XP_BAR_X, y + XP_BAR_Y, (int) (progress * XP_BAR_WIDTH));
@@ -1157,11 +1179,6 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         int textY = headTop - 11;
         graphics.fill(textX - 1, textY - 1, textX + nameWidth + 1, textY + 9, 0x40000000);
         graphics.drawString(this.font, name, textX, textY, 0xFFFFFF, false);
-    }
-
-    @Nullable
-    private static String formatCount(int count) {
-        return count == 1 ? null : WarpPipeScreen.formatCompact(count);
     }
 
     private static String formatCompact(long count) {

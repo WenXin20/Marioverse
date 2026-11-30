@@ -8,7 +8,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class WarpPipeItemHandler implements IItemHandler {
     private static final int SPAWN_ITEM_SLOT = 0;
-    private static final int SLOT_COUNT = 2;
+    private static final int FIRST_DEPOSIT_SLOT = 1;
+    private static final int SLOT_COUNT = FIRST_DEPOSIT_SLOT + WarpPipeBlockEntity.DEPOSIT_SLOTS;
     private final WarpPipeBlockEntity pipeBE;
     private final IItemHandler spawnItemHandler;
 
@@ -27,11 +28,7 @@ public class WarpPipeItemHandler implements IItemHandler {
     public ItemStack getStackInSlot(int slot) {
         if (slot == SPAWN_ITEM_SLOT)
             return this.spawnItemHandler.getStackInSlot(slot);
-        if (!this.pipeBE.canAutomatePayments() || this.pipeBE.getDepositCount() <= 0)
-            return ItemStack.EMPTY;
-
-        ItemStack payment = this.pipeBE.getDeposit();
-        return payment.copyWithCount(Math.min(this.pipeBE.getDepositCount(), payment.getMaxStackSize()));
+        return this.pipeBE.canAutomatePayments() ? this.pipeBE.getDeposit(slot - FIRST_DEPOSIT_SLOT) : ItemStack.EMPTY;
     }
 
     @NotNull
@@ -51,12 +48,13 @@ public class WarpPipeItemHandler implements IItemHandler {
             ItemStack stack = this.getStackInSlot(slot);
             return stack.copyWithCount(Math.min(amount, stack.getCount()));
         }
-        return this.pipeBE.takeDeposit(amount);
+        return this.pipeBE.takeDeposit(slot - FIRST_DEPOSIT_SLOT, amount);
     }
 
     @Override
     public int getSlotLimit(int slot) {
-        return slot == SPAWN_ITEM_SLOT ? this.spawnItemHandler.getSlotLimit(slot) : Integer.MAX_VALUE;
+        return slot == SPAWN_ITEM_SLOT ? this.spawnItemHandler.getSlotLimit(slot)
+                : this.pipeBE.getDeposit(slot - FIRST_DEPOSIT_SLOT).getMaxStackSize();
     }
 
     @Override

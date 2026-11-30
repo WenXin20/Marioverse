@@ -29,9 +29,13 @@ public class PaymentsPacket {
                         case PaymentsPayload.COLLECT_XP_LEVEL -> pipeBE.collectXpLevels(player, 1);
                         case PaymentsPayload.COLLECT_XP_TEN_LEVELS -> pipeBE.collectXpLevels(player, 10);
                         case PaymentsPayload.RESET_LIFETIME -> pipeBE.resetLifetimeEarnings();
-                        case PaymentsPayload.TAKE_ONE -> pipeBE.collectDeposit(player, 1);
                         case PaymentsPayload.TOGGLE_AUTOMATION -> pipeBE.setAllowAutomation(!pipeBE.isAllowAutomation());
                         case PaymentsPayload.TOGGLE_VOID -> pipeBE.setVoidPayments(!pipeBE.isVoidPayments());
+                        default -> {
+                            int slot = payload.action() - PaymentsPayload.TAKE_ONE;
+                            if (slot >= 0 && slot < WarpPipeBlockEntity.DEPOSIT_SLOTS)
+                                pipeBE.collectDeposit(player, slot, 1);
+                        }
                     }
                 });
             });

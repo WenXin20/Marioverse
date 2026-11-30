@@ -5,6 +5,8 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.blocks.entities.WarpPipeBlockEntity;
 import com.wenxin2.marioverse.inventory.slots.GhostSlot;
 import com.wenxin2.marioverse.registries.MenuRegistry;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -35,12 +37,13 @@ public class WarpPipeMenu extends AbstractContainerMenu {
     public static final int DATA_COUNT = 14;
     public static final int PAYMENTS_TAB = 2;
     public static final int DEPOSIT_SLOT_X = 152;
-    public static final int DEPOSIT_SLOT_Y = 22;
+    public static final int DEPOSIT_SLOT_Y = 8;
+    public static final int DEPOSIT_SLOT_SPACING = 18;
     public static final int WARP_PIPE_TAB = 0;
     public static final int WATERWORKS_TAB = 1;
     private final ContainerLevelAccess access;
     private final Slot priceSlot;
-    private final Slot depositSlot;
+    private final List<Slot> depositSlots = new ArrayList<>();
     private final ContainerData data;
     private final BlockPos blockPos;
     @Nullable private final BlockPos destinationPos;
@@ -51,7 +54,8 @@ public class WarpPipeMenu extends AbstractContainerMenu {
     public WarpPipeMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(id, inventory, new SimpleContainerData(DATA_COUNT), ContainerLevelAccess.NULL,
                 buf.readBlockPos(), buf.readOptional(BlockPos.STREAM_CODEC).orElse(null),
-                WarpPipeMenu.createDisplayContainer(), WarpPipeMenu.createDisplayContainer(), buf.readBoolean());
+                WarpPipeMenu.createDisplayContainer(1),
+                WarpPipeMenu.createDisplayContainer(WarpPipeBlockEntity.DEPOSIT_SLOTS), buf.readBoolean());
         this.data.set(10, buf.readVarInt());
         this.configXpPrice = buf.readVarInt();
     }
@@ -103,22 +107,25 @@ public class WarpPipeMenu extends AbstractContainerMenu {
             }
         });
 
-        this.depositSlot = this.addSlot(new Slot(depositContainer, 0, DEPOSIT_SLOT_X, DEPOSIT_SLOT_Y) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
+        for (int depositSlot = 0; depositSlot < WarpPipeBlockEntity.DEPOSIT_SLOTS; depositSlot++) {
+            this.depositSlots.add(this.addSlot(new Slot(depositContainer, depositSlot, DEPOSIT_SLOT_X,
+                    DEPOSIT_SLOT_Y + depositSlot * DEPOSIT_SLOT_SPACING) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
 
-            @Override
-            public boolean isActive() {
-                return WarpPipeMenu.this.getMenuType() == PAYMENTS_TAB;
-            }
+                @Override
+                public boolean isActive() {
+                    return WarpPipeMenu.this.getMenuType() == PAYMENTS_TAB;
+                }
 
-            @Override
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, WarpPipeMenu.this.isVoidPayments() ? EMPTY_VOID_SLOT : EMPTY_COIN_SLOT);
-            }
-        });
+                @Override
+                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, WarpPipeMenu.this.isVoidPayments() ? EMPTY_VOID_SLOT : EMPTY_COIN_SLOT);
+                }
+            }));
+        }
     }
 
     @Override
@@ -135,8 +142,8 @@ public class WarpPipeMenu extends AbstractContainerMenu {
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         Slot slot = slotId >= 0 ? this.slots.get(slotId) : null;
 
-        if (slot == this.depositSlot) {
-            this.clickDepositSlot(clickType, player);
+        if (this.isDepositSlot(slot)) {
+            this.clickDepositSlot(slot, clickType, player);
             return;
         }
 
@@ -164,12 +171,12 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
-        return slot != this.priceSlot && slot != this.depositSlot && super.canTakeItemForPickAll(stack, slot);
+        return slot != this.priceSlot && !this.isDepositSlot(slot) && super.canTakeItemForPickAll(stack, slot);
     }
 
     @Override
     public boolean canDragTo(Slot slot) {
-        return slot != this.priceSlot && slot != this.depositSlot && super.canDragTo(slot);
+        return slot != this.priceSlot && !this.isDepositSlot(slot) && super.canDragTo(slot);
     }
 
     public ContainerLevelAccess getAccess() {
@@ -258,11 +265,11 @@ public class WarpPipeMenu extends AbstractContainerMenu {
         return this.priceSlot;
     }
 
-    public Slot getDepositSlot() {
-        return this.depositSlot;
+    public boolean isDepositSlot(@Nullable Slot slot) {
+        return slot != null && this.depositSlots.contains(slot);
     }
 
-    private void clickDepositSlot(ClickType clickType, Player player) {
+    private void clickDepositSlot(Slot slot, ClickType clickType, Player player) {
         if (clickType != ClickType.PICKUP && clickType != ClickType.QUICK_MOVE)
             return;
 
@@ -270,14 +277,15 @@ public class WarpPipeMenu extends AbstractContainerMenu {
             if (!(level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE) || !pipeBE.canAccessPayments(player))
                 return;
 
+            int depositSlot = slot.getContainerSlot();
             if (clickType == ClickType.QUICK_MOVE)
-                pipeBE.collectDeposit(player, Integer.MAX_VALUE);
+                pipeBE.collectDeposits(player);
             else {
                 ItemStack carried = this.getCarried();
                 if (carried.isEmpty())
-                    this.setCarried(pipeBE.takeDeposit(Integer.MAX_VALUE));
-                else if (ItemStack.isSameItemSameComponents(carried, pipeBE.getDeposit()))
-                    carried.grow(pipeBE.takeDeposit(carried.getMaxStackSize() - carried.getCount()).getCount());
+                    this.setCarried(pipeBE.takeDeposit(depositSlot, Integer.MAX_VALUE));
+                else if (ItemStack.isSameItemSameComponents(carried, pipeBE.getDeposit(depositSlot)))
+                    carried.grow(pipeBE.takeDeposit(depositSlot, carried.getMaxStackSize() - carried.getCount()).getCount());
             }
         });
     }
@@ -286,8 +294,8 @@ public class WarpPipeMenu extends AbstractContainerMenu {
         return this.player.level().getBlockEntity(this.blockPos) instanceof WarpPipeBlockEntity pipeBE && pipeBE.isVoidPayments();
     }
 
-    private static Container createDisplayContainer() {
-        return new SimpleContainer(1) {
+    private static Container createDisplayContainer(int size) {
+        return new SimpleContainer(size) {
             @Override
             public int getMaxStackSize(ItemStack stack) {
                 return Integer.MAX_VALUE;

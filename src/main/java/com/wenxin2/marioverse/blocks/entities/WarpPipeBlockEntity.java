@@ -41,10 +41,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -56,6 +58,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.MenuProvider;
@@ -66,6 +70,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -137,7 +142,6 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     private static final Component DEFAULT_NAME = Component.translatable("menu.marioverse.warp_pipe");
     private static final int MAX_TEXT_LINE_WIDTH = 78;
-    private static final int PAYMENT_SIGNAL_STACKS = 27;
     private static final int SPOUT_RETRACT_TICKS = 5;
     private static final int SPOUT_WATER_CHECK_TICKS = 20;
     private static final int TEXT_LINE_HEIGHT = 10;
@@ -159,6 +163,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     public static final String LIFETIME_XP_EARNED = "LifetimeXpEarned";
     public static final String OWNER = "Owner";
     public static final String PIPE_NAME = "PipeName";
+    public static final String PIPE_TEXT = "PipeText";
     public static final String REQUIRES_CONNECTION = "RequiresConnection";
     public static final String REQUIRES_WATER_SOURCE = "RequiresWaterSource";
     public static final String SPOUT_BUCKETED = "SpoutBucketed";
@@ -168,11 +173,21 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     public static final String SPOUT_SIZZLED = "SpoutSizzled";
     public static final String DEPOSIT = "Deposit";
     public static final String DEPOSIT_COUNT = "DepositCount";
+    public static final String DEPOSITS = "Deposits";
     public static final String STASHED_XP = "StashedXp";
     public static final String VOID_PAYMENTS = "VoidPayments";
     public static final String WATER_SPOUT = "WaterSpout";
     public static final String XP_PRICE = "XpPrice";
+    private static final List<String> DROP_SETTINGS = List.of(ALLOW_AUTOMATION, BUBBLES, BUBBLES_DISTANCE, DISPLAY_TEXT_ABOVE,
+            DISPLAY_TEXT_BELOW, DISPLAY_TEXT_EAST, DISPLAY_TEXT_NORTH, DISPLAY_TEXT_SOUTH, DISPLAY_TEXT_WEST, IS_WAXED, PIPE_TEXT,
+            PRICE_ITEM, PRICE_ITEM_COUNT, REQUIRES_CONNECTION, REQUIRES_WATER_SOURCE, SPOUT_HEIGHT, VOID_PAYMENTS, WATER_SPOUT, XP_PRICE);
+    private static final List<String> WAXED_DROP_DATA = List.of(CO_OWNERS, LIFETIME_ITEMS_EARNED, LIFETIME_WARPS,
+            LIFETIME_XP_EARNED, OWNER, BaseWarpBlockEntity.UUID, WARP_DIMENSION, WARP_ENTITY_DIRECTION, WARP_ENTITY_WIDTH,
+            WARP_POS, WARP_SUB_LEVEL, WARP_SUB_LEVEL_POS, WARP_UUID);
+    public static final int DEPOSIT_SLOTS = 4;
     public static final int MAX_PRICE_ITEM_COUNT = Item.ABSOLUTE_MAX_STACK_SIZE;
+    public static final int MAX_STASHED_LEVEL = 60;
+    public static final int MAX_STASHED_XP = WarpPrice.getExperienceForLevel(MAX_STASHED_LEVEL);
     public static final int MAX_XP_PRICE = 100000;
     @Nullable public Component name;
     public Component pipeName;
@@ -214,9 +229,9 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     @Nullable private ResolvableProfile owner;
     private final List<ResolvableProfile> coOwners = new ArrayList<>();
+    private final NonNullList<ItemStack> deposits = NonNullList.withSize(DEPOSIT_SLOTS, ItemStack.EMPTY);
     private ItemStack priceItem = ItemStack.EMPTY;
     private ItemStack spawnItemStack = ItemStack.EMPTY;
-    private ItemStack deposit = ItemStack.EMPTY;
     private boolean allowAutomation;
     private boolean bubbles = true;
     public boolean displayTextAbove;
@@ -238,7 +253,6 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     private int lifetimeWarps;
     public int spawnItemDelay = 20;
     public int spoutHeight = 4;
-    private int depositCount;
     private int spoutWaterRemaining;
     private int stashedXp;
     private int xpPrice;
@@ -316,7 +330,6 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         tag.putInt(PRICE_ITEM_COUNT, this.priceItemCount);
         tag.putInt(LIFETIME_WARPS, this.lifetimeWarps);
         tag.putInt(SPOUT_HEIGHT, this.spoutHeight);
-        tag.putInt(DEPOSIT_COUNT, this.depositCount);
         tag.putInt(STASHED_XP, this.stashedXp);
         tag.putInt(XP_PRICE, this.xpPrice);
         tag.putLong(LIFETIME_ITEMS_EARNED, this.lifetimeItemsEarned);
@@ -338,12 +351,10 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         if (!this.coOwners.isEmpty())
             ResolvableProfile.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.coOwners).resultOrPartial(LOGGER::error)
                     .ifPresent(coOwners -> tag.put(CO_OWNERS, coOwners));
-        if (!this.deposit.isEmpty())
-            tag.put(DEPOSIT, this.deposit.save(provider));
-
+        tag.put(DEPOSITS, ContainerHelper.saveAllItems(new CompoundTag(), this.deposits, provider));
 
         PipeText.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.pipeText).resultOrPartial(LOGGER::error)
-                .ifPresent(pipeName -> tag.put(PIPE_NAME, pipeName));
+                .ifPresent(text -> tag.put(PIPE_TEXT, text));
     }
 
     @Override
@@ -376,28 +387,28 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.spawnItemDelay = tag.getShort("SpawnItemDelay");
         this.spoutHeight = tag.getInt(SPOUT_HEIGHT);
         this.spoutRegrowTime = tag.getLong(SPOUT_REGROW_TIME);
-        this.deposit = tag.contains(DEPOSIT, 10)
-                ? ItemStack.parse(provider, tag.getCompound(DEPOSIT)).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
-        this.depositCount = tag.getInt(DEPOSIT_COUNT);
         this.stashedXp = tag.getInt(STASHED_XP);
         this.voidPayments = tag.getBoolean(VOID_PAYMENTS);
         this.waterSpout = tag.getBoolean(WATER_SPOUT);
         this.xpPrice = tag.getInt(XP_PRICE);
 
-        if (tag.contains(CUSTOM_NAME, 8))
-            this.name = parseCustomNameSafe(tag.getString(CUSTOM_NAME), provider);
+        this.deposits.clear();
+        ContainerHelper.loadAllItems(tag.getCompound(DEPOSITS), this.deposits, provider);
+        if (tag.contains(DEPOSIT, 10))
+            ItemStack.parse(provider, tag.getCompound(DEPOSIT))
+                    .ifPresent(stack -> this.addDeposit(stack, tag.getInt(DEPOSIT_COUNT)));
 
-        if (tag.contains(PIPE_NAME, 8))
-            this.pipeName = parseCustomNameSafe(tag.getString(PIPE_NAME), provider);
+        this.name = tag.contains(CUSTOM_NAME, 8) ? parseCustomNameSafe(tag.getString(CUSTOM_NAME), provider) : null;
+        this.pipeName = tag.contains(PIPE_NAME, 8) ? parseCustomNameSafe(tag.getString(PIPE_NAME), provider) : null;
 
         if (tag.contains("SpawnItem", 10))
             this.spawnItemStack = ItemStack.parse(provider, tag.getCompound("SpawnItem")).orElse(ItemStack.EMPTY);
         else this.spawnItemStack = ItemStack.EMPTY;
 
-        if (tag.contains(PIPE_NAME)) {
-            PipeText.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(PIPE_NAME)).resultOrPartial(LOGGER::error)
+        String textKey = tag.contains(PIPE_NAME, 10) ? PIPE_NAME : PIPE_TEXT;
+        if (tag.contains(textKey, 10))
+            PipeText.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(textKey)).resultOrPartial(LOGGER::error)
                     .ifPresent(text -> this.pipeText = this.loadLines(text));
-        }
 
         this.coOwners.clear();
         if (tag.contains(CO_OWNERS))
@@ -478,6 +489,14 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return itemstack;
     }
 
+    @Override
+    public void clearContent() {
+        this.removeTheItem();
+        this.deposits.clear();
+        this.stashedXp = 0;
+        this.setChanged();
+    }
+
     public static void clientTick(Level world, BlockPos pos, BlockState state, WarpPipeBlockEntity warpPipeBE) {
         warpPipeBE.pipeSpawner.clientTick(world, pos);
     }
@@ -525,7 +544,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     public void setPipeName(Component name) {
         this.pipeName = name;
-        this.pipeText.setMessage(0, name);
+        this.pipeText = this.pipeText.setMessage(0, name);
         this.markUpdated();
         this.getUpdatePacket();
     }
@@ -549,8 +568,11 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     @NotNull
     @Override
     public Component getName() {
-        return !this.pipeText.getMessage(0, false).contains(Component.empty())
-                ? this.pipeText.getMessage(0, false) : this.name != null ? this.name : DEFAULT_NAME;
+        if (this.name != null)
+            return this.name;
+
+        Component text = this.pipeText.getMessage(0, false);
+        return text.getString().isEmpty() ? DEFAULT_NAME : text;
     }
 
     protected PipeText createDefaultPipeText() {
@@ -570,8 +592,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public Component getPipeNameComponent() {
-        return !this.pipeText.getMessage(0, false).contains(Component.empty())
-                ? this.pipeText.getMessage(0, false) : this.name != null ? this.name : DEFAULT_NAME;
+        return this.getName();
     }
 
     public boolean updateText(UnaryOperator<PipeText> text) {
@@ -717,6 +738,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public void setPipeOwner(GameProfile profile) {
+        this.owner = new ResolvableProfile(profile);
         this.coOwners.removeIf(coOwner -> coOwner.id().map(profile.getId()::equals).orElse(false));
         this.setChanged();
         this.sendData();
@@ -781,12 +803,16 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return !ConfigRegistry.DISABLE_PAYMENTS_TAB.get() && this.allowAutomation;
     }
 
-    public ItemStack getDeposit() {
-        return this.deposit;
+    public ItemStack getDeposit(int slot) {
+        return this.deposits.get(slot);
     }
 
-    public int getDepositCount() {
-        return this.depositCount;
+    public boolean hasDeposit() {
+        return this.deposits.stream().anyMatch(deposit -> !deposit.isEmpty());
+    }
+
+    public boolean isDepositFull() {
+        return this.deposits.stream().allMatch(deposit -> !deposit.isEmpty() && deposit.getCount() >= deposit.getMaxStackSize());
     }
 
     public boolean isVoidPayments() {
@@ -810,11 +836,13 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public int getPaymentSignal() {
-        if (this.depositCount <= 0)
+        if (!this.hasDeposit())
             return 0;
 
-        float fullness = Math.min(1.0F, this.depositCount / (float) (PAYMENT_SIGNAL_STACKS * this.deposit.getMaxStackSize()));
-        return Mth.floor(fullness * 14.0F) + 1;
+        float fullness = 0.0F;
+        for (ItemStack deposit : this.deposits)
+            fullness += deposit.getCount() / (float) deposit.getMaxStackSize();
+        return Mth.floor(Math.min(1.0F, fullness / DEPOSIT_SLOTS) * 14.0F) + 1;
     }
 
     public int getLifetimeWarps() {
@@ -918,8 +946,8 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public boolean canChangePriceItem(ItemStack item) {
-        return this.depositCount <= 0 || item.isEmpty()
-                || ItemStack.isSameItemSameComponents(this.getPaymentItem(item), this.deposit);
+        return item.isEmpty() || this.deposits.stream().allMatch(deposit -> deposit.isEmpty()
+                || ItemStack.isSameItemSameComponents(this.getPaymentItem(item), deposit));
     }
 
     public boolean setPriceItem(ItemStack stack) {
@@ -959,11 +987,8 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         this.lifetimeXpEarned += xp;
 
         if (!this.voidPayments) {
-            this.stashedXp += xp;
-            if (itemCount > 0 && (this.depositCount <= 0 || ItemStack.isSameItemSameComponents(this.deposit, paymentItem))) {
-                this.deposit = paymentItem.copyWithCount(1);
-                this.depositCount += itemCount;
-            }
+            this.stashedXp += Mth.clamp(MAX_STASHED_XP - this.stashedXp, 0, xp);
+            this.addDeposit(paymentItem, itemCount);
         }
         this.setChanged();
         this.sendData();
@@ -998,12 +1023,11 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public Container createDepositContainer() {
-        return new SimpleContainer(1) {
+        return new SimpleContainer(DEPOSIT_SLOTS) {
             @NotNull
             @Override
             public ItemStack getItem(int slot) {
-                return WarpPipeBlockEntity.this.depositCount <= 0 ? ItemStack.EMPTY
-                        : WarpPipeBlockEntity.this.deposit.copyWithCount(WarpPipeBlockEntity.this.depositCount);
+                return WarpPipeBlockEntity.this.deposits.get(slot).copy();
             }
 
             @Override
@@ -1011,35 +1035,89 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         };
     }
 
-    public ItemStack takeDeposit(int amount) {
-        int count = Math.min(Math.min(amount, this.depositCount), this.deposit.getMaxStackSize());
-        if (count <= 0)
-            return ItemStack.EMPTY;
-
-        this.depositCount -= count;
-        this.setChanged();
-        this.sendData();
-        return this.deposit.copyWithCount(count);
+    public ItemStack takeDeposit(int slot, int amount) {
+        ItemStack stack = ContainerHelper.removeItem(this.deposits, slot, amount);
+        if (!stack.isEmpty()) {
+            this.setChanged();
+            this.sendData();
+        }
+        return stack;
     }
 
-    public void collectDeposit(Player player, int amount) {
-        while (amount > 0 && this.depositCount > 0) {
-            ItemStack stack = this.takeDeposit(amount);
-            int taken = stack.getCount();
+    public void collectDeposit(Player player, int slot, int amount) {
+        ItemStack stack = ContainerHelper.removeItem(this.deposits, slot, amount);
+        if (stack.isEmpty())
+            return;
 
-            player.getInventory().add(stack);
-            this.depositCount += stack.getCount();
-            amount -= taken - stack.getCount();
-
-            if (!stack.isEmpty())
-                break;
-        }
+        player.getInventory().add(stack);
+        if (!stack.isEmpty())
+            this.deposits.set(slot, stack.copyWithCount(this.deposits.get(slot).getCount() + stack.getCount()));
         this.setChanged();
         this.sendData();
+    }
+
+    public void collectDeposits(Player player) {
+        for (int slot = 0; slot < DEPOSIT_SLOTS; slot++)
+            this.collectDeposit(player, slot, Integer.MAX_VALUE);
+    }
+
+    private void addDeposit(ItemStack item, int count) {
+        if (item.isEmpty())
+            return;
+
+        for (int slot = 0; slot < DEPOSIT_SLOTS && count > 0; slot++) {
+            ItemStack deposit = this.deposits.get(slot);
+            if (!deposit.isEmpty() && !ItemStack.isSameItemSameComponents(deposit, item))
+                continue;
+
+            int added = Math.min(count, item.getMaxStackSize() - deposit.getCount());
+            if (added > 0) {
+                this.deposits.set(slot, item.copyWithCount(deposit.getCount() + added));
+                count -= added;
+            }
+        }
+    }
+
+    public void dropEarnings() {
+        if (!(this.level instanceof ServerLevel serverLevel))
+            return;
+
+        for (ItemStack deposit : this.deposits)
+            Containers.dropItemStack(serverLevel, this.worldPosition.getX(), this.worldPosition.getY(),
+                    this.worldPosition.getZ(), deposit.copy());
+        if (this.stashedXp > 0)
+            ExperienceOrb.award(serverLevel, Vec3.atCenterOf(this.worldPosition), this.stashedXp);
+
+        this.deposits.clear();
+        this.stashedXp = 0;
+    }
+
+    public void saveDropData(ItemStack stack, HolderLookup.Provider provider) {
+        CompoundTag tag = this.saveCustomOnly(provider);
+        CompoundTag defaults = new WarpPipeBlockEntity(this.worldPosition, this.getBlockState()).saveCustomOnly(provider);
+        CompoundTag data = new CompoundTag();
+
+        PipeText style = new PipeText().setColor(this.pipeText.getColor()).setHasGlowingText(this.pipeText.hasGlowingText());
+        PipeText.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, style).resultOrPartial(LOGGER::error)
+                .ifPresent(text -> tag.put(PIPE_TEXT, text));
+
+        for (String key : DROP_SETTINGS)
+            WarpPipeBlockEntity.copyChangedData(key, tag, defaults, data);
+        if (this.isWaxed())
+            for (String key : WAXED_DROP_DATA)
+                WarpPipeBlockEntity.copyChangedData(key, tag, defaults, data);
+
+        BlockItem.setBlockEntityData(stack, this.getType(), data);
+    }
+
+    private static void copyChangedData(String key, CompoundTag tag, CompoundTag defaults, CompoundTag data) {
+        Tag value = tag.get(key);
+        if (value != null && !value.equals(defaults.get(key)))
+            data.put(key, value.copy());
     }
 
     public boolean hasPayment() {
-        if (this.depositCount > 0)
+        if (this.hasDeposit())
             return true;
         if (this.voidPayments)
             return false;

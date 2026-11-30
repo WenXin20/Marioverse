@@ -2713,6 +2713,7 @@
   "menu.marioverse.warp_pipe.bubbles_slider_waxed.tooltip": "§mPipe Bubbles Distance§r \n§c• Pipe is Waxed!",
   "menu.marioverse.warp_pipe.collect_xp_button.narrate": "Collect XP",
   "menu.marioverse.warp_pipe.collect_xp_button.tooltip": "Collect XP\n§7• Click to collect all XP\n§7• Shift-click to collect 10 levels\n§7• Ctrl-shift-click to collect 1 level",
+  "menu.marioverse.warp_pipe.collect_xp_button_full.tooltip": "Collect XP\n§c• XP is full! New XP will be voided\n§7• Click to collect all XP\n§7• Shift-click to collect 10 levels\n§7• Ctrl-shift-click to collect 1 level",
 
   "menu.marioverse.warp_pipe.connection_checkbox.coordinates": "X: %s, Y: %s, Z: %s",
   "menu.marioverse.warp_pipe.connection_checkbox.destination": "\nat %s",
@@ -2722,6 +2723,7 @@
 
   "menu.marioverse.warp_pipe.deposit_slot.tooltip": "Deposit:",
   "menu.marioverse.warp_pipe.deposit_slot.count": "• %s %s%s",
+  "menu.marioverse.warp_pipe.deposit_slot.tooltip.full": "• Deposit is full! New items will be voided",
   "menu.marioverse.warp_pipe.deposit_slot.tooltip.info": "§7• Click to take one stack\n§7• Shift-click to take all\n§7• Scroll to take one item",
 
   "menu.marioverse.warp_pipe.item_price_slider": "Item Price: ",
@@ -2753,6 +2755,7 @@
   "menu.marioverse.warp_pipe.rename_box.tooltip": "Rename Pipe",
   "menu.marioverse.warp_pipe.rename_box.narrate": "Rename Pipe",
 
+  "menu.marioverse.warp_pipe.stashed_xp.full": "• XP is full! New XP will be voided",
   "menu.marioverse.warp_pipe.stashed_xp.level": "• %s Level",
   "menu.marioverse.warp_pipe.stashed_xp.levels": "• %s Levels",
   "menu.marioverse.warp_pipe.stashed_xp.point": "• %s Point",

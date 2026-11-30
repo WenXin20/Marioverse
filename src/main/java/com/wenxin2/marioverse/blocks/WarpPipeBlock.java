@@ -84,6 +84,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.world.level.material.WaterFluid;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -426,9 +428,10 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof WarpPipeBlockEntity pipeBE) {
-            if (stack.has(DataComponents.CUSTOM_NAME) || stack.has(DataComponentRegistry.PIPE_NAME)) {
-                pipeBE.setCustomName(stack.getHoverName());
-                pipeBE.setPipeName(stack.getHoverName());
+            Component name = stack.getOrDefault(DataComponents.CUSTOM_NAME, stack.get(DataComponentRegistry.PIPE_NAME));
+            if (name != null) {
+                pipeBE.setCustomName(name);
+                pipeBE.setPipeName(name);
                 pipeBE.setChanged();
             }
 
@@ -447,6 +450,24 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
 
             pipeBE.onLoad();
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof WarpPipeBlockEntity pipeBE)
+            pipeBE.dropEarnings();
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @NotNull
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof WarpPipeBlockEntity pipeBE)
+            for (ItemStack stack : drops)
+                if (stack.is(this.asItem()))
+                    pipeBE.saveDropData(stack, params.getLevel().registryAccess());
+        return drops;
     }
 
     @Override
