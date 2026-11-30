@@ -321,9 +321,13 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
             if (level instanceof ServerLevel serverLevel)
                 WaterSpoutBlock.splash(serverLevel, pos);
 
+            WarpPipeBlockEntity pipeBE = WaterSpoutBlock.getSourcePipe(level, pos.relative(facing.getOpposite()), facing);
+            boolean isAboveSpoutHeight = pipeBE != null && pos.distManhattan(pipeBE.getBlockPos()) > pipeBE.getSpoutHeight();
+
             for (Direction direction : Direction.values()) {
                 BlockPos neighborPos = pos.relative(direction);
-                if (direction.getAxis() != facing.getAxis() && WaterSpoutBlock.isSpoutFacing(level, neighborPos, facing))
+                if (!isAboveSpoutHeight && direction.getAxis() != facing.getAxis()
+                        && WaterSpoutBlock.isSpoutFacing(level, neighborPos, facing))
                     level.removeBlock(neighborPos, false);
             }
         }
@@ -341,20 +345,6 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
 
             level.sendParticles(ParticleTypes.SPLASH, center.x + x * 0.4, y, center.z + z * 0.4, 0, x, 0.0, z, SPLASH_SPEED);
         }
-    }
-
-    public static int getColumnLength(LevelAccessor worldAccessor, BlockPos pos, Direction facing, int spoutHeight) {
-        BlockPos.MutableBlockPos mutablePos = pos.mutable();
-        int length = 0;
-
-        while (length < spoutHeight) {
-            BlockState state = worldAccessor.getBlockState(mutablePos);
-            if (!state.is(BlockRegistry.WATER_SPOUT.get()) || state.getValue(FACING) != facing)
-                break;
-            mutablePos.move(facing);
-            length++;
-        }
-        return length;
     }
 
     public static void repeatColumn(LevelAccessor worldAccessor, BlockPos pos, BlockState sourceState, Direction facing, int spoutHeight) {

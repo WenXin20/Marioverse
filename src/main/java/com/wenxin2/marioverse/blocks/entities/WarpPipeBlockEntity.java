@@ -1194,7 +1194,13 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         if (this.level == null)
             return 0;
 
-        int length = WaterSpoutBlock.getColumnLength(this.level, spoutPos, facing, this.spoutHeight);
+        int length = WaterSpoutBlock.getColumnLength(this.level, spoutPos, facing);
+        if (length > this.spoutHeight && this.level instanceof ServerLevel serverLevel) {
+            this.setSpoutRegrowTime(0L);
+            this.shrinkWaterSpout(serverLevel, spoutPos, facing, this.spoutHeight);
+            return this.spoutHeight;
+        }
+
         boolean isBlocked = !WaterSpoutBlock.canExistIn(this.level, spoutPos.relative(facing, length), facing);
 
         if (length >= this.spoutHeight || isBlocked) {
@@ -1240,28 +1246,8 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public void retractWaterSpout(ServerLevel level, BlockPos spoutPos, Direction facing) {
-        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing, this.spoutHeight);
-        if (length == 0) {
-            this.spoutRetractTime = 0L;
+        if (this.shrinkWaterSpout(level, spoutPos, facing, 0))
             this.setSpoutRetracting(false);
-            return;
-        }
-
-        long gameTime = level.getGameTime();
-        if (this.spoutRetractTime <= 0L || this.spoutRetractTime > gameTime + SPOUT_RETRACT_TICKS) {
-            this.spoutRetractTime = gameTime + SPOUT_RETRACT_TICKS;
-            return;
-        }
-        if (gameTime < this.spoutRetractTime)
-            return;
-
-        level.destroyBlock(spoutPos.relative(facing, length - 1), false);
-        if (length > 1)
-            this.spoutRetractTime = gameTime + SPOUT_RETRACT_TICKS;
-        else {
-            this.spoutRetractTime = 0L;
-            this.setSpoutRetracting(false);
-        }
     }
 
     public void setSpoutBucketed(boolean isSpoutBucketed) {
@@ -1386,17 +1372,12 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public void setSpoutHeight(int spoutHeight) {
-        Level world = this.level;
-        if (world != null) {
-            BlockPos pos = this.getBlockPos();
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof WarpPipeBlockEntity pipeBlockEntity) {
-                if (world.getBlockState(pos.above()).getBlock() instanceof WaterSpoutBlock)
-                    world.destroyBlock(pos.above(), false);
-                this.spoutHeight = spoutHeight;
-                pipeBlockEntity.setChanged();
-            }
-        }
+        if (this.level == null)
+            return;
+
+        this.spoutHeight = spoutHeight;
+        this.level.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), 3);
+        this.setChanged();
     }
 
     // Only returning default of 4
@@ -1451,7 +1432,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     private void breakWaterSpout(ServerLevel level, Direction facing) {
         BlockPos spoutPos = this.worldPosition.relative(facing);
-        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing, this.spoutHeight);
+        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing);
         for (int i = length - 1; i >= 0; i--)
             level.destroyBlock(spoutPos.relative(facing, i), false);
         this.spoutRetractTime = 0L;
@@ -2260,5 +2241,26 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     public ContainerData getDataAccess() {
         return this.dataAccess;
+    }
+
+    private boolean shrinkWaterSpout(ServerLevel level, BlockPos spoutPos, Direction facing, int targetLength) {
+        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing);
+        if (length <= targetLength) {
+            this.spoutRetractTime = 0L;
+            return true;
+        }
+
+        long gameTime = level.getGameTime();
+        if (this.spoutRetractTime <= 0L || this.spoutRetractTime > gameTime + SPOUT_RETRACT_TICKS) {
+            this.spoutRetractTime = gameTime + SPOUT_RETRACT_TICKS;
+            return false;
+        }
+        if (gameTime < this.spoutRetractTime)
+            return false;
+
+        level.destroyBlock(spoutPos.relative(facing, length - 1), false);
+        boolean isFinished = length - 1 <= targetLength;
+        this.spoutRetractTime = isFinished ? 0L : gameTime + SPOUT_RETRACT_TICKS;
+        return isFinished;
     }
 }
