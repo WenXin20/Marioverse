@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 
-public class SuperStarVertexCapture implements VertexConsumer {
+public class EntityVertexCapture implements VertexConsumer {
     private static final int STRIDE = 8;
     private final ResourceLocation texture;
     private final RenderStateShard.LayeringStateShard layering;
@@ -17,7 +17,7 @@ public class SuperStarVertexCapture implements VertexConsumer {
     private final IntArrayList colors = new IntArrayList();
     private int currentVertex = -1;
 
-    public SuperStarVertexCapture(ResourceLocation texture, RenderStateShard.LayeringStateShard layering) {
+    public EntityVertexCapture(ResourceLocation texture, RenderStateShard.LayeringStateShard layering) {
         this.texture = texture;
         this.layering = layering;
     }
@@ -82,11 +82,20 @@ public class SuperStarVertexCapture implements VertexConsumer {
     }
 
     public void replay(VertexConsumer consumer) {
+        this.replay(consumer, -1);
+    }
+
+    public void replay(VertexConsumer consumer, int tint) {
         for (int i = 0; i + STRIDE <= this.vertices.size(); i += STRIDE) {
             consumer.addVertex(this.vertices.getFloat(i), this.vertices.getFloat(i + 1), this.vertices.getFloat(i + 2),
-                    this.colors.getInt(i / STRIDE), this.vertices.getFloat(i + 3), this.vertices.getFloat(i + 4),
+                    this.getTintedColor(i / STRIDE, tint), this.vertices.getFloat(i + 3), this.vertices.getFloat(i + 4),
                     OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT,
                     this.vertices.getFloat(i + 5), this.vertices.getFloat(i + 6), this.vertices.getFloat(i + 7));
         }
+    }
+
+    private int getTintedColor(int vertex, int tint) {
+        int color = this.colors.getInt(vertex);
+        return tint == -1 ? color : FastColor.ARGB32.color(FastColor.ARGB32.alpha(color) * FastColor.ARGB32.alpha(tint) / 255, tint);
     }
 }

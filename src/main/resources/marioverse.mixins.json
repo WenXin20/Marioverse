@@ -41,7 +41,6 @@
     "CompositeRenderTypeAccessor",
     "CompositeStateAccessor",
     "EmptyTextureStateShardAccessor",
-    "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "GeoArmorRendererMixin",
     "GeoEntityRendererMixin",
@@ -52,6 +51,7 @@
     "LivingEntityRendererAccessor",
     "LivingEntityRendererMixin",
     "PaintingRendererMixin",
+    "PlayerRendererMixin",
     "SnowGolemHeadLayerMixin",
     "twilightforest.MagicPaintingRendererMixin"
   ],

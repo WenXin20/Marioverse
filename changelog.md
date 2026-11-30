@@ -1,5 +1,7 @@
 ## Update 1.12.3
 - Changed water spouts to face any direction
+- Improved the scaling system
+- Added a shader glow when shrinking/growing
 - Added the ability to pickup shells and throw shells 
   - The koopa will wake up and attack if held too long
   - Shift-right-click to place the shell down to reset the wake up timer
@@ -28,6 +30,8 @@
 - Fixed gui backgrounds being too dark
 - Fixed pipe gui sliders not working with scrolling and click-dragging
 - Fixed keybinds added by mods closing guis
+- Fixed incorrect scaling when crouching/swimming
+- Fixed shrinking not having a smooth animation
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

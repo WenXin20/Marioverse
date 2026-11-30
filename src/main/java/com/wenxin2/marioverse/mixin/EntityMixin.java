@@ -11,7 +11,6 @@ import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.WarpLinkableEntity;
 import com.wenxin2.marioverse.entities.power_ups.OneUpMushroomEntity;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
-import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
@@ -43,7 +42,6 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -98,8 +96,6 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
     @Unique public WarpTarget mv$warpTarget;
     @Unique public UUID mv$warpSubLevel;
     @Unique public BlockPos mv$warpSubLevelPos;
-    @Unique protected float mv$appliedHeightScale = 1.0F;
-    @Unique protected float mv$appliedWidthScale = 1.0F;
 
     @Override
     public boolean mv$getBlockWarpTeleportConfig(Entity entity) {
@@ -348,18 +344,6 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
                 && !entity.getData(DataAttachmentRegistry.PREVENT_WARP)) {
             this.enterWarp(entity, level);
         }
-
-        float f6 = this.mv$getHeightScale();
-        if (f6 != this.mv$appliedHeightScale) {
-            this.mv$appliedHeightScale = f6;
-            entity.refreshDimensions();
-        }
-
-        float f7 = this.mv$getWidthScale();
-        if (f7 != this.mv$appliedWidthScale) {
-            this.mv$appliedWidthScale = f6;
-            entity.refreshDimensions();
-        }
     }
 
     @Inject(method = "playStepSound", at = @At("HEAD"), cancellable = true)
@@ -413,12 +397,6 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
         }
     }
 
-    @ModifyReturnValue(method = "getEyeHeight(Lnet/minecraft/world/entity/Pose;)F", at = @At("TAIL"))
-    private float getEyeHeight(float original, Pose pose) {
-        float eyeScale = this.mv$getEyeHeightScale();
-        return original * eyeScale;
-    }
-
     @Inject(method = "getBbHeight", at = @At("HEAD"), cancellable = true)
     private void getBbHeight(CallbackInfoReturnable<Float> cir) {
         Entity entity = (Entity) (Object) this;
@@ -445,41 +423,6 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
                 cir.setReturnValue(dimensions.width());
             }
         }
-    }
-
-    @Unique
-    public float mv$getEyeHeightScale() {
-        Entity entity = (Entity) (Object) this;
-        if (!(entity instanceof LivingEntity livingEntity))
-            return 1.0F;
-
-        AttributeMap attributemap = livingEntity.getAttributes();
-        return attributemap == null ? 1.0F : this.mv$sanitizeScales((float) attributemap.getValue(AttributesRegistry.EYE_HEIGHT_SCALE));
-    }
-
-    @Unique
-    public float mv$getHeightScale() {
-        Entity entity = (Entity) (Object) this;
-        if (entity instanceof LivingEntity livingEntity) {
-            AttributeMap attributeMap = livingEntity.getAttributes();
-            return attributeMap == null ? 1.0F : this.mv$sanitizeScales((float) attributeMap.getValue(AttributesRegistry.HEIGHT_SCALE));
-        }
-        return 1.0F;
-    }
-
-    @Unique
-    public float mv$getWidthScale() {
-        Entity entity = (Entity) (Object) this;
-        if (entity instanceof LivingEntity livingEntity) {
-            AttributeMap attributeMap = livingEntity.getAttributes();
-            return attributeMap == null ? 1.0F : this.mv$sanitizeScales((float) attributeMap.getValue(AttributesRegistry.WIDTH_SCALE));
-        }
-        return 1.0F;
-    }
-
-    @Unique
-    public float mv$sanitizeScales(float scale) {
-        return scale;
     }
 
     @Unique

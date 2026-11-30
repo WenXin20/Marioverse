@@ -24,6 +24,7 @@ import com.wenxin2.marioverse.client.models.blocks.WarpTrapDoorModel;
 import com.wenxin2.marioverse.client.models.loaders.DisguisedBlockModelLoader;
 import com.wenxin2.marioverse.client.models.loaders.SolidBucketModelLoader;
 import com.wenxin2.marioverse.client.renderers.PaintingBlockRippleRenderer;
+import com.wenxin2.marioverse.client.renderers.ResizeGlowRenderType;
 import com.wenxin2.marioverse.client.renderers.SuperStarGlowRenderer;
 import com.wenxin2.marioverse.client.renderers.SuperStarRenderType;
 import com.wenxin2.marioverse.entities.HoldableEntity;
@@ -155,6 +156,10 @@ public class ClientEventHandlers {
                 ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "super_star_particle_shader"),
                 DefaultVertexFormat.PARTICLE),
                 shader -> SuperStarRenderType.SUPER_STAR_PARTICLE_SHADER = shader);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "resize_glow_shader"),
+                DefaultVertexFormat.NEW_ENTITY),
+                shader -> ResizeGlowRenderType.RESIZE_GLOW_SHADER = shader);
     }
 
     @SubscribeEvent

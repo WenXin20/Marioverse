@@ -132,6 +132,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue DISABLE_PAYMENTS_TAB;
     public static ModConfigSpec.BooleanValue DISABLE_PIPE_PRICES;
     public static ModConfigSpec.BooleanValue DISABLE_PLAYER_WARP_DISRUPTING;
+    public static ModConfigSpec.BooleanValue DISABLE_RESIZE_GLOW;
     public static ModConfigSpec.BooleanValue DISABLE_REWARD_PARTICLES;
     public static ModConfigSpec.BooleanValue DISABLE_TEXT;
     public static ModConfigSpec.BooleanValue DISABLE_VANILLA_TABS;
@@ -415,6 +416,10 @@ public class ConfigRegistry {
                     .comment("Disable the jump sound when wearing a costume.")
                     .comment("§9[Default: false]")
                     .define("disable_jump_sound", false);
+            DISABLE_RESIZE_GLOW = BUILDER.translation("configuration.marioverse.disable_resize_glow")
+                    .comment("Disable the glow on entities that are growing or shrinking.")
+                    .comment("§9[Default: false]")
+                    .define("disable_resize_glow", false);
             DISABLE_REWARD_PARTICLES = BUILDER.translation("configuration.marioverse.disable_reward_particles")
                     .comment("Disable reward particles when squashing enemies.")
                     .comment("§9[Default: false]")

@@ -1402,6 +1402,7 @@
   "configuration.marioverse.disable_marioverse_tabs": "Disable Marioverse Creative Tabs",
   "configuration.marioverse.disable_mob_masks": "Disable Mob Masks",
   "configuration.marioverse.disable_player_warp_disrupting": "禁用玩家传送干扰",
+  "configuration.marioverse.disable_resize_glow": "禁用体型变化光效",
   "configuration.marioverse.disable_reward_particles": "Disable Reward Particles",
   "configuration.marioverse.disable_text": "禁用文字功能",
   "configuration.marioverse.disable_vanilla_tabs": "隐藏原版创造标签页物品",

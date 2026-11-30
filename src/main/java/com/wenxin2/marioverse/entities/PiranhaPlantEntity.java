@@ -5,13 +5,13 @@ import com.wenxin2.marioverse.entities.part_entities.PiranhaPlantPart;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.network.server_bound.data.PiranhaPlantHidePayload;
-import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DamageTypeRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.ResizeState;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.util.List;
 import java.util.Locale;
@@ -542,44 +542,27 @@ public class PiranhaPlantEntity extends AgeableMob implements GeoEntity, Traceab
         if (facing == null)
             facing = Direction.UP;
 
+        if (facing.getAxis().isHorizontal())
+            return this.makeWallBoundingBox(facing, height * scale, width * scale);
+
         if (!this.isBaby()) {
             return switch (facing) {
                 case UP -> new AABB(this.getX() - 0.5 * width * scale, this.getY(), this.getZ() - 0.5 * width * scale,
                         this.getX() + 0.5 * width * scale, this.getY() + 2.3125 * height * scale, this.getZ() + 0.5 * width * scale);
 
-                case DOWN -> new AABB(this.getX() - 0.5 * width * scale, this.getY() - 1.3125, this.getZ() - 0.5 * width * scale,
+                case DOWN -> new AABB(this.getX() - 0.5 * width * scale, this.getY() - 1.3125 * height * scale, this.getZ() - 0.5 * width * scale,
                         this.getX() + 0.5 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.5 * width * scale);
 
-                case NORTH -> new AABB(this.getX() - 0.5 * width * scale, this.getY(), this.getZ() - 1.8125 * width * scale,
-                        this.getX() + 0.5 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.5 * width * scale);
-
-                case SOUTH -> new AABB(this.getX() - 0.5 * width * scale, this.getY(), this.getZ() - 0.5 * width * scale,
-                        this.getX() + 0.5 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 1.8125 * width * scale);
-
-                case EAST -> new AABB(this.getX() - 0.5 * width * scale, this.getY(), this.getZ() - 0.5 * width * scale,
-                        this.getX() + 1.8125 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.5 * width * scale);
-
-                case WEST -> new AABB(this.getX() - 1.8125 * width * scale, this.getY(), this.getZ() - 0.5 * width * scale,
-                        this.getX() + 0.5 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.5 * width * scale);
+                default -> super.makeBoundingBox();
             };
         } else return switch (facing) {
             case UP -> new AABB(this.getX() - 0.45 * width * scale, this.getY(), this.getZ() - 0.45 * width * scale,
                     this.getX() + 0.45 * width * scale, this.getY() + 1.3125 * height * scale, this.getZ() + 0.45 * width * scale);
 
-            case DOWN -> new AABB(this.getX() - 0.45 * width * scale, this.getY() - 0.3125, this.getZ() - 0.45 * width * scale,
+            case DOWN -> new AABB(this.getX() - 0.45 * width * scale, this.getY() - 0.3125 * height * scale, this.getZ() - 0.45 * width * scale,
                     this.getX() + 0.45 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.45 * width * scale);
 
-            case NORTH -> new AABB(this.getX() - 0.45 * width * scale, this.getY(), this.getZ() - 0.8125 * width * scale,
-                    this.getX() + 0.45 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.45 * width * scale);
-
-            case SOUTH -> new AABB(this.getX() - 0.45 * width * scale, this.getY(), this.getZ() - 0.45 * width * scale,
-                    this.getX() + 0.45 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.8125 * width * scale);
-
-            case EAST -> new AABB(this.getX() - 0.45 * width * scale, this.getY(), this.getZ() - 0.45 * width * scale,
-                    this.getX() + 0.8125 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.45 * width * scale);
-
-            case WEST -> new AABB(this.getX() - 0.8125 * width * scale, this.getY(), this.getZ() - 0.45 * width * scale,
-                    this.getX() + 0.45 * width * scale, this.getY() + 1.0 * height * scale, this.getZ() + 0.45 * width * scale);
+            default -> super.makeBoundingBox();
         };
     }
 
@@ -770,6 +753,7 @@ public class PiranhaPlantEntity extends AgeableMob implements GeoEntity, Traceab
         double scale = this.getScaleAttribute();
         double halfWidth = 0.5 * this.getWidthAttribute() * scale;
         double height = this.getHeightAttribute() * scale;
+        Direction attachedSide = this.getAttachedSide();
         double x = this.getX() + offsetX;
         double y = this.getY() + offsetY;
         double z = this.getZ() + offsetZ;
@@ -777,8 +761,27 @@ public class PiranhaPlantEntity extends AgeableMob implements GeoEntity, Traceab
         if (!this.isBaby()) {
             part.setOldPosAndRot();
             part.setPos(x, y, z);
-            part.setBoundingBox(new AABB(x - halfWidth, y, z - halfWidth, x + halfWidth, y + height, z + halfWidth));
+
+            if (attachedSide != null && attachedSide.getAxis().isHorizontal()) {
+                double halfX = attachedSide.getAxis() == Direction.Axis.X ? 0.5 * height : halfWidth;
+                double halfZ = attachedSide.getAxis() == Direction.Axis.Z ? 0.5 * height : halfWidth;
+                double centerY = y + 0.5 * height;
+
+                part.setBoundingBox(new AABB(x - halfX, centerY - halfWidth, z - halfZ,
+                        x + halfX, centerY + halfWidth, z + halfZ));
+            } else part.setBoundingBox(new AABB(x - halfWidth, y, z - halfWidth, x + halfWidth, y + height, z + halfWidth));
         }
+    }
+
+    private AABB makeWallBoundingBox(Direction facing, double height, double width) {
+        double side = (this.isBaby() ? 0.45 : 0.5) * width;
+        double reach = (this.isBaby() ? 1.3125 : 2.3125) * height - 0.5 * width;
+        double centerY = this.getY() + 0.5 * height;
+
+        return new AABB(this.getX() - (facing == Direction.WEST ? reach : side), centerY - 0.5 * width,
+                this.getZ() - (facing == Direction.NORTH ? reach : side),
+                this.getX() + (facing == Direction.EAST ? reach : side), centerY + 0.5 * width,
+                this.getZ() + (facing == Direction.SOUTH ? reach : side));
     }
 
     private Vec3 calculateHitBoxOffset(Direction attachedSide) {
@@ -788,31 +791,26 @@ public class PiranhaPlantEntity extends AgeableMob implements GeoEntity, Traceab
         double offsetX = 0.0;
         double offsetY = 0.0;
         double offsetZ = 0.0;
+        double wallOffset = (1.5 * height - 0.5 * width) * scale;
 
         switch (attachedSide) {
             case UP -> offsetY = 1.0 * height * scale;
             case DOWN -> offsetY = -1.0 * height * scale;
-            case NORTH -> offsetZ = -1.0 * width * scale;
-            case SOUTH -> offsetZ = 1.0 * width * scale;
-            case WEST -> offsetX = -1.0 * width * scale;
-            case EAST -> offsetX = 1.0 * width * scale;
+            case NORTH -> offsetZ = -wallOffset;
+            case SOUTH -> offsetZ = wallOffset;
+            case WEST -> offsetX = -wallOffset;
+            case EAST -> offsetX = wallOffset;
         }
 
         return new Vec3(offsetX, offsetY, offsetZ);
     }
 
     private float getHeightAttribute() {
-        AttributeMap attributeMap = this.getAttributes();
-        if (attributeMap != null)
-            return (float) this.getAttributeValue(AttributesRegistry.HEIGHT_SCALE);
-        else return 1.0F;
+        return ResizeState.getHeight(this, 1.0F);
     }
 
     private float getWidthAttribute() {
-        AttributeMap attributeMap = this.getAttributes();
-        if (attributeMap != null)
-            return (float) this.getAttributeValue(AttributesRegistry.WIDTH_SCALE);
-        else return 1.0F;
+        return ResizeState.getWidth(this, 1.0F);
     }
 
     private float getScaleAttribute() {
