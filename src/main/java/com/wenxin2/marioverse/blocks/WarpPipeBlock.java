@@ -51,6 +51,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -251,8 +252,15 @@ public class WarpPipeBlock extends BaseEntityDirectionalBlock {
                         buf.writeBlockPos(pos);
                         buf.writeOptional(Optional.ofNullable(pipeBlockEntity.getDestinationPos()), BlockPos.STREAM_CODEC);
                         buf.writeBoolean(canManagePayments);
-                        buf.writeVarInt(pipeBlockEntity.getMenuType());
                         buf.writeVarInt(pipeBlockEntity.getConfigPrice().xp());
+
+                        ContainerData data = pipeBlockEntity.getDataAccess();
+                        for (int index = 0; index < WarpPipeMenu.DATA_COUNT; index++)
+                            buf.writeVarInt(data.get(index));
+
+                        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, pipeBlockEntity.createPriceContainer().getItem(0));
+                        for (int slot = 0; slot < WarpPipeBlockEntity.DEPOSIT_SLOTS; slot++)
+                            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, pipeBlockEntity.getDeposit(slot));
                     });
                 }
 

@@ -56,8 +56,14 @@ public class WarpPipeMenu extends AbstractContainerMenu {
                 buf.readBlockPos(), buf.readOptional(BlockPos.STREAM_CODEC).orElse(null),
                 WarpPipeMenu.createDisplayContainer(1),
                 WarpPipeMenu.createDisplayContainer(WarpPipeBlockEntity.DEPOSIT_SLOTS), buf.readBoolean());
-        this.data.set(10, buf.readVarInt());
         this.configXpPrice = buf.readVarInt();
+
+        for (int index = 0; index < DATA_COUNT; index++)
+            this.data.set(index, buf.readVarInt());
+
+        this.priceSlot.set(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+        for (Slot depositSlot : this.depositSlots)
+            depositSlot.set(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
     }
 
     public WarpPipeMenu(int id, Inventory inventory, ContainerData data, final ContainerLevelAccess levelAccess,
