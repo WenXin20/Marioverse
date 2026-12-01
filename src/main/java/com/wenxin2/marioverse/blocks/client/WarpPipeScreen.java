@@ -114,6 +114,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/transfer_owner"),
             ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "warp_pipe/remove_owner_highlighted"));
 
+    private static final int GUI_TEXTURE_SIZE = 208;
     private static final int LIFETIME_PANEL_BACKGROUND = 0xF0100010;
     private static final int LIFETIME_PANEL_BORDER_BOTTOM = 0x50287F00;
     private static final int LIFETIME_PANEL_BORDER_TOP = 0x8090F65A;
@@ -209,7 +210,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         // Blit format: Texture location, gui x pos, gui y position, texture x pos, texture y pos, texture width, texture height
         final int x = (this.width - this.imageWidth) / 2;
         final int y = (this.height - this.imageHeight) / 2;
-        graphics.blit(WARP_PIPE_GUI, x, y, 0, 0, this.imageWidth, this.imageHeight);
+        graphics.blit(WARP_PIPE_GUI, x, y, 0, 0, this.imageWidth, this.imageHeight, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
 
         if (this.menu.getMenuType() == WarpPipeMenu.WARP_PIPE_TAB) {
             graphics.blitSprite(GENERIC_SLOT, x + WarpPipeMenu.PRICE_SLOT_X - 1, y + WarpPipeMenu.PRICE_SLOT_Y - 1, 18, 18);
@@ -227,14 +228,14 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         }
 
         if (this.renameBox.visible && !this.isWaxLocked(ConfigRegistry.WAX_DISABLES_RENAMING.get()))
-            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, 162, 12);
+            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, 162, 12, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
 
         if (this.xpPriceBox.visible)
-            graphics.blit(WARP_PIPE_GUI, x + 33, y + 51, 0, 180, 26, 12);
+            graphics.blit(WARP_PIPE_GUI, x + 33, y + 51, 0, 180, 26, 12, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
 
         if (this.transferBox.visible) {
-            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, TRANSFER_BOX_WIDTH, 12);
-            graphics.blit(WARP_PIPE_GUI, x + 7 + TRANSFER_BOX_WIDTH, y + 4, 160, 167, 2, 12);
+            graphics.blit(WARP_PIPE_GUI, x + 7, y + 4, 0, 167, TRANSFER_BOX_WIDTH, 12, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
+            graphics.blit(WARP_PIPE_GUI, x + 7 + TRANSFER_BOX_WIDTH, y + 4, 160, 167, 2, 12, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
         }
     }
 
