@@ -4,6 +4,7 @@ import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.integration.weather_compat.FlagWind;
 import com.wenxin2.marioverse.integration.weather_compat.WeatherWindProvider;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
+import it.unimi.dsi.fastutil.HashCommon;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -28,8 +29,15 @@ public class FlagWave {
     private static final float MIN_TURN_EXPOSURE = 0.25F;
     private static final float MAX_SWAY = 5.0F * Mth.DEG_TO_RAD;
     private static final float MAX_LEAN = 50.0F * Mth.DEG_TO_RAD;
+    private static final float CALM_VARIATION = 0.45F;
+    private static final float WINDY_VARIATION = 0.25F;
+    private static final float LULL_WEIGHT = 0.65F;
+    private static final double LULL_TICKS = 120.0;
+    private static final double FLUTTER_TICKS = 35.0;
+    private static final long LULL_SEED = 7919L;
     private static final double SAMPLE_TICKS = 10.0;
     private static final double SNAP_TICKS = 40.0;
+    private final long gustSeed;
     private final double seed;
     private double lastUpdate = Double.NaN;
     private double lastSample;
@@ -49,7 +57,8 @@ public class FlagWave {
     private boolean fromWeatherMod;
 
     private FlagWave(BlockPos pos) {
-        this.seed = Math.floorMod(Mth.getSeed(pos), 1024L) / 1024.0 * Mth.TWO_PI;
+        this.gustSeed = Mth.getSeed(pos);
+        this.seed = Math.floorMod(this.gustSeed, 1024L) / 1024.0 * Mth.TWO_PI;
         this.phase = (float) this.seed;
     }
 
@@ -118,11 +127,11 @@ public class FlagWave {
         this.windX = Mth.lerp(blend, this.windX, this.targetX);
         this.windZ = Mth.lerp(blend, this.windZ, this.targetZ);
 
-        double gust = 1.0 + 0.2 * Math.sin(frameTime * 0.037 + this.seed) + 0.1 * Math.sin(frameTime * 0.113 + this.seed * 2.0);
-        float gusting = Mth.clamp((float) (this.strength * gust), 0.0F, FlagWind.MAX_STRENGTH);
+        float gust = this.getGust(frameTime);
+        float gusting = Mth.clamp(this.strength * gust, 0.0F, FlagWind.MAX_STRENGTH);
         float configStrength = ConfigRegistry.FLAG_WAVE_STRENGTH.get().floatValue();
 
-        float waveSpeed = this.fromWeatherMod ? this.speed : this.speed * (float) gust;
+        float waveSpeed = this.fromWeatherMod ? this.speed : this.speed * gust;
 
         if (!snap)
             this.phase = (this.phase + (float) delta * waveSpeed) % Mth.TWO_PI;
@@ -171,6 +180,25 @@ public class FlagWave {
             this.turnsWithWind = true;
         } else if (!canTurn)
             this.turnsWithWind = false;
+    }
+
+    private float getGust(double time) {
+        float variation = Mth.clampedMap(this.strength, WeatherWindProvider.CLEAR_STRENGTH, WeatherWindProvider.RAIN_STRENGTH,
+                CALM_VARIATION, WINDY_VARIATION);
+        float lull = FlagWave.noise(time / LULL_TICKS, LULL_SEED);
+        float flutter = FlagWave.noise(time / FLUTTER_TICKS, this.gustSeed);
+        return 1.0F + variation * Mth.lerp(LULL_WEIGHT, flutter, lull);
+    }
+
+    private static float noise(double position, long seed) {
+        long start = Mth.lfloor(position);
+        float progress = (float) Mth.smoothstep(position - start);
+        return Mth.lerp(progress, FlagWave.randomValue(start, seed), FlagWave.randomValue(start + 1L, seed));
+    }
+
+    private static float randomValue(long index, long seed) {
+        long hash = HashCommon.murmurHash3(seed + index * 0x9E3779B97F4A7C15L);
+        return (hash >>> 40) / 8388608.0F - 1.0F;
     }
 
     private static float wrapRadians(float angle) {

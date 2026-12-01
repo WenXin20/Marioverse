@@ -10,8 +10,8 @@ import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 public class WeatherWindProvider {
-    private static final float CLEAR_STRENGTH = 0.2F;
-    private static final float RAIN_STRENGTH = 0.5F;
+    public static final float CLEAR_STRENGTH = 0.2F;
+    public static final float RAIN_STRENGTH = 0.5F;
     private static final float STORM_STRENGTH = 0.9F;
     private static final float CLEAR_WAVE_SPEED = 0.11F;
     private static final float RAIN_WAVE_SPEED = 0.3F;
