@@ -426,15 +426,6 @@ public class ConfigRegistry {
                         .comment("Uses the old swinging animation when disabled.")
                         .comment("§9[Default: true]")
                         .define("flag_waving", true);
-                FLAG_WAVE_STRENGTH = BUILDER.translation("configuration.marioverse.flag_wave_strength")
-                        .comment("How far flags ripple & lean in the wind.")
-                        .comment("§cRequires \"Waving Flags\"§b")
-                        .defineInRange("flag_wave_strength", 1.0, 0.0, 2.0);
-                FLAG_WAVE_FRAME_RATE = BUILDER.translation("configuration.marioverse.flag_wave_frame_rate")
-                        .comment("How many times per second waving flags move, lower values look choppier.")
-                        .comment("Set to 0 for smooth movement.")
-                        .comment("§cRequires \"Waving Flags\"§b")
-                        .defineInRange("flag_wave_frame_rate", 12, 0, 60);
                 FLAG_WEATHER_REACTIONS = BUILDER.translation("configuration.marioverse.flag_weather_reactions")
                         .comment("Waving flags react to rain, storms & wind.")
                         .comment("§cRequires \"Waving Flags\"")
@@ -445,6 +436,15 @@ public class ConfigRegistry {
                         .comment("§cRequires \"React to Weather\"")
                         .comment("§9[Default: true]")
                         .define("flag_weather_mod_compat", true);
+                FLAG_WAVE_STRENGTH = BUILDER.translation("configuration.marioverse.flag_wave_strength")
+                        .comment("How far flags ripple & lean in the wind.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_strength", 1.0, 0.0, 2.0);
+                FLAG_WAVE_FRAME_RATE = BUILDER.translation("configuration.marioverse.flag_wave_frame_rate")
+                        .comment("How many times per second waving flags move, lower values look choppier.")
+                        .comment("Set to 0 for smooth movement.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_frame_rate", 12, 0, 60);
             BUILDER.pop();
 
             BUILDER.push(CATEGORY_WARP_PIPES);
