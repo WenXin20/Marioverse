@@ -15,12 +15,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2f;
 
 @OnlyIn(Dist.CLIENT)
 public class FlagWave {
     public static final float FLAG_LENGTH = 20.0F;
     public static final float MAX_AMPLITUDE = 8.0F;
     private static final Map<BlockEntity, FlagWave> WAVES = new WeakHashMap<>();
+    private static final float MAX_FOLD = 65.0F * Mth.DEG_TO_RAD;
     private static final float INDOOR_STRENGTH = 0.08F;
     private static final float INDOOR_SPEED = 0.06F;
     private static final float MIN_TURN_EXPOSURE = 0.25F;
@@ -79,13 +81,19 @@ public class FlagWave {
         return this.turn;
     }
 
-    public float slope(float distance) {
-        return this.offsetAt(distance + 0.5F) - this.offsetAt(distance - 0.5F);
+    public float angle(float distance) {
+        float slope = this.offsetAt(distance + 0.5F) - this.offsetAt(distance - 0.5F);
+        return MAX_FOLD * (float) Math.tanh(slope / MAX_FOLD);
     }
 
-    public float offset(float distance) {
-        float start = Mth.floor(distance);
-        return Mth.lerp(distance - start, this.offsetAt(start), this.offsetAt(start + 1.0F));
+    public Vector2f bend(float distance) {
+        Vector2f bend = new Vector2f();
+        for (int column = 0; column < distance; column++) {
+            float length = Math.min(distance - column, 1.0F);
+            float angle = this.angle(column + 0.5F);
+            bend.add(Mth.cos(angle) * length, Mth.sin(angle) * length);
+        }
+        return bend;
     }
 
     private void tick(Level level, BlockPos pos, float rotation, double time) {

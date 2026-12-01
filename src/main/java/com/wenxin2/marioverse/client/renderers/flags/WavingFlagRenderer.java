@@ -12,6 +12,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
@@ -23,6 +24,7 @@ import software.bernie.geckolib.util.RenderUtil;
 public class WavingFlagRenderer {
     public static final String FLAG_BONE = "flag";
     private static final float DISTANCE_PRECISION = 1024.0F;
+    private static final float SCALE_PRECISION = 200.0F;
     private static final float MIN_SCALE = 1.0E-3F;
 
     public static void render(PoseStack poseStack, GeoBone flag, FlagWave wave, float poleEdge, ResourceLocation texture,
@@ -42,8 +44,8 @@ public class WavingFlagRenderer {
             boolean useShader = FlagRenderTypes.wavingFlagShader != null && !PaintingRippleRenderer.isShaderPackInUse();
             VertexConsumer consumer = bufferSource.getBuffer(useShader ? FlagRenderTypes.wavingFlag(texture)
                     : RenderType.entityCutoutNoCull(texture));
-            int vertexColor = useShader ? WavingFlagRenderer.encodeDirection(flagDirection.div(scale)) : color;
-            Mesh mesh = new Mesh(pose, waveAxis.div(scale), scale, wave, poleEdge, useShader, consumer,
+            int vertexColor = useShader ? WavingFlagRenderer.encodeFlag(flagDirection.div(scale), scale) : color;
+            Mesh mesh = new Mesh(pose, waveAxis.div(scale), wave, poleEdge, useShader, consumer,
                     packedLight, packedOverlay, vertexColor);
             WavingFlagRenderer.renderBone(flag, mesh);
         }
@@ -109,8 +111,8 @@ public class WavingFlagRenderer {
         return clipped;
     }
 
-    private static int encodeDirection(Vector3f direction) {
-        return FastColor.ARGB32.color(255, Math.round((direction.x * 0.5F + 0.5F) * 255.0F),
+    private static int encodeFlag(Vector3f direction, float scale) {
+        return FastColor.ARGB32.color(Math.min(Math.round(scale * SCALE_PRECISION), 255), Math.round((direction.x * 0.5F + 0.5F) * 255.0F),
                 Math.round((direction.y * 0.5F + 0.5F) * 255.0F), Math.round((direction.z * 0.5F + 0.5F) * 255.0F));
     }
 
@@ -121,7 +123,7 @@ public class WavingFlagRenderer {
         }
     }
 
-    private record Mesh(PoseStack.Pose pose, Vector3f waveAxis, float scale, FlagWave wave, float poleEdge, boolean useShader,
+    private record Mesh(PoseStack.Pose pose, Vector3f waveAxis, FlagWave wave, float poleEdge, boolean useShader,
                         VertexConsumer consumer, int packedLight, int packedOverlay, int color) {
         private void addPolygon(List<Point> points) {
             if (points.size() < 3)
@@ -136,16 +138,23 @@ public class WavingFlagRenderer {
         }
 
         private void addVertex(Point point) {
-            Vector3f normal = this.useShader ? this.waveAxis : this.pose.transformNormal(
-                    new Vector3f(1.0F, 0.0F, this.wave.slope(point.distance())).normalize(), new Vector3f()).normalize();
-            float x = this.useShader ? point.x() : point.x() + this.wave.offset(point.distance()) / 16.0F;
-            Vector3f position = this.pose.pose().transformPosition(
-                    new Vector3f(x, point.y(), (this.poleEdge - point.distance()) / 16.0F));
+            Vector3f normal = this.waveAxis;
+            float x = point.x();
+            float along = point.distance();
+
+            if (!this.useShader) {
+                Vector2f bend = this.wave.bend(point.distance());
+                float angle = this.wave.angle(point.distance());
+                normal = this.pose.transformNormal(new Vector3f(Mth.cos(angle), 0.0F, Mth.sin(angle)), new Vector3f()).normalize();
+                x += bend.y / 16.0F;
+                along = bend.x;
+            }
+            Vector3f position = this.pose.pose().transformPosition(new Vector3f(x, point.y(), (this.poleEdge - along) / 16.0F));
 
             this.consumer.addVertex(position.x, position.y, position.z).setColor(this.color).setUv(point.u(), point.v());
             if (this.useShader) {
                 int phase = Math.round(this.wave.phase() / Mth.TWO_PI * 256.0F) & 255;
-                int amplitude = Mth.clamp(Math.round(this.wave.amplitude() * this.scale / FlagWave.MAX_AMPLITUDE * 255.0F), 0, 255);
+                int amplitude = Mth.clamp(Math.round(this.wave.amplitude() / FlagWave.MAX_AMPLITUDE * 255.0F), 0, 255);
                 this.consumer.setUv1(Math.round(Math.max(point.distance(), 0.0F) * DISTANCE_PRECISION), phase | (amplitude << 8));
             } else this.consumer.setOverlay(this.packedOverlay);
             this.consumer.setLight(this.packedLight).setNormal(normal.x, normal.y, normal.z);

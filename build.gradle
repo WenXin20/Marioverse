@@ -101,14 +101,14 @@ dependencies {
     compileOnly "maven.modrinth:protomanlys-weather:0.17.21-alpha"
     implementation "curse.maven:refurbished-furniture-897116:7473565" // Requires Framework
     implementation "curse.maven:roughly-enough-items-${rei_version}"
-    implementation "maven.modrinth:simple-clouds:0.7.3+1.21.1" // Requires Simple Clouds API to compile
+    compileOnly "maven.modrinth:simple-clouds:0.7.3+1.21.1" // Requires Simple Clouds API to compile
     implementation "curse.maven:spark-${spark_version}"
     implementation "curse.maven:the-twilight-forest-227639:7797302"
     compileOnly "curse.maven:the-undergarden-379849:7862546"
     implementation "curse.maven:treechop-421377:6254465"
     implementation "curse.maven:tree-physics-1522010:8448844" // Requires Sable
     implementation "curse.maven:vista-${vista_version}" // Requires Moonlight
-    compileOnly "maven.modrinth:weather-storms-tornadoes:1.21.0-2.8.7" // Requires CoroUtil
+    implementation "maven.modrinth:weather-storms-tornadoes:1.21.0-2.8.7" // Requires CoroUtil
     implementation "curse.maven:worldedit-225608:5830452"
     implementation "curse.maven:xaeros-minimap-263420:7598595"
     implementation "curse.maven:xaeros-world-map-317780:7598481"
@@ -118,7 +118,7 @@ dependencies {
     implementation "curse.maven:architectury-api-${architectury_api_version}"
     compileOnly "curse.maven:blueprint-382216:8397829"
     implementation "curse.maven:cloth-config-${cloth_config_version}"
-    compileOnly "maven.modrinth:coroutil:1.21.0-1.3.8"
+    implementation "maven.modrinth:coroutil:1.21.0-1.3.8"
     compileOnly "curse.maven:embeddium-${embeddium_version}" // Incompatible w/ Sodium
     implementation "curse.maven:kotlin-for-forge-351264:7471280"
     implementation "curse.maven:framework-549225:7530361"
