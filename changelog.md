@@ -2,11 +2,27 @@
 - Changed water spouts to face any direction
 - Improved the scaling system
 - Added a shader glow when shrinking/growing
-- Added the ability to pickup shells and throw shells 
+- Added a shader to the base of checkpoint flags
+- Added a waving shader to checkpoint flags and goal poles.
+  - Waving is stronger during rain & thunderstorms with randomized strength
+  - Optional compat for Weather2, Protomanly's Weather, & Simple Clouds
+    - Flags blow in the direction of wind & react to the wind speed
+  - Configurable
+- Revamped the Warp Pipe gui
+  - Added tabs for Warp Pipe, Waterworks, & Payments
+  - An item or xp price can now be set per pipe for the player to charge others.
+  - Added a checkbox for water spouts to require a water source at an opposite entrance of a connected pipe
+  - Added a checkbox to require connected pipes to teleport
+  - Added a checkbox to enable automation of payments with hoppers/pipes
+  - Collect payments from the payments tab, or void any payments
+  - Only the pipe owner can change the price and collect payments
+  - Added a button to transfer the owner, or add/remove additional owners
+  - Added configs to override the above
+- Added the ability to pickup and throw shells 
   - The koopa will wake up and attack if held too long
-  - Shift-right-click to place the shell down to reset the wake up timer
+  - Shift-right-click to place the shell down to reset the wake-up timer
   - Shells can be pickup as an item only if the koopa is killed
-  - Dry Bones' shell can now be thrown too
+  - Dry Bones' shell can now be thrown too but will still try to reassemble to attack you
 - Added a config option to require pipes be connected to the destination pipe to teleport.
   - Disabled by default
   - Pipes connected to the destination pipe must be the same color
