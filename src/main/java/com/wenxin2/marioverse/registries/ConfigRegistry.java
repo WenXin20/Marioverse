@@ -412,43 +412,6 @@ public class ConfigRegistry {
         STARTUP_SPEC = STARTUP_BUILDER.build();
 
         BUILDER.push(CATEGORY_CLIENT);
-            DANGO_BLOSSOM_PARTICLES = BUILDER.translation("configuration.marioverse.dango_blossom_particles")
-                    .comment("Enables particles for the Dango Blossom.")
-                    .comment("§9[Default: true]")
-                    .define("dango_blossom_particles", true);
-            DISABLE_JEB_SHADER = BUILDER.translation("configuration.marioverse.disable_jeb_shader")
-                    .comment("Display the rainbow shader on mobs named \"jeb_\".")
-                    .comment("§9[Default: false]")
-                    .define("disable_jeb_shader", false);
-            DISABLE_JUMP_SOUND = BUILDER.translation("configuration.marioverse.disable_jump_sound")
-                    .comment("Disable the jump sound when wearing a costume.")
-                    .comment("§9[Default: false]")
-                    .define("disable_jump_sound", false);
-            DISABLE_RESIZE_GLOW = BUILDER.translation("configuration.marioverse.disable_resize_glow")
-                    .comment("Disable the glow on entities that are growing or shrinking.")
-                    .comment("§9[Default: false]")
-                    .define("disable_resize_glow", false);
-            DISABLE_REWARD_PARTICLES = BUILDER.translation("configuration.marioverse.disable_reward_particles")
-                    .comment("Disable reward particles when squashing enemies.")
-                    .comment("§9[Default: false]")
-                    .define("disable_reward_particles", false);
-            DISPLAY_BUTTON_TOOLTIP = BUILDER.translation("configuration.marioverse.display_button_tooltip")
-                    .comment("Display \"ticks to stay pressed\" on button tooltips.")
-                    .comment("§9[Default: true]")
-                    .define("display_button_tooltip", true);
-            RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
-                    .comment("Render the 1-Up on the player or mobs when in an Accessory slot.")
-                    .comment("§9[Default: true]")
-                    .define("render_one_up_charm", true);
-            WARP_COOLDOWN_MESSAGE = BUILDER.translation("configuration.marioverse.warp_cooldown_message")
-                    .comment("Display a warp cooldown message.")
-                    .comment("§9[Default: true]")
-                    .define("warp_cooldown_message", true);
-            WARP_COOLDOWN_MESSAGE_TICKS = BUILDER.translation("configuration.marioverse.warp_cooldown_message_with_ticks")
-                    .comment("Display a warp cooldown message with ticks.")
-                    .comment("§cRequires \"Warp Cooldown Message\"")
-                    .comment("§9[Default: false]")
-                    .define("warp_cooldown_message_with_ticks", false);
 
             BUILDER.push(CATEGORY_FLAGS);
                 CHECKPOINT_FLAG_GLOW = BUILDER.translation("configuration.marioverse.checkpoint_flag_glow")
@@ -507,6 +470,44 @@ public class ConfigRegistry {
                         .comment("§9[Default: 4]")
                         .defineInRange("warp_pipe_owner_head_y", 4, -10000, 10000);
             BUILDER.pop();
+
+            DISABLE_JUMP_SOUND = BUILDER.translation("configuration.marioverse.disable_jump_sound")
+                    .comment("Disable the jump sound when wearing a costume.")
+                    .comment("§9[Default: false]")
+                    .define("disable_jump_sound", false);
+            RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
+                    .comment("Render the 1-Up on the player or mobs when in a Charm slot.")
+                    .comment("§9[Default: true]")
+                    .define("render_one_up_charm", true);
+            DISABLE_REWARD_PARTICLES = BUILDER.translation("configuration.marioverse.disable_reward_particles")
+                    .comment("Disable reward particles when squashing enemies.")
+                    .comment("§9[Default: false]")
+                    .define("disable_reward_particles", false);
+            DANGO_BLOSSOM_PARTICLES = BUILDER.translation("configuration.marioverse.dango_blossom_particles")
+                    .comment("Enables particles for the Dango Blossom.")
+                    .comment("§9[Default: true]")
+                    .define("dango_blossom_particles", true);
+            DISABLE_RESIZE_GLOW = BUILDER.translation("configuration.marioverse.disable_resize_glow")
+                    .comment("Disable the glow on entities that are growing or shrinking.")
+                    .comment("§9[Default: false]")
+                    .define("disable_resize_glow", false);
+            DISABLE_JEB_SHADER = BUILDER.translation("configuration.marioverse.disable_jeb_shader")
+                    .comment("Disable the rainbow shader on mobs named \"jeb_\".")
+                    .comment("§9[Default: false]")
+                    .define("disable_jeb_shader", false);
+            DISPLAY_BUTTON_TOOLTIP = BUILDER.translation("configuration.marioverse.display_button_tooltip")
+                    .comment("Display \"ticks to stay pressed\" on button tooltips.")
+                    .comment("§9[Default: true]")
+                    .define("display_button_tooltip", true);
+            WARP_COOLDOWN_MESSAGE = BUILDER.translation("configuration.marioverse.warp_cooldown_message")
+                    .comment("Display a warp cooldown message.")
+                    .comment("§9[Default: true]")
+                    .define("warp_cooldown_message", true);
+            WARP_COOLDOWN_MESSAGE_TICKS = BUILDER.translation("configuration.marioverse.warp_cooldown_message_with_ticks")
+                    .comment("Display a warp cooldown message with ticks.")
+                    .comment("§cRequires \"Warp Cooldown Message\"")
+                    .comment("§9[Default: false]")
+                    .define("warp_cooldown_message_with_ticks", false);
         BUILDER.pop();
 
         BUILDER.push(CATEGORY_COMMON);
@@ -903,7 +904,7 @@ public class ConfigRegistry {
                     WARP_DOOR_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_door_cooldown")
                             .comment("Cooldown between teleports in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_door_cooldown", 70, 0, 72000);
+                            .defineInRange("warp_door_cooldown", 50, 0, 72000);
                     WARP_DOOR_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_door_xp_price_multiplier")
                             .comment("Experience points a player spends per block of distance when teleporting.")
                             .comment("§6[Set to 0 to disable]§b")
@@ -937,40 +938,64 @@ public class ConfigRegistry {
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_PIPES);
+
+                    BUILDER.push(CATEGORY_WATER_SPOUTS);
+                        WATER_SPOUTS_BUCKETABLE = BUILDER.translation("configuration.marioverse.water_spouts_bucketable")
+                                .comment("Allow players to bucket water spouts.")
+                                .comment("§9[Default: true]")
+                                .define("water_spouts_bucketable", true);
+                        WATER_SPOUTS_REQUIRE_WATER = BUILDER.translation("configuration.marioverse.water_spouts_require_water")
+                                .comment("Water spouts only flow when a connected pipe entrance opens into water.")
+                                .comment("Pipe Junction blocks can connect pipes of different colors.")
+                                .comment("If true, overrides the checkbox in the pipe gui")
+                                .comment("§9[Default: false]")
+                                .define("water_spouts_require_water", false);
+                        WATER_SPOUT_REGROW_DELAY = BUILDER.translation("configuration.marioverse.water_spout_regrow_delay")
+                                .comment("Ticks between each block a water spout grows.")
+                                .comment("§6[20 ticks = 1 second]")
+                                .comment("§9[Default: 5]§b")
+                                .defineInRange("water_spout_regrow_delay", 5, 0, 72000);
+                    BUILDER.pop();
+
+                    REQUIRE_CONNECTED_PIPES = BUILDER.translation("configuration.marioverse.require_connected_pipes")
+                            .comment("Only teleport to a linked warp pipe connected to the destination pipe by pipes of the same color.")
+                            .comment("Pipe Junction blocks can connect pipes of different colors.")
+                            .comment("Links between pipes and doors, trapdoors, or paintings stop working.")
+                            .comment("If true, overrides the checkbox in the pipe gui")
+                            .comment("§9[Default: false]")
+                            .define("require_connected_pipes", false);
+                    WARP_PIPE_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_xp_price_multiplier")
+                            .comment("Experience points a player spends per block of distance when teleporting")
+                            .comment("Overrides the xp price in the pipe gui")
+                            .comment("§6[Set to 0 to disable]§b")
+                            .defineInRange("warp_pipe_xp_price_multiplier", 0.0, 0.0, 5.0);
+                    WARP_PIPE_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_fuel_price_multiplier")
+                            .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
+                            .comment("Overrides the item price in the pipe gui")
+                            .comment("§6[Set to 0 to disable]§b")
+                            .defineInRange("warp_pipe_fuel_price_multiplier", 0.0, 0.0, 1.0);
+                    MAX_STASHED_XP_LEVEL = BUILDER.translation("configuration.marioverse.max_stashed_xp_level")
+                            .comment("The maximum level of XP a warp pipe can stash. XP earned above this level is voided.")
+                            .comment("Pipes already above this level keep their XP.")
+                            .comment("§9[Default: 60]")
+                            .defineInRange("max_stashed_xp_level", 60, 1, 1000);
+                    WARP_PIPE_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_pipe_cooldown")
+                            .comment("Cooldown between teleports in ticks.")
+                            .comment("§6[20 ticks = 1 second]§b")
+                            .defineInRange("warp_pipe_cooldown", 25, 0, 72000);
+                    WARP_PIPE_SPAWNS_MOBS = BUILDER.translation("configuration.marioverse.warp_pipe_spawns_mobs")
+                            .comment("Allow warp pipes to spawn mobs.")
+                            .comment("§9[Default: true]")
+                            .define("warp_pipe_spawns_mobs", true);
                     DISABLE_PAYMENTS_TAB = BUILDER.translation("configuration.marioverse.disable_payments_tab")
                             .comment("Disables the payments tab, including collecting, automating, and bottling payments, and transferring ownership.")
                             .comment("Players are still charged and earnings are still saved unless prices are also disabled.")
                             .comment("§9[Default: false]")
                             .define("disable_payments_tab", false);
                     DISABLE_PIPE_PRICES = BUILDER.translation("configuration.marioverse.disable_pipe_prices")
-                            .comment("Makes all warp pipes free, ignoring pipe prices and price multipliers.")
+                            .comment("Disables pipe prices and price multipliers completely.")
                             .comment("§9[Default: false]")
                             .define("disable_pipe_prices", false);
-                    MAX_STASHED_XP_LEVEL = BUILDER.translation("configuration.marioverse.max_stashed_xp_level")
-                            .comment("The maximum level of XP a warp pipe can stash. XP earned above this level is voided.")
-                            .comment("Pipes already above this level keep their XP.")
-                            .comment("§9[Default: 60]")
-                            .defineInRange("max_stashed_xp_level", 60, 1, 1000);
-                    REQUIRE_CONNECTED_PIPES = BUILDER.translation("configuration.marioverse.require_connected_pipes")
-                            .comment("Only teleport to a linked warp pipe connected to the destination pipe by pipes of the same color. Pipe Junctions can connect pipes of different colors. Links between pipes and doors, trapdoors, or paintings stop working.")
-                            .comment("§9[Default: false]")
-                            .define("require_connected_pipes", false);
-                    WARP_PIPE_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_pipe_cooldown")
-                            .comment("Cooldown between teleports in ticks.")
-                            .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_pipe_cooldown", 50, 0, 72000);
-                    WARP_PIPE_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_xp_price_multiplier")
-                            .comment("Experience points a player spends per block of distance when teleporting")
-                            .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_pipe_xp_price_multiplier", 0.0, 0.0, 5.0);
-                    WARP_PIPE_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_fuel_price_multiplier")
-                            .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
-                            .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_pipe_fuel_price_multiplier", 0.0, 0.0, 1.0);
-                    WARP_PIPE_SPAWNS_MOBS = BUILDER.translation("configuration.marioverse.warp_pipe_spawns_mobs")
-                            .comment("Allow warp pipes to spawn mobs.")
-                            .comment("§9[Default: true]")
-                            .define("warp_pipe_spawns_mobs", true);
                     WAX_DISABLES_BUBBLES = BUILDER.translation("configuration.marioverse.wax_disables_bubbles")
                             .comment("Allows waxing pipes to disable the Pipe Bubbles button.")
                             .comment("§9[Default: true]")
@@ -1005,7 +1030,7 @@ public class ConfigRegistry {
                     WARP_TRAPDOOR_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_trapdoor_cooldown")
                             .comment("Cooldown between teleports in ticks for trapdoors.")
                             .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_trapdoor_cooldown", 70, 0, 72000);
+                            .defineInRange("warp_trapdoor_cooldown", 50, 0, 72000);
                     WARP_TRAPDOOR_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_trapdoor_xp_price_multiplier")
                             .comment("Experience points a player spends per block of distance when teleporting.")
                             .comment("§6[Set to 0 to disable]§b")
@@ -1014,22 +1039,6 @@ public class ConfigRegistry {
                             .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
                             .comment("§6[Set to 0 to disable]§b")
                             .defineInRange("warp_trapdoor_fuel_price_multiplier", 0.0, 0.0, 1.0);
-                BUILDER.pop();
-
-                BUILDER.push(CATEGORY_WATER_SPOUTS);
-                    WATER_SPOUTS_BUCKETABLE = BUILDER.translation("configuration.marioverse.water_spouts_bucketable")
-                            .comment("Allow players to bucket water spouts.")
-                            .comment("§9[Default: true]")
-                            .define("water_spouts_bucketable", true);
-                    WATER_SPOUT_REGROW_DELAY = BUILDER.translation("configuration.marioverse.water_spout_regrow_delay")
-                            .comment("Ticks between each block a water spout grows.")
-                            .comment("§6[20 ticks = 1 second]")
-                            .comment("§9[Default: 5]§b")
-                            .defineInRange("water_spout_regrow_delay", 5, 0, 72000);
-                    WATER_SPOUTS_REQUIRE_WATER = BUILDER.translation("configuration.marioverse.water_spouts_require_water")
-                            .comment("Water spouts only flow when a connected pipe entrance opens into water.")
-                            .comment("§9[Default: false]")
-                            .define("water_spouts_require_water", false);
                 BUILDER.pop();
 
             BUILDER.pop();
