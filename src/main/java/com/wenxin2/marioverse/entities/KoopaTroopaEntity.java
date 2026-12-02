@@ -603,7 +603,6 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
             shell.setXRot(this.getXRot());
             shell.yBodyRot = this.yBodyRot;
             shell.setYHeadRot(this.getYHeadRot());
-            shell.setHealth(shellHealth);
             shell.emergeAnimationTicks = emergeAnimationTicks;
             shell.setNoAi(this.isNoAi());
 
@@ -613,6 +612,8 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
             this.copyAttributeWithModifiers(shell, AttributesRegistry.EYE_HEIGHT_SCALE);
             this.copyAttributeWithModifiers(shell, AttributesRegistry.HEIGHT_SCALE);
             this.copyAttributeWithModifiers(shell, AttributesRegistry.WIDTH_SCALE);
+            this.copyAttributeWithModifiers(shell, Attributes.STEP_HEIGHT);
+            shell.setHealth(shellHealth);
 
             if (saveArmor) {
                 for (EquipmentSlot slot : EquipmentSlot.values())
@@ -627,6 +628,13 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
                 shell.setData(DataAttachmentRegistry.HAS_MINI_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM));
                 shell.setData(DataAttachmentRegistry.HAS_SUPER_STAR, this.getData(DataAttachmentRegistry.HAS_SUPER_STAR));
                 shell.setData(DataAttachmentRegistry.SUPER_STAR_DURATION, this.getData(DataAttachmentRegistry.SUPER_STAR_DURATION));
+                if (this.hasData(DataAttachmentRegistry.FIRE_FLOWER_DURATION))
+                    shell.setData(DataAttachmentRegistry.FIRE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.FIRE_FLOWER_DURATION));
+                if (this.hasData(DataAttachmentRegistry.ICE_FLOWER_DURATION))
+                    shell.setData(DataAttachmentRegistry.ICE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.ICE_FLOWER_DURATION));
+                if (this.hasData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION))
+                    shell.setData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION, this.getData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION));
+                shell.setData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME, this.getData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME));
 
                 Optional<ICuriosItemHandler> curiosInventory = CuriosApi.getCuriosInventory(this);
                 Optional<ICuriosItemHandler> curiosInventoryShell = CuriosApi.getCuriosInventory(shell);

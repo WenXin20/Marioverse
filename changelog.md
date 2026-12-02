@@ -18,7 +18,8 @@
   - Only the pipe owner can change the price and collect payments
   - Added a button to transfer the owner, or add/remove additional owners
   - Added configs to override the above
-- Added the ability to pickup and throw shells 
+- Added the ability to pickup and throw large snowballs
+- Added the ability to pickup and throw shells
   - The koopa will wake up and attack if held too long
   - Shift-right-click to place the shell down to reset the wake-up timer
   - Shells can be pickup as an item only if the koopa is killed
@@ -48,6 +49,8 @@
 - Fixed keybinds added by mods closing guis
 - Fixed incorrect scaling when crouching/swimming
 - Fixed shrinking not having a smooth animation
+- Fixed pokeys not obtaining power ups correctly
+- Fixed pokeys not freezing correctly
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

@@ -3084,6 +3084,7 @@
   "configuration.marioverse.koopa_shell_damage_from_kills": "Damage from Kills",
   "configuration.marioverse.large_snowball_damage": "Damage",
   "configuration.marioverse.large_snowball_freeze_duration": "Freeze Duration",
+  "configuration.marioverse.large_snowball_max_size": "Max Size",
   "configuration.marioverse.luigi_ability_double_jump": "Double Jump",
   "configuration.marioverse.luigi_ability_gravity": "Gravity Multiplier",
   "configuration.marioverse.luigi_ability_height_scale": "Height Scale Multiplier",

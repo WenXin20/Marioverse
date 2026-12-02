@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BouncingIceBallProjectile extends ThrowableProjectile implements GeoEntity {
+    private static final double POKEY_CUBE_OFFSET = 0.2;
     protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.bouncing_ice_ball.idle");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int bounceCount;
@@ -338,31 +340,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                     IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), livingEntity.level());
 
                     if (livingEntity instanceof PokeyEntity pokey) {
-                        List<PokeyEntity> stackSegments = pokey.getEntireStack();
-//                        int index = 0;
-
-                        for (PokeyEntity segment : stackSegments) {
-                            if (segment.isAlive()) {
-                                IceCubeEntity iceCubePokey = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), segment.level());
-                                // Disabled because of desync with client
-//                                double cubeHeight = iceCubePokey.getHeight() / 4;
-//                                double yOffset = index * (cubeHeight);
-//                                double xOffset = (segment.getRandom().nextDouble() - 0.5) * 0.45;
-//                                double zOffset = (segment.getRandom().nextDouble() - 0.5) * 0.45;
-
-                                segment.ejectPassengers();
-//                                segment.moveTo(segment.getX() + xOffset, segment.getY() + yOffset,
-//                                        segment.getZ() + zOffset, segment.getYRot(), segment.getXRot());
-                                iceCubePokey.setFrozenEntity(segment, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
-                                iceCubePokey.setOwner(this.getOwner());
-                                iceCubePokey.setTicksInAir(120);
-                                iceCubePokey.moveTo(segment.getX(), segment.getY(), segment.getZ(), segment.getYRot(), segment.getXRot());
-                                segment.level().addFreshEntity(iceCubePokey);
-//                                iceCubePokey.moveTo(segment.getX() + xOffset, segment.getY() + yOffset,
-//                                        segment.getZ() + zOffset, segment.getYRot(), segment.getXRot());
-//                                index++;
-                            }
-                        }
+                        this.freezePokeyStack(pokey);
                         level.playSound(null, this.blockPosition(), SoundRegistry.ICE_BALL_FROZE_ENEMY.get(),
                                 SoundSource.AMBIENT, 1.0F, pitch);
                         level.gameEvent(entity, GameEvent.PROJECTILE_LAND, entity.position());
@@ -475,6 +453,36 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                         entity.getSoundSource(), 1.0F, pitch);
                 return;
             }
+        }
+    }
+
+    private void freezePokeyStack(PokeyEntity pokey) {
+        List<PokeyEntity> stackSegments = pokey.getEntireStack();
+        AABB bottomBox = stackSegments.getFirst().getBoundingBox();
+        Vec3 bottomCenter = bottomBox.getCenter();
+        RandomSource random = this.random;
+        double y = bottomBox.minY;
+
+        for (PokeyEntity segment : stackSegments) {
+            if (!segment.isAlive())
+                continue;
+
+            IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), segment.level());
+            float yRot = segment.getYRot();
+            float xRot = segment.getXRot();
+
+            segment.ejectPassengers();
+            iceCube.setFrozenEntity(segment, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
+            iceCube.setOwner(this.getOwner());
+            iceCube.setTicksInAir(120);
+
+            double maxOffset = iceCube.getBbWidth() * POKEY_CUBE_OFFSET;
+            double x = bottomCenter.x + (random.nextDouble() * 2.0 - 1.0) * maxOffset;
+            double z = bottomCenter.z + (random.nextDouble() * 2.0 - 1.0) * maxOffset;
+
+            iceCube.moveTo(x, y, z, yRot, xRot);
+            segment.level().addFreshEntity(iceCube);
+            y += iceCube.getBbHeight();
         }
     }
 }

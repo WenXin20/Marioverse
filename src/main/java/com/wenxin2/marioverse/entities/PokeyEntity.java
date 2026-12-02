@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities;
 import com.mojang.authlib.GameProfile;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
 import com.wenxin2.marioverse.integration.CompatRegistry;
+import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -22,6 +24,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,6 +40,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -44,6 +49,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -66,6 +74,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
@@ -568,5 +577,58 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
                     .orElse(null);
         }
         return result;
+    }
+
+    public void sharePowerUps() {
+        if (this.level().isClientSide)
+            return;
+
+        for (PokeyEntity segment : this.getEntireStack())
+            if (segment != this)
+                segment.copyPowerUpsFrom(this);
+    }
+
+    private void copyPowerUpsFrom(PokeyEntity source) {
+        float maxHealth = this.getMaxHealth();
+
+        for (Supplier<AttachmentType<Boolean>> flag : List.of(DataAttachmentRegistry.HAS_SUPER_MUSHROOM,
+                DataAttachmentRegistry.HAS_FIRE_FLOWER, DataAttachmentRegistry.HAS_ICE_FLOWER,
+                DataAttachmentRegistry.HAS_MEGA_MUSHROOM, DataAttachmentRegistry.HAS_MINI_MUSHROOM,
+                DataAttachmentRegistry.HAS_SUPER_STAR, DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME))
+            this.setData(flag, source.getData(flag));
+
+        for (Supplier<AttachmentType<Integer>> duration : List.of(DataAttachmentRegistry.FIRE_FLOWER_DURATION,
+                DataAttachmentRegistry.ICE_FLOWER_DURATION, DataAttachmentRegistry.MEGA_MUSHROOM_DURATION,
+                DataAttachmentRegistry.SUPER_STAR_DURATION)) {
+            if (source.hasData(duration))
+                this.setData(duration, source.getData(duration));
+            else this.removeData(duration);
+        }
+
+        PokeyEntity.copyModifier(source, this, Attributes.MAX_HEALTH, AttributesRegistry.MAX_HEATH);
+        PokeyEntity.copyModifier(source, this, Attributes.STEP_HEIGHT, AttributesRegistry.AUTO_STEP_HEIGHT);
+
+        MobEffectInstance speed = source.getEffect(MobEffects.MOVEMENT_SPEED);
+        if (speed != null && source.getData(DataAttachmentRegistry.HAS_SUPER_STAR))
+            this.addEffect(new MobEffectInstance(speed));
+
+        if (this.getMaxHealth() > maxHealth)
+            this.heal(this.getMaxHealth() - maxHealth);
+        else if (this.getHealth() > this.getMaxHealth())
+            this.setHealth(this.getMaxHealth());
+    }
+
+    private static void copyModifier(LivingEntity source, LivingEntity target, Holder<Attribute> attribute, ResourceLocation id) {
+        AttributeInstance from = source.getAttribute(attribute);
+        AttributeInstance to = target.getAttribute(attribute);
+
+        if (from == null || to == null)
+            return;
+
+        to.removeModifier(id);
+        AttributeModifier modifier = from.getModifier(id);
+
+        if (modifier != null)
+            to.addPermanentModifier(modifier);
     }
 }

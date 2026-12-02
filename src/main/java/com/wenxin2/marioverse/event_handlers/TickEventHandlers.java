@@ -9,6 +9,7 @@ import com.wenxin2.marioverse.blocks.SmashableBrickBlock;
 import com.wenxin2.marioverse.blocks.StorageBrickBlock;
 import com.wenxin2.marioverse.blocks.entities.QuestionBlockEntity;
 import com.wenxin2.marioverse.entities.DryBonesPartEntity;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.items.MaleCostumeItem;
 import com.wenxin2.marioverse.items.MegaMushroomItem;
@@ -258,7 +259,8 @@ public class TickEventHandlers {
 
     private static void collideWithBlocks(Level level, Entity entity) {
         if (level.isClientSide || entity.isSpectator() || entity instanceof AbstractWindCharge
-                || (entity instanceof DryBonesPartEntity part && !part.isThrown()))
+                || (entity instanceof DryBonesPartEntity part && !part.isThrown())
+                || (entity instanceof HoldableEntity holdable && holdable.isHeld()))
             return;
 
         EntityType<?> type = entity.getType();

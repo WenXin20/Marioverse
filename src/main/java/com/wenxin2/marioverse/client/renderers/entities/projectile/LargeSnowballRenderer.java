@@ -7,6 +7,8 @@ import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -14,6 +16,24 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class LargeSnowballRenderer extends GeoEntityRenderer<LargeSnowballProjectile> {
     public LargeSnowballRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new LargeSnowballModel());
+    }
+
+    @Override
+    public void render(LargeSnowballProjectile entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource bufferSource, int packedLight) {
+        LivingEntity holder = entity.getHolder();
+        float size = entity.getSize();
+
+        poseStack.pushPose();
+
+        if (holder != null) {
+            Vec3 offset = entity.getHoldPosition(holder, partialTick).subtract(entity.getPosition(partialTick));
+            poseStack.translate(offset.x, offset.y, offset.z);
+        }
+
+        poseStack.scale(size, size, size);
+        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        poseStack.popPose();
     }
 
     @Override

@@ -610,6 +610,13 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         entity.setData(DataAttachmentRegistry.HAS_MINI_MUSHROOM, partSource.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM));
         entity.setData(DataAttachmentRegistry.HAS_SUPER_STAR, partSource.getData(DataAttachmentRegistry.HAS_SUPER_STAR));
         entity.setData(DataAttachmentRegistry.SUPER_STAR_DURATION, partSource.getData(DataAttachmentRegistry.SUPER_STAR_DURATION));
+        if (partSource.hasData(DataAttachmentRegistry.FIRE_FLOWER_DURATION))
+            entity.setData(DataAttachmentRegistry.FIRE_FLOWER_DURATION, partSource.getData(DataAttachmentRegistry.FIRE_FLOWER_DURATION));
+        if (partSource.hasData(DataAttachmentRegistry.ICE_FLOWER_DURATION))
+            entity.setData(DataAttachmentRegistry.ICE_FLOWER_DURATION, partSource.getData(DataAttachmentRegistry.ICE_FLOWER_DURATION));
+        if (partSource.hasData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION))
+            entity.setData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION, partSource.getData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION));
+        entity.setData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME, partSource.getData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME));
 
         partSource.copyAttributeWithModifiers(entity, Attributes.MAX_HEALTH);
         partSource.copyAttributeWithModifiers(entity, Attributes.SAFE_FALL_DISTANCE);
@@ -617,6 +624,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         partSource.copyAttributeWithModifiers(entity, AttributesRegistry.EYE_HEIGHT_SCALE);
         partSource.copyAttributeWithModifiers(entity, AttributesRegistry.HEIGHT_SCALE);
         partSource.copyAttributeWithModifiers(entity, AttributesRegistry.WIDTH_SCALE);
+        partSource.copyAttributeWithModifiers(entity, Attributes.STEP_HEIGHT);
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             for (DryBonesPartEntity part : parts) {

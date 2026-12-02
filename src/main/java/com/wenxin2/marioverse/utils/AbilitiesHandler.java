@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.utils;
 
 import com.google.common.collect.Multimap;
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.PokeyEntity;
 import com.wenxin2.marioverse.entities.power_ups.MegaMushroomEntity;
 import com.wenxin2.marioverse.entities.power_ups.MiniMushroomEntity;
 import com.wenxin2.marioverse.entities.power_ups.OneUpMushroomEntity;
@@ -82,6 +83,8 @@ public interface AbilitiesHandler extends CostumeHandler {
                     level.playSound(null, entity.blockPosition(), SoundRegistry.POWERS_UP.get(),
                             SoundSource.AMBIENT, 1.0F, pitch);
             }
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             if (powerUp != null)
                 powerUp.remove(Entity.RemovalReason.DISCARDED);
         }
@@ -115,6 +118,8 @@ public interface AbilitiesHandler extends CostumeHandler {
                     level.playSound(null, entity.blockPosition(), SoundRegistry.POWERS_UP_MEGA_MUSHROOM.get(),
                             SoundSource.AMBIENT, 1.0F, pitch);
             }
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             if (powerUp != null)
                 powerUp.remove(Entity.RemovalReason.DISCARDED);
         }
@@ -152,6 +157,8 @@ public interface AbilitiesHandler extends CostumeHandler {
                     level.playSound(null, entity.blockPosition(), SoundRegistry.POWERS_UP_MINI_MUSHROOM.get(),
                             SoundSource.AMBIENT, 1.0F, pitch);
             }
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             if (powerUp != null)
                 powerUp.remove(Entity.RemovalReason.DISCARDED);
         }
@@ -204,6 +211,8 @@ public interface AbilitiesHandler extends CostumeHandler {
             level.playSound(null, entity.blockPosition(), SoundRegistry.POWERS_UP_SUPER_STAR.get(),
                     SoundSource.AMBIENT, 1.0F, pitch);
 
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             if (powerUp != null)
                 powerUp.remove(Entity.RemovalReason.DISCARDED);
         }
@@ -234,6 +243,8 @@ public interface AbilitiesHandler extends CostumeHandler {
             AttributesRegistry.updateAttributeModifiers(healthAttribute, AttributesRegistry.MAX_HEATH, ConfigRegistry.MEGA_MUSHROOM_HEALTH.get(),
                     false, !entity.getData(DataAttachmentRegistry.HAS_MEGA_MUSHROOM));
 
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             this.applyCostumeChange(entity, source);
             source.removePowerUpEntity();
         }
@@ -264,6 +275,8 @@ public interface AbilitiesHandler extends CostumeHandler {
             AttributesRegistry.updateAttributeModifiers(healthAttribute, AttributesRegistry.MAX_HEATH, ConfigRegistry.MEGA_MUSHROOM_HEALTH.get(),
                     false, !entity.getData(DataAttachmentRegistry.HAS_MEGA_MUSHROOM));
 
+            if (entity instanceof PokeyEntity pokey)
+                pokey.sharePowerUps();
             this.applyCostumeChange(entity, source);
             source.removePowerUpEntity();
         }

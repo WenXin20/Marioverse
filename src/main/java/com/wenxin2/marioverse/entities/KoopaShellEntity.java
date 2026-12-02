@@ -201,7 +201,6 @@ public class KoopaShellEntity extends ShellEntity {
         troopa.setXRot(this.getXRot());
         troopa.yBodyRot = this.yBodyRot;
         troopa.setYHeadRot(this.getYHeadRot());
-        troopa.setHealth(this.getHealth());
         troopa.setNoAi(this.isNoAi());
 
         troopa.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM));
@@ -211,6 +210,13 @@ public class KoopaShellEntity extends ShellEntity {
         troopa.setData(DataAttachmentRegistry.HAS_MINI_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM));
         troopa.setData(DataAttachmentRegistry.HAS_SUPER_STAR, this.getData(DataAttachmentRegistry.HAS_SUPER_STAR));
         troopa.setData(DataAttachmentRegistry.SUPER_STAR_DURATION, this.getData(DataAttachmentRegistry.SUPER_STAR_DURATION));
+        if (this.hasData(DataAttachmentRegistry.FIRE_FLOWER_DURATION))
+            troopa.setData(DataAttachmentRegistry.FIRE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.FIRE_FLOWER_DURATION));
+        if (this.hasData(DataAttachmentRegistry.ICE_FLOWER_DURATION))
+            troopa.setData(DataAttachmentRegistry.ICE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.ICE_FLOWER_DURATION));
+        if (this.hasData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION))
+            troopa.setData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION, this.getData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION));
+        troopa.setData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME, this.getData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME));
 
         this.copyAttributeWithModifiers(troopa, Attributes.MAX_HEALTH);
         this.copyAttributeWithModifiers(troopa, Attributes.SAFE_FALL_DISTANCE);
@@ -218,6 +224,8 @@ public class KoopaShellEntity extends ShellEntity {
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.EYE_HEIGHT_SCALE);
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.HEIGHT_SCALE);
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.WIDTH_SCALE);
+        this.copyAttributeWithModifiers(troopa, Attributes.STEP_HEIGHT);
+        troopa.setHealth(this.getHealth());
 
         for (EquipmentSlot slot : EquipmentSlot.values())
             troopa.setItemSlot(slot, this.getItemBySlot(slot).copy());

@@ -226,6 +226,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue ICE_CUBE_DAMAGE;
     public static ModConfigSpec.DoubleValue IRON_SPIKE_DAMAGE;
     public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_DAMAGE;
+    public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_MAX_SIZE;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_GRAVITY;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_HEIGHT_SCALE;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_JUMP_BOOST;
@@ -1150,6 +1151,10 @@ public class ConfigRegistry {
                             .comment("Duration mobs experience the freeze effect in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
                             .defineInRange("large_snowball_freeze_duration", 180, 0, 72000);
+                    LARGE_SNOWBALL_MAX_SIZE = BUILDER.translation("configuration.marioverse.large_snowball_max_size")
+                            .comment("Max size large snowballs can grow to when rolling on snow.")
+                            .comment("§6Set to 1.0 to never grow.§b")
+                            .defineInRange("large_snowball_max_size", 2.0, 1.0, 4.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_DISRUPTOR);
