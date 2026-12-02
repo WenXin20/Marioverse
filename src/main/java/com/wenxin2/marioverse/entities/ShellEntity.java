@@ -92,8 +92,8 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     private boolean leftOwner;
     private int holdTicks;
     private int lastBounceDamageTick = -1;
-    private int lastWallBounceTick = -1;
-    private Vec3 lastWallNormal = Vec3.ZERO;
+    private int sprayTick = -1;
+    private Vec3 sprayDirection = Vec3.ZERO;
 
     public ShellEntity(EntityType<? extends ShellEntity> type, Level world) {
         super(type, world);
@@ -701,8 +701,8 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     protected void onWallBounce(Vec3 wallNormal) {
         float pitch = 0.8F + this.level().random.nextFloat() * 0.3F;
 
-        this.lastWallBounceTick = this.tickCount;
-        this.lastWallNormal = wallNormal;
+        this.sprayTick = this.tickCount;
+        this.sprayDirection = wallNormal;
 
         if (this.level() instanceof ServerLevel server) {
             Vec3 direction = this.slidingMovement.normalize().scale(-this.getBbWidth() * 0.5);
@@ -745,15 +745,15 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
                                 this.setKillCount(this.getKillCount() + 1);
 
                             if (!entityHit.isAlive()) {
-                                this.shatter();
+                                this.shatter(this.slidingMovement.reverse());
                             }
                         }
                     }
                 }
 
                 if (entityHit instanceof ShellEntity shell && entityHitSpeed >= 0.1 && shell.isAlive()) {
-                    this.shatter();
-                    shell.shatter();
+                    this.shatter(this.slidingMovement.reverse());
+                    shell.shatter(shell.slidingMovement.reverse());
                     return;
                 }
 
@@ -797,15 +797,15 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
                             this.setKillCount(this.getKillCount() + 1);
 
                         if (!entity.isAlive()) {
-                            this.shatter();
+                            this.shatter(this.slidingMovement.reverse());
                         }
                     }
                 }
             }
 
             if (entity instanceof ShellEntity shell && entityHitSpeed >= 0.1 && shell.isAlive()) {
-                this.shatter();
-                shell.shatter();
+                this.shatter(this.slidingMovement.reverse());
+                shell.shatter(shell.slidingMovement.reverse());
                 return;
             }
 
@@ -881,7 +881,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
             if (!entityHit.getType().is(getInstaKillEntityTag())) {
                 if ((this.getOwner() != null && this.leftOwner)
                         || this.getOwner() == null) {
-                    this.shatter();
+                    this.shatter(this.slidingMovement.reverse());
                 }
             }
         }
@@ -903,33 +903,19 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         this.discard();
     }
 
+    public void shatter(Vec3 sprayDirection) {
+        this.sprayTick = this.tickCount;
+        this.sprayDirection = sprayDirection;
+        this.shatter();
+    }
+
     public void playDeathAnimation(Entity entity) {
-        float scale = (float) this.getAttributeValue(Attributes.SCALE);
-        float heightScale = (float) this.getAttributeValue(AttributesRegistry.HEIGHT_SCALE);
-        float widthScale = (float) this.getAttributeValue(AttributesRegistry.WIDTH_SCALE);
         float pitch = 0.9F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
 
         if (entity.level() instanceof ServerLevel serverWorld) {
-            float height = this.getBbHeight() * scale * heightScale;
-            float width = this.getBbWidth() * scale * widthScale;
-
-            if (this.getBbHeight() >= this.getBbWidth() * 3)
-                width *= 2.0F;
-
-            float area = height * width;
-
-            if (this.lastWallBounceTick == this.tickCount && this.lastWallNormal.lengthSqr() > 1.0E-6) {
-                Vec3 direction = this.lastWallNormal.normalize();
-                Vec3 impact = entity.position().add(direction.scale(-this.getBbWidth() * 0.5)).add(0.0, this.getBbHeight() * 0.5, 0.0);
-                ServerParticleUtils.spawnSplashParticles(this.getShatterParticle(), serverWorld, impact, direction,
-                        Math.max(8, Math.round(area * 61.25F)));
-            } else {
-                int numParticles = Math.max(8, (int) (area * 40));
-
-                for (int i = 0; i < numParticles; ++i)
-                    ServerParticleUtils.spawnEntityBurstParticles(this.getShatterParticle(), serverWorld,
-                            entity, height * 1.55F + 0.1F, width * 1.55F);
-            }
+            if (this.sprayTick == this.tickCount && this.sprayDirection.horizontalDistanceSqr() > 1.0E-6)
+                ServerParticleUtils.spawnSplashParticles(this.getShatterParticle(), serverWorld, entity, this.sprayDirection);
+            else ServerParticleUtils.spawnBurstParticles(this.getShatterParticle(), serverWorld, entity);
         }
 
         if (this.getDeathSound() != null)

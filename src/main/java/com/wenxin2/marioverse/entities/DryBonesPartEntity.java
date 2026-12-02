@@ -753,10 +753,8 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             return;
 
         float pitch = 0.9F + this.random.nextFloat() * 0.2F;
-        Vec3 direction = normal.normalize();
-        Vec3 impact = this.position().add(direction.scale(-this.getBbWidth() * 0.5)).add(0.0, this.getBbHeight() * 0.5, 0.0);
 
-        ServerParticleUtils.spawnSplashParticles(this.getShatterParticleOption(), serverLevel, impact, direction, 30);
+        ServerParticleUtils.spawnSplashParticles(this.getShatterParticleOption(), serverLevel, this, normal);
 
         this.level().playSound(null, this.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.NEUTRAL, 1.0F, pitch);
         this.level().playSound(null, this.blockPosition(), SoundRegistry.DRY_BONES_DEATH.get(), SoundSource.HOSTILE, 1.0F, pitch);
@@ -780,11 +778,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     }
 
     private void spawnShards(ServerLevel serverLevel) {
-        EntityShatterParticleOption particle = this.getShatterParticleOption();
-        int amount = Math.max(8, (int) (this.getBbWidth() * this.getBbHeight() * 40));
-
-        for (int i = 0; i < amount; i++)
-            ServerParticleUtils.spawnEntityBurstParticles(particle, serverLevel, this, this.getBbHeight(), this.getBbWidth());
+        ServerParticleUtils.spawnBurstParticles(this.getShatterParticleOption(), serverLevel, this);
     }
 
     private void copyAttributeWithModifiers(LivingEntity entity, Holder<Attribute> attribute) {
