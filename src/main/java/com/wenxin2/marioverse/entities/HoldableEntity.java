@@ -36,6 +36,10 @@ public interface HoldableEntity {
 
     boolean canEnterClearPipes();
 
+    default boolean isHeldOverhead() {
+        return false;
+    }
+
     default boolean isHeld() {
         return this.getHolderId() != -1;
     }

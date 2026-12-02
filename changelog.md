@@ -18,6 +18,7 @@
   - Only the pipe owner can change the price and collect payments
   - Added a button to transfer the owner, or add/remove additional owners
   - Added configs to override the above
+- Added the ability to pickup and throw ice cubes up to 3 blocks wide. Configurable
 - Added the ability to pickup and throw large snowballs
 - Added the ability to pickup and throw shells
   - The koopa will wake up and attack if held too long

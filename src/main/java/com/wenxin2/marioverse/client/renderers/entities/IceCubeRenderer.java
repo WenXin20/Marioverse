@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -30,6 +31,12 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
     public void render(IceCubeEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         Entity frozenEntity = entity.getOrCreateDisplayEntity(entity.level());
         Vec2 size = entity.getCubeSize(partialTicks);
+        LivingEntity holder = entity.getHolder();
+
+        poseStack.pushPose();
+
+        if (holder != null)
+            HeldEntityRendering.applyHoldTransform(poseStack, entity, holder, partialTicks);
 
         this.withScale(size.x, size.y);
 
@@ -51,6 +58,7 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        poseStack.popPose();
     }
 
     @Override

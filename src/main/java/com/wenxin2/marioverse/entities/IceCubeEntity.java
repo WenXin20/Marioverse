@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
+import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.utils.ResizableEntity;
 import com.wenxin2.marioverse.utils.ResizeState;
@@ -79,10 +80,14 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
+public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, TraceableEntity {
     private static final EntityDataAccessor<CompoundTag> FROZEN_DATA =
             SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final float CUBE_PADDING = 1.55F;
+    private static final double HOLD_GAP = 0.05;
+    private static final double THROW_SPEED = 0.8;
     private static final float PLAYER_WIDTH_PADDING = 2.55F;
     private static final float TALL_HEIGHT_RATIO = 3.0F;
     private static final float TALL_WIDTH_MULTIPLIER = 2.0F;
@@ -94,6 +99,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     private Entity displayEntity;
     @Nullable private Vec2 appliedSize;
     private boolean leftOwner;
+    private int holdTicks;
+    private boolean shatterOnLanding;
     private float previousFallDistance = 0;
 
     public IceCubeEntity(EntityType<? extends IceCubeEntity> type, Level world) {
@@ -126,6 +133,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(FROZEN_DATA, new CompoundTag());
+        builder.define(DATA_HELD_SLOT, -1);
+        builder.define(DATA_HOLDER_ID, -1);
     }
 
     @Override
@@ -185,6 +194,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public void tick() {
+        if (this.isHeld()) {
+            super.tick();
+            this.tickHolding();
+            return;
+        }
+
         List<Entity> entitiesOnTop = this.getEntitiesOnTop();
         Vec3 previousPosition = this.position();
         Vec3 previousVelocity = this.getDeltaMovement();
@@ -201,7 +216,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                 this.setEntityFrozenDuration(this.getEntityFrozenDuration() - 1);
         }
 
-        if (this.getEntityFrozenDuration() == 0)
+        if (this.getEntityFrozenDuration() == 0 || (this.shatterOnLanding && this.onGround()))
             this.shatterIceCube(this, false, false, false);
 
         if (!this.onGround() && this.getTicksInAir() > 0)
@@ -245,7 +260,13 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
         ItemStack itemstack = player.getItemInHand(hand);
         if (itemstack.is(Items.NAME_TAG))
             return InteractionResult.PASS;
-        else return super.mobInteract(player, hand);
+
+        if (hand == InteractionHand.MAIN_HAND && this.canBePickedUpBy(player)) {
+            if (!this.level().isClientSide)
+                this.startHolding(player);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Nullable
@@ -279,7 +300,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
         if (this.level().isClientSide || this.isRemoved()) {
             return true;
-        } else if (this.isInvulnerableTo(source)) {
+        } else if (this.isInvulnerableTo(source) || (this.isHeld() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))) {
             return false;
         } else if (source.getDirectEntity() instanceof BouncingIceBallProjectile && this.getType().is(TagRegistry.ICE_BALL_IMMUNE)) {
             return false;
@@ -333,12 +354,18 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public boolean canBeCollidedWith() {
-        return true;
+        return !this.isHeld();
     }
 
     @Override
     public boolean isPushable() {
-        return true;
+        return !this.isHeld();
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (!this.isHeld())
+            super.travel(travelVector);
     }
 
     @Override
@@ -455,7 +482,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public boolean isPickable() {
-        return true;
+        return !this.isHeld();
     }
 
     @Override
@@ -775,7 +802,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                         || this.getDeltaMovement().horizontalDistance() <= -0.2)) {
                     this.shatterIceCube(this, false, true, false);
                     otherIceCube.shatterIceCube(this, false, true, false);
-                } else if (entity instanceof LivingEntity livingEntity
+                } else if (entity instanceof LivingEntity livingEntity && (entity != this.getOwner() || this.leftOwner)
                         && (this.getDeltaMovement().horizontalDistance() >= 0.5
                         || this.getDeltaMovement().horizontalDistance() <= -0.5)
                     && !livingEntity.getType().is(TagRegistry.ICE_CUBE_COLLISION_CANNOT_DAMAGE)) {
@@ -1008,6 +1035,104 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
         }
     }
 
+    @Override
+    public int getHolderId() {
+        return this.entityData.get(DATA_HOLDER_ID);
+    }
+
+    @Override
+    public int getHeldSlot() {
+        return this.entityData.get(DATA_HELD_SLOT);
+    }
+
+    @Override
+    public int getHoldTicks() {
+        return this.holdTicks;
+    }
+
+    @Override
+    public boolean canEnterClearPipes() {
+        return false;
+    }
+
+    @Override
+    public boolean isHeldOverhead() {
+        return true;
+    }
+
+    @Override
+    public Vec3 getHoldPosition(Entity holder, float partialTick) {
+        return holder.getPosition(partialTick).add(0.0, holder.getBbHeight() + HOLD_GAP, 0.0);
+    }
+
+    @Override
+    public void startHolding(LivingEntity holder) {
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+        Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+
+        this.setDeltaMovement(Vec3.ZERO);
+        this.slidingMovement = Vec3.ZERO;
+        this.setSliding(false);
+        this.holdTicks = 0;
+        this.entityData.set(DATA_HOLDER_ID, holder.getId());
+        this.entityData.set(DATA_HELD_SLOT, holder instanceof Player player ? player.getInventory().selected : -1);
+        this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        this.level().playSound(null, holder.blockPosition(), SoundEvents.ITEM_PICKUP, holder.getSoundSource(), 1.0F, pitch);
+    }
+
+    @Override
+    public void releaseHold() {
+        LivingEntity holder = this.getHolder();
+
+        this.entityData.set(DATA_HOLDER_ID, -1);
+        this.entityData.set(DATA_HELD_SLOT, -1);
+        this.holdTicks = 0;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.slidingMovement = Vec3.ZERO;
+        this.setTicksInAir(0);
+        this.resetFallDistance();
+        this.previousFallDistance = 0;
+
+        if (holder != null) {
+            Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+            this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        }
+    }
+
+    @Override
+    public void throwFrom(LivingEntity thrower) {
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+
+        if (this.isHeld())
+            this.releaseHold();
+
+        Vec3 direction = Vec3.directionFromRotation(0.0F, HoldableEntity.getHolderYaw(thrower, 1.0F)).scale(THROW_SPEED);
+
+        this.setDeltaMovement(direction.x, 0.2, direction.z);
+        this.slidingMovement = new Vec3(direction.x, 0.0, direction.z);
+        this.setSliding(true);
+        this.setOwner(thrower);
+        this.leftOwner = false;
+        this.hasImpulse = true;
+        this.level().playSound(null, thrower.blockPosition(), SoundRegistry.KOOPA_SHELL_THROWN.get(), SoundSource.PLAYERS, 1.0F, pitch);
+    }
+
+    @Override
+    public boolean placeAt(LivingEntity placer, BlockPos pos) {
+        Vec3 placePos = HoldableEntity.getPlacePosition(this, placer, pos);
+
+        if (placePos == null)
+            return false;
+
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+
+        this.releaseHold();
+        this.setSliding(false);
+        this.setPos(placePos.x, placePos.y, placePos.z);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.0F, pitch);
+        return true;
+    }
+
     public void moveToFrozenEntity(Entity entity) {
         AABB frozenBox = entity.getBoundingBox();
         Vec3 frozenBoxCenter = frozenBox.getCenter();
@@ -1086,5 +1211,53 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             livingEntity.yHeadRot = headRot;
             livingEntity.yHeadRotO = headRot;
         }
+    }
+
+    private boolean canBePickedUpBy(Player player) {
+        return player.getMainHandItem().isEmpty() && !this.isHeld() && !this.hasPassenger(player)
+                && !this.isSliding() && this.isStill() && this.getBbWidth() <= ConfigRegistry.ICE_CUBE_MAX_CARRY_WIDTH.get()
+                && this.isFrozenEntityCarryable()
+                && player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && HoldableEntity.getHeldEntity(player) == null;
+    }
+
+    private void tickHolding() {
+        LivingEntity holder = this.getHolder();
+
+        if (holder == null || holder.isRemoved()) {
+            if (!this.level().isClientSide)
+                this.releaseHold();
+            return;
+        }
+
+        Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+
+        if (!this.level().isClientSide && !this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(holdPos))) {
+            this.dropFromHold();
+            return;
+        }
+
+        this.holdTicks++;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        this.resetFallDistance();
+
+        if (!this.level().isClientSide && this.shouldReleaseHold(holder))
+            this.releaseHold();
+    }
+
+    private void dropFromHold() {
+        Vec3 dropPos = this.position();
+
+        this.releaseHold();
+        this.setPos(dropPos.x, dropPos.y, dropPos.z);
+        this.shatterOnLanding = true;
+    }
+
+    private boolean isFrozenEntityCarryable() {
+        CompoundTag tag = this.getFrozenEntityData();
+
+        if (tag == null || !tag.contains("id"))
+            return true;
+        return EntityType.byString(tag.getString("id")).map(type -> !type.is(TagRegistry.ICE_CUBE_CANNOT_BE_CARRIED)).orElse(true);
     }
 }

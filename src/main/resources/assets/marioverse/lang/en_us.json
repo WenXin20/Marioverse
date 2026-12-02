@@ -3078,6 +3078,7 @@
   "configuration.marioverse.ice_cube_damage": "Ice Cube Damage",
   "configuration.marioverse.ice_cube_freeze_duration": "Ice Cube Freeze Duration",
   "configuration.marioverse.ice_cube_lifespan": "Ice Cube Lifespan",
+  "configuration.marioverse.ice_cube_max_carry_width": "Ice Cube Max Carry Width",
   "configuration.marioverse.ice_flower_duration": "Ice Flower Duration",
   "configuration.marioverse.ice_flower_powers_all_mobs": "Powers All Mobs",
   "configuration.marioverse.iron_spike_damage": "Damage",

@@ -698,6 +698,9 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityType.ENDER_DRAGON)
                 .add(EntityType.MAGMA_CUBE);
 
+        tag(TagRegistry.ICE_CUBE_CANNOT_BE_CARRIED)
+                .add(EntityRegistry.PIRANHA_PLANT.get());
+
         tag(TagRegistry.ICE_CUBE_COLLISION_CANNOT_DAMAGE)
                 .addTag(TagRegistry.POWER_UP_ENTITIES)
                 .add(EntityRegistry.BOO.get());

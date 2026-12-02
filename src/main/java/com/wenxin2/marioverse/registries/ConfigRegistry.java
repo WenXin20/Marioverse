@@ -224,6 +224,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue GREEN_KOOPA_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue ICE_BALL_DAMAGE;
     public static ModConfigSpec.DoubleValue ICE_CUBE_DAMAGE;
+    public static ModConfigSpec.DoubleValue ICE_CUBE_MAX_CARRY_WIDTH;
     public static ModConfigSpec.DoubleValue IRON_SPIKE_DAMAGE;
     public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_DAMAGE;
     public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_MAX_SIZE;
@@ -1493,6 +1494,10 @@ public class ConfigRegistry {
                             .comment("Duration mobs experience the freeze effect in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
                             .defineInRange("ice_cube_freeze_duration", 180, 0, 72000);
+                    ICE_CUBE_MAX_CARRY_WIDTH = BUILDER.translation("configuration.marioverse.ice_cube_max_carry_width")
+                            .comment("Widest ice cube in blocks that can be picked up and carried.")
+                            .comment("§6Set to 0 to disable carrying ice cubes.§b")
+                            .defineInRange("ice_cube_max_carry_width", 3.0, 0.0, 16.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_DASH_MUSHROOM);

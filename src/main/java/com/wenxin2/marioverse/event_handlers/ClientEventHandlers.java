@@ -64,6 +64,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -577,19 +578,24 @@ public class ClientEventHandlers {
 
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        if (HoldableEntity.getHeldEntity(event.getEntity()) == null)
+        HoldableEntity held = HoldableEntity.getHeldEntity(event.getEntity());
+
+        if (held == null)
             return;
 
         PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-        model.rightArmPose = ShellArmPose.getShellHoldPose();
-        model.leftArmPose = ShellArmPose.getShellHoldPose();
+        HumanoidModel.ArmPose pose = held.isHeldOverhead() ? ShellArmPose.getOverheadHoldPose() : ShellArmPose.getShellHoldPose();
+        model.rightArmPose = pose;
+        model.leftArmPose = pose;
     }
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
 
-        if (player == null || HoldableEntity.getHeldEntity(player) == null)
+        HoldableEntity held = player != null ? HoldableEntity.getHeldEntity(player) : null;
+
+        if (held == null)
             return;
 
         event.setCanceled(true);
@@ -598,6 +604,16 @@ public class ClientEventHandlers {
             return;
 
         PoseStack poseStack = event.getPoseStack();
+
+        if (held.isHeldOverhead()) {
+            poseStack.pushPose();
+            poseStack.translate(0.0F, event.getEquipProgress() * -0.6F, 0.0F);
+            ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.RIGHT);
+            ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.LEFT);
+            poseStack.popPose();
+            return;
+        }
+
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.04F + event.getEquipProgress() * -1.2F, -0.72F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
@@ -878,6 +894,24 @@ public class ClientEventHandlers {
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * -41.0F));
         poseStack.translate(side * 0.3F, -1.1F, 0.45F);
+
+        if (arm == HumanoidArm.RIGHT)
+            renderer.renderRightHand(poseStack, bufferSource, packedLight, player);
+        else renderer.renderLeftHand(poseStack, bufferSource, packedLight, player);
+
+        poseStack.popPose();
+    }
+
+    private static void renderOverheadHoldingArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                                                 AbstractClientPlayer player, HumanoidArm arm) {
+        PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+        float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+
+        poseStack.pushPose();
+        poseStack.translate(side * 0.42F, -0.5F, -0.4F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 12.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
+        poseStack.translate(side * 0.3125F, -0.125F, 0.0F);
 
         if (arm == HumanoidArm.RIGHT)
             renderer.renderRightHand(poseStack, bufferSource, packedLight, player);

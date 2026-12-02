@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -169,7 +168,6 @@ public class DryBonesPartRenderer extends GeoEntityRenderer<DryBonesPartEntity> 
         }
 
         float holderYaw = HoldableEntity.getHolderYaw(holder, partialTick);
-        Vec3 offset = entity.getHoldPosition(holder, partialTick).subtract(entity.getPosition(partialTick));
 
         entity.yBodyRotO = holderYaw;
         entity.yBodyRot = holderYaw;
@@ -177,7 +175,7 @@ public class DryBonesPartRenderer extends GeoEntityRenderer<DryBonesPartEntity> 
         entity.yHeadRot = holderYaw;
 
         poseStack.pushPose();
-        poseStack.translate(offset.x, offset.y, offset.z);
+        HeldEntityRendering.applyHoldTransform(poseStack, entity, holder, partialTick);
         super.render(entity, holderYaw, partialTick, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }
