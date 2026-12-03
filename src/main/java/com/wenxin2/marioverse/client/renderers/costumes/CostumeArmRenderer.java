@@ -1,7 +1,9 @@
 package com.wenxin2.marioverse.client.renderers.costumes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.wenxin2.marioverse.client.renderers.EntityEffectBufferSource;
 import com.wenxin2.marioverse.items.BaseCostumeItem;
+import com.wenxin2.marioverse.utils.ResizeState;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -24,6 +26,8 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 public class CostumeArmRenderer {
+    private static final float SHOULDER_X = 5.0F / 16.0F;
+    private static final float SHOULDER_Y = 2.0F / 16.0F;
     private static boolean renderingArm;
 
     public static boolean renderArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
@@ -33,16 +37,32 @@ public class CostumeArmRenderer {
 
         CostumeArmRenderer.renderingArm = true;
 
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        MultiBufferSource effectSource = EntityEffectBufferSource.wrap(player, bufferSource, partialTick);
+
+        float shoulderX = side == HumanoidArm.RIGHT ? -SHOULDER_X : SHOULDER_X;
+        float widthScale = ResizeState.getWidth(player, partialTick);
+        float heightScale = ResizeState.getHeight(player, partialTick);
+
+        poseStack.pushPose();
+        poseStack.translate(shoulderX, SHOULDER_Y, 0.0F);
+        poseStack.scale(widthScale, heightScale, widthScale);
+        poseStack.translate(-shoulderX, -SHOULDER_Y, 0.0F);
+
         try {
-            CostumeArmRenderer.renderArmWithCostume(poseStack, bufferSource, packedLight, player, side);
+            CostumeArmRenderer.renderArmWithCostume(poseStack, effectSource, packedLight, player, side, partialTick);
         } finally {
+            poseStack.popPose();
             CostumeArmRenderer.renderingArm = false;
+
+            if (effectSource instanceof EntityEffectBufferSource effectBuffer)
+                effectBuffer.flush(player, poseStack);
         }
         return true;
     }
 
     private static void renderArmWithCostume(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
-                                             AbstractClientPlayer player, HumanoidArm side) {
+                                             AbstractClientPlayer player, HumanoidArm side, float partialTick) {
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 
@@ -56,7 +76,6 @@ public class CostumeArmRenderer {
             return;
 
         ModelPart arm = side == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
 
         model.setAllVisible(false);
         arm.visible = true;
