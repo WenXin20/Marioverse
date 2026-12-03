@@ -294,7 +294,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                 distance, Component.literal(""), 0D, 16D, this.lastBubblesDistance, 1D, 0, true, this.menu::isWaxed));
 
         this.waterSourceCheckbox = this.addRenderableWidget(new StateImageButton(x + 157, y + 26, 10, 8,
-                () -> this.menu.isWaxed() || ConfigRegistry.WATER_SPOUTS_REQUIRE_WATER.get() ? CHECKBOX_FORCED_SPRITES : CHECKBOX_SPRITES,
+                () -> this.menu.isWaxed() || this.isWaterSourceForced() ? CHECKBOX_FORCED_SPRITES : CHECKBOX_SPRITES,
                 () -> !this.menu.requiresWaterSource() && !this.isWaterSourceForced(),
                 button -> this.waterSourceCheckboxOnPress(), Component.translatable("menu.marioverse.warp_pipe.water_source_checkbox.tooltip")));
         this.waterSourceCheckbox.active = !this.isWaterSourceForced();
