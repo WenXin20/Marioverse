@@ -12,7 +12,9 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.utils.ResizableEntity;
 import com.wenxin2.marioverse.utils.ResizeState;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -862,15 +864,26 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     }
 
     private void carryEntitiesOnTop(List<Entity> entities, Vec3 movement) {
+        Set<Entity> carried = new HashSet<>();
+        carried.add(this);
+        this.carryEntitiesOnTop(entities, movement, carried);
+    }
+
+    private void carryEntitiesOnTop(List<Entity> entities, Vec3 movement, Set<Entity> carried) {
         if (movement.lengthSqr() < 1.0E-7)
             return;
 
         for (Entity entity : entities) {
             boolean controlledLocally = entity instanceof Player player ? player.isLocalPlayer() : !this.level().isClientSide;
-            if (controlledLocally && !entity.isRemoved()) {
+            if (controlledLocally && !entity.isRemoved() && carried.add(entity)) {
+                List<Entity> stacked = entity instanceof IceCubeEntity iceCube ? iceCube.getEntitiesOnTop() : List.of();
+                Vec3 previousPosition = entity.position();
                 boolean wasOnGround = entity.onGround();
                 entity.move(MoverType.SHULKER, movement);
                 entity.setOnGround(wasOnGround || entity.onGround());
+
+                if (entity instanceof IceCubeEntity iceCube)
+                    iceCube.carryEntitiesOnTop(stacked, entity.position().subtract(previousPosition), carried);
             }
         }
     }
