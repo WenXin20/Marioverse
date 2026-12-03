@@ -607,6 +607,7 @@ public class ClientEventHandlers {
 
         if (held.isHeldOverhead()) {
             poseStack.pushPose();
+            poseStack.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(event.getPartialTick())));
             poseStack.translate(0.0F, event.getEquipProgress() * -0.6F, 0.0F);
             ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.RIGHT);
             ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.LEFT);
@@ -909,7 +910,7 @@ public class ClientEventHandlers {
 
         poseStack.pushPose();
         poseStack.translate(side * 0.42F, -0.5F, -0.4F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 12.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 5.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
         poseStack.translate(side * 0.3125F, -0.125F, 0.0F);
 

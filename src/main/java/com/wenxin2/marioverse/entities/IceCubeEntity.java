@@ -101,6 +101,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private boolean leftOwner;
     private int holdTicks;
     private boolean shatterOnLanding;
+    private boolean thrown;
     private float previousFallDistance = 0;
 
     public IceCubeEntity(EntityType<? extends IceCubeEntity> type, Level world) {
@@ -226,6 +227,14 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
             this.spawnSnowParticles();
 
         this.updateSize();
+
+        if (this.thrown) {
+            this.resetFallDistance();
+            this.previousFallDistance = 0;
+
+            if (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005)
+                this.thrown = false;
+        }
 
         if (!this.isOnSolidGround() && this.fallDistance > this.previousFallDistance)
             this.previousFallDistance = this.fallDistance;
@@ -1111,6 +1120,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         this.setDeltaMovement(direction.x, 0.2, direction.z);
         this.slidingMovement = new Vec3(direction.x, 0.0, direction.z);
         this.setSliding(true);
+        this.thrown = true;
         this.setOwner(thrower);
         this.leftOwner = false;
         this.hasImpulse = true;
