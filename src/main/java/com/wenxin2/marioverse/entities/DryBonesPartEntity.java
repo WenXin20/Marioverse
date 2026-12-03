@@ -317,7 +317,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !this.getPartType().equals("shell") || this.isHeld()
-                || this.isMovingShell() || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS)
+                || this.isMovingShell() || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) || !this.canBeHeldBy(player)
                 || !player.getMainHandItem().isEmpty() || HoldableEntity.getHeldEntity(player) != null)
             return super.mobInteract(player, hand);
 

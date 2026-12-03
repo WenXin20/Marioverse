@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.entities;
 
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.integration.automobility_compat.AutomobilityEntityProvider;
+import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -40,6 +41,14 @@ public interface HoldableEntity {
         return false;
     }
 
+    default boolean canBeHeldWhileMini() {
+        return false;
+    }
+
+    default boolean canBeHeldBy(LivingEntity holder) {
+        return !holder.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM) || this.canBeHeldWhileMini();
+    }
+
     default boolean isHeld() {
         return this.getHolderId() != -1;
     }
@@ -60,7 +69,7 @@ public interface HoldableEntity {
     }
 
     default boolean shouldReleaseHold(LivingEntity holder) {
-        return !holder.isAlive() || holder.isSpectator()
+        return !holder.isAlive() || holder.isSpectator() || !this.canBeHeldBy(holder)
                 || (holder instanceof Player player && player.getInventory().selected != this.getHeldSlot());
     }
 

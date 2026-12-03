@@ -903,7 +903,7 @@ public class ClientEventHandlers {
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * -41.0F));
         poseStack.translate(side * 0.3F, -1.1F, 0.45F);
 
-        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm);
+        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm, 1.0F);
 
         poseStack.popPose();
     }
@@ -913,12 +913,12 @@ public class ClientEventHandlers {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
         poseStack.pushPose();
-        poseStack.translate(side * 0.42F, -0.5F, -0.4F);
+        poseStack.translate(side * 0.5F, -0.38F, -0.4F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * 2.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
         poseStack.translate(side * 0.3125F, -0.125F, 0.0F);
 
-        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm);
+        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm, 1.0F);
 
         poseStack.popPose();
     }

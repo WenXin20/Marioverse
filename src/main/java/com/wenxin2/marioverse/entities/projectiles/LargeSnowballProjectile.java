@@ -516,6 +516,11 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     }
 
     @Override
+    public boolean canBeHeldWhileMini() {
+        return true;
+    }
+
+    @Override
     public boolean canEnterClearPipes() {
         return false;
     }

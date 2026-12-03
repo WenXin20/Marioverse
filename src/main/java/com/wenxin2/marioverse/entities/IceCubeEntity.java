@@ -89,6 +89,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final int THAW_WARNING_TICKS = 40;
+    private static final float MAX_MINI_CARRY_SIZE = 1.25F;
     private static final int MAX_PICKAXE_HITS = 10;
     private static final float PICKAXE_HITS_PER_AREA = 1.0F;
     private static final int MIN_PICKAXE_HITS = 2;
@@ -1089,6 +1090,11 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     }
 
     @Override
+    public boolean canBeHeldWhileMini() {
+        return this.getBbWidth() <= MAX_MINI_CARRY_SIZE && this.getBbHeight() <= MAX_MINI_CARRY_SIZE;
+    }
+
+    @Override
     public boolean isHeldOverhead() {
         return true;
     }
@@ -1250,7 +1256,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private boolean canBePickedUpBy(Player player) {
         return player.getMainHandItem().isEmpty() && !this.isHeld() && !this.hasPassenger(player)
                 && !this.isSliding() && this.isStill() && this.getBbWidth() <= ConfigRegistry.ICE_CUBE_MAX_CARRY_WIDTH.get()
-                && this.isFrozenEntityCarryable()
+                && this.isFrozenEntityCarryable() && this.canBeHeldBy(player)
                 && player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && HoldableEntity.getHeldEntity(player) == null;
     }
 

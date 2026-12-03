@@ -214,7 +214,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || this.isHeld()
-                || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS)
+                || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) || !this.canBeHeldBy(player)
                 || this.getDeltaMovement().horizontalDistance() >= 0.1)
             return InteractionResult.PASS;
 
