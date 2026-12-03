@@ -52,14 +52,11 @@ public interface HoldableEntity {
 
     default Vec3 getHoldPosition(Entity holder, float partialTick) {
         Entity self = (Entity) this;
-        float xRot = holder.getViewXRot(partialTick);
-        float yRot = HoldableEntity.getHolderYaw(holder, partialTick);
-        Vec3 look = Vec3.directionFromRotation(xRot, yRot);
-        Vec3 up = Vec3.directionFromRotation(xRot - 90.0F, yRot);
+        Vec3 forward = Vec3.directionFromRotation(0.0F, HoldableEntity.getHolderYaw(holder, partialTick));
         double distance = holder.getBbWidth() * 0.5 + self.getBbWidth() * 0.5 + 0.35;
 
-        return holder.getEyePosition(partialTick).add(look.scale(distance)).add(up.scale(-0.45))
-                .subtract(0.0, self.getBbHeight() * 0.5, 0.0);
+        return holder.getEyePosition(partialTick).add(forward.scale(distance))
+                .subtract(0.0, 0.45 + self.getBbHeight() * 0.5, 0.0);
     }
 
     default boolean shouldReleaseHold(LivingEntity holder) {

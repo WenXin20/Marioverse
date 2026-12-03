@@ -17,18 +17,7 @@ public final class HeldEntityRendering {
 
         poseStack.translate(offset.x, offset.y, offset.z);
 
-        if (held.isHeldOverhead()) {
-            if (held instanceof LivingEntity livingHeld)
-                poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, livingHeld.yBodyRotO, livingHeld.yBodyRot) - holderYaw));
-            return;
-        }
-
-        double centerY = held.getBbHeight() * 0.5;
-
-        poseStack.translate(0.0, centerY, 0.0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-holderYaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(holder.getViewXRot(partialTick)));
-        poseStack.mulPose(Axis.YP.rotationDegrees(holderYaw));
-        poseStack.translate(0.0, -centerY, 0.0);
+        if (held.isHeldOverhead() && held instanceof LivingEntity livingHeld)
+            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, livingHeld.yBodyRotO, livingHeld.yBodyRot) - holderYaw));
     }
 }

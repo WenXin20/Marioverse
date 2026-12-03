@@ -63,7 +63,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BouncingIceBallProjectile extends ThrowableProjectile implements GeoEntity {
-    private static final double POKEY_CUBE_OFFSET = 0.2;
+    private static final double POKEY_CUBE_OFFSET = 0.4;
     protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.bouncing_ice_ball.idle");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int bounceCount;

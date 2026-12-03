@@ -45,6 +45,7 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 public class KoopaShellEntity extends ShellEntity {
     private static final EntityDataAccessor<Byte> DATA_IS_HIDING = SynchedEntityData.defineId(KoopaShellEntity.class, EntityDataSerializers.BYTE);
     public static final RawAnimation EMERGE = RawAnimation.begin().thenPlayAndHold("move.emerge");
+    private static final int EMERGE_TICKS = 60;
 
     private int hideTicks = -1;
     public int emergeAnimationTicks = -1;
@@ -101,13 +102,16 @@ public class KoopaShellEntity extends ShellEntity {
         if (emergeAnimationTicks > 0)
             emergeAnimationTicks--;
 
+        if (!this.level().isClientSide && emergeAnimationTicks == EMERGE_TICKS / 2 && this.isHeld())
+            this.releaseHold();
+
         if (!this.level().isClientSide && emergeAnimationTicks == 1)
             this.spawnKoopaTroopa();
 
         if (hideTicks == 0 && emergeAnimationTicks == 0 && !this.isMovingShell() && (this.isHeld()
                 || (this.getDeltaMovement().horizontalDistance() == 0 && (this.onGround() || this.isInWaterOrBubble())))) {
             this.triggerAnim("emerge_controller", "emerge");
-            this.emergeAnimationTicks = 60;
+            this.emergeAnimationTicks = EMERGE_TICKS;
         }
     }
 
