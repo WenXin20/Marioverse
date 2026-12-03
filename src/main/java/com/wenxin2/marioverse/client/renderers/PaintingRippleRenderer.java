@@ -83,7 +83,7 @@ public class PaintingRippleRenderer {
         return new RipplingPaintingVertexConsumer(consumer, current, PaintingRippleRenderTypes.isTranslucent(renderType));
     }
 
-    private static boolean isShaderPackInUse() {
+    public static boolean isShaderPackInUse() {
         if (!IRIS_LOADED)
             return false;
 

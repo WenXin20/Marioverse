@@ -37,13 +37,17 @@ import org.lwjgl.glfw.GLFW;
 public class BlockSpawnerScreen extends AbstractContainerScreen<BlockSpawnerMenu> {
     public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/gui/block_spawner.png");
     private boolean showLine;
+    private boolean showLine2;
     private boolean showDisguiseIcon;
     private int lastMenuType = -1;
     private String blockSpawnerName = "";
 
     private static final WidgetSprites[] CLOCK_SPRITES = clockSprites();
-    private static final WidgetSprites CHECKBOX_SPRITES = new WidgetSprites(sprite("checkbox"), sprite("checkbox_selected"),
-            sprite("checkbox_highlighted"), sprite("checkbox_selected_highlighted"));
+    private static final WidgetSprites CHECKBOX_SPRITES = new WidgetSprites(
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkbox"),
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkbox_selected"),
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkbox_highlighted"),
+            ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkbox_selected_highlighted"));
     private static final WidgetSprites CONFIRM_SPRITES = sprites("confirm");
     private static final WidgetSprites REPLACE_SPRITES = selectableSprites("replace");
     private static final WidgetSprites PLACEMENT_SPRITES = selectableSprites("placement");
@@ -135,6 +139,9 @@ public class BlockSpawnerScreen extends AbstractContainerScreen<BlockSpawnerMenu
 
         if (this.showLine)
             graphics.blit(GUI, this.leftPos + 26, this.topPos + 16, 240, 34, 2, 70);
+
+        if (this.showLine2)
+            graphics.blit(GUI, this.leftPos + 146, this.topPos + 16, 240, 34, 2, 70);
 
         if (this.showDisguiseIcon) {
             graphics.blit(GUI, this.leftPos + 61, this.topPos + 42, 219, 97, 18, 18);
@@ -569,7 +576,8 @@ public class BlockSpawnerScreen extends AbstractContainerScreen<BlockSpawnerMenu
             this.interactableCheckbox.visible = menuType == 1;
             this.rightClickableCheckbox.visible = menuType == 1;
             this.unbreakableCheckbox.visible = menuType == 1;
-            this.showLine = menuType == 1;
+            this.showLine = true;
+            this.showLine2 = true;
 
             this.faceNorthButton.visible = menuType == 2;
             this.faceSouthButton.visible = menuType == 2;
@@ -591,7 +599,6 @@ public class BlockSpawnerScreen extends AbstractContainerScreen<BlockSpawnerMenu
     @Override
     // Draws the screen and all the components in it.
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTicks);
         super.render(graphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(graphics, mouseX, mouseY);
     }
@@ -640,14 +647,14 @@ public class BlockSpawnerScreen extends AbstractContainerScreen<BlockSpawnerMenu
             }
         }
 
-        if (this.countdownBox.isFocused() || this.placementOffsetBox.isFocused()) {
-            if (keyCode == GLFW.GLFW_KEY_E) {
-                if (this.countdownBox.isFocused())
-                    this.countdownBox.setFocused(true);
-                if (this.placementOffsetBox.isFocused())
-                    this.placementOffsetBox.setFocused(true);
-                return true;
-            }
+        if (this.countdownBox.canConsumeInput()) {
+            this.countdownBox.keyPressed(keyCode, b, c);
+            return true;
+        }
+
+        if (this.placementOffsetBox.canConsumeInput()) {
+            this.placementOffsetBox.keyPressed(keyCode, b, c);
+            return true;
         }
         return super.keyPressed(keyCode, b, c);
     }

@@ -1,21 +1,21 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_dyes/white": {
+    "has_dyed_pipe_junctions": {
       "conditions": {
         "items": [
           {
-            "items": "#c:dyes/white"
+            "items": "#marioverse:dyed_pipe_junctions"
           }
         ]
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_pipe_junction_blocks": {
+    "has_dyes/white": {
       "conditions": {
         "items": [
           {
-            "items": "#marioverse:pipe_junction_blocks"
+            "items": "#c:dyes/white"
           }
         ]
       },
@@ -32,7 +32,7 @@
     [
       "has_the_recipe",
       "has_dyes/white",
-      "has_pipe_junction_blocks"
+      "has_dyed_pipe_junctions"
     ]
   ],
   "rewards": {

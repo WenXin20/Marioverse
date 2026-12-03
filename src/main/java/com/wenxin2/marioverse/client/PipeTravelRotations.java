@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.ResizeState;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.util.Mth;
@@ -84,7 +85,7 @@ public class PipeTravelRotations {
 
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - pitch));
-            poseStack.translate(0.0F, -1.0F, 0.3F);
+            poseStack.translate(0.0F, -ResizeState.getHeight(entity, partialTick), 0.3F * ResizeState.getWidth(entity, partialTick));
             return true;
         }
 

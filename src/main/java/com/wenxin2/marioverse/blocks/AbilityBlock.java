@@ -6,6 +6,7 @@ import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.EntityResizing;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
@@ -215,7 +216,8 @@ public class AbilityBlock extends Block {
         AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
         AttributeInstance safeFallAttribute = entity.getAttribute(Attributes.SAFE_FALL_DISTANCE);
 
-        AbilityBlock.characterAbilityScale(entity);
+        if (!entity.level().isClientSide)
+            AbilityBlock.characterAbilityScale(entity);
 
         if (block instanceof AbilityBlock abilityBlock) {
             AbilityBlock.applyJumpBoost(entity, jumpAttribute, AttributesRegistry.CHARACTER_JUMP_BOOST,
@@ -305,11 +307,6 @@ public class AbilityBlock extends Block {
     }
 
     public static void characterAbilityScale(LivingEntity entity) {
-        AttributeInstance heightScale = entity.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-        AttributeInstance widthScale = entity.getAttribute(AttributesRegistry.WIDTH_SCALE);
-        AttributeInstance eyeHeightScale = entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE);
-        float scalingSpeed = 0.1F;
-
         Block block;
 
         if (entity.getData(DataAttachmentRegistry.HAS_MARIO_ABILITY))
@@ -328,16 +325,9 @@ public class AbilityBlock extends Block {
             block = BlockRegistry.ROSALINA_ABILITY_BLOCK.get();
         else block = BlockRegistry.STEVE_ABILITY_BLOCK.get();
 
-        if (block instanceof AbilityBlock abilityBlock) {
-            double targetHeightScale = abilityBlock.getHeightScale();
-            double targetWidthScale = abilityBlock.getWidthScale();
-            double targetEyeHeightScale = targetHeightScale;
-
-            boolean isNeutral = targetHeightScale == 1.0D && targetWidthScale == 1.0D;
-
-            TickEventHandlers.updateScale(entity, AttributesRegistry.CHARACTER_SCALE, !isNeutral, targetHeightScale, targetWidthScale, eyeHeightScale,
-                    targetEyeHeightScale, scalingSpeed, heightScale, widthScale, isNeutral);
-        }
+        if (block instanceof AbilityBlock abilityBlock)
+            EntityResizing.setScale(entity, AttributesRegistry.CHARACTER_SCALE,
+                    abilityBlock.getHeightScale(), abilityBlock.getWidthScale());
     }
 
     public static void setAirborneDuration(LivingEntity entity) {

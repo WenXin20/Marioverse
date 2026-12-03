@@ -24,9 +24,11 @@ import com.wenxin2.marioverse.client.models.blocks.WarpTrapDoorModel;
 import com.wenxin2.marioverse.client.models.loaders.DisguisedBlockModelLoader;
 import com.wenxin2.marioverse.client.models.loaders.SolidBucketModelLoader;
 import com.wenxin2.marioverse.client.renderers.PaintingBlockRippleRenderer;
+import com.wenxin2.marioverse.client.renderers.ResizeGlowRenderType;
 import com.wenxin2.marioverse.client.renderers.SuperStarGlowRenderer;
 import com.wenxin2.marioverse.client.renderers.SuperStarRenderType;
-import com.wenxin2.marioverse.entities.ShellEntity;
+import com.wenxin2.marioverse.client.renderers.costumes.CostumeArmRenderer;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.entities.variants.PorcupufferVariants;
@@ -63,6 +65,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -72,7 +75,6 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -115,6 +117,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -155,6 +158,10 @@ public class ClientEventHandlers {
                 ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "super_star_particle_shader"),
                 DefaultVertexFormat.PARTICLE),
                 shader -> SuperStarRenderType.SUPER_STAR_PARTICLE_SHADER = shader);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "resize_glow_shader"),
+                DefaultVertexFormat.NEW_ENTITY),
+                shader -> ResizeGlowRenderType.RESIZE_GLOW_SHADER = shader);
     }
 
     @SubscribeEvent
@@ -468,7 +475,7 @@ public class ClientEventHandlers {
             Level level = player.level();
             Vec3 motion = player.getDeltaMovement();
             double minY = player.getBoundingBox().minY;
-            ShellEntity heldShell = ShellEntity.getHeldShell(player);
+            HoldableEntity heldShell = HoldableEntity.getHeldEntity(player);
 
             if (heldShell != null && heldShell.getHeldSlot() >= 0
                     && player.getInventory().selected != heldShell.getHeldSlot())
@@ -572,19 +579,24 @@ public class ClientEventHandlers {
 
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        if (ShellEntity.getHeldShell(event.getEntity()) == null)
+        HoldableEntity held = HoldableEntity.getHeldEntity(event.getEntity());
+
+        if (held == null)
             return;
 
         PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-        model.rightArmPose = ShellArmPose.getShellHoldPose();
-        model.leftArmPose = ShellArmPose.getShellHoldPose();
+        HumanoidModel.ArmPose pose = held.isHeldOverhead() ? ShellArmPose.getOverheadHoldPose() : ShellArmPose.getShellHoldPose();
+        model.rightArmPose = pose;
+        model.leftArmPose = pose;
     }
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
 
-        if (player == null || ShellEntity.getHeldShell(player) == null)
+        HoldableEntity held = player != null ? HoldableEntity.getHeldEntity(player) : null;
+
+        if (held == null)
             return;
 
         event.setCanceled(true);
@@ -593,6 +605,17 @@ public class ClientEventHandlers {
             return;
 
         PoseStack poseStack = event.getPoseStack();
+
+        if (held.isHeldOverhead()) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(event.getPartialTick())));
+            poseStack.translate(0.0F, event.getEquipProgress() * -0.6F, 0.0F);
+            ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.RIGHT);
+            ClientEventHandlers.renderOverheadHoldingArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, HumanoidArm.LEFT);
+            poseStack.popPose();
+            return;
+        }
+
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.04F + event.getEquipProgress() * -1.2F, -0.72F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
@@ -602,10 +625,17 @@ public class ClientEventHandlers {
     }
 
     @SubscribeEvent
+    public static void onRenderArm(RenderArmEvent event) {
+        if (CostumeArmRenderer.renderArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
+                event.getPlayer(), event.getArm()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
         Player player = Minecraft.getInstance().player;
 
-        if (player != null && !player.isSpectator() && ShellEntity.getHeldShell(player) != null)
+        if (player != null && !player.isSpectator() && HoldableEntity.getHeldEntity(player) != null)
             event.setCanceled(true);
     }
 
@@ -616,7 +646,7 @@ public class ClientEventHandlers {
         if (player == null || !event.isUseItem())
             return;
 
-        ShellEntity heldShell = ShellEntity.getHeldShell(player);
+        HoldableEntity heldShell = HoldableEntity.getHeldEntity(player);
 
         if (heldShell == null)
             return;
@@ -624,7 +654,7 @@ public class ClientEventHandlers {
         event.setCanceled(true);
         event.setSwingHand(false);
 
-        if (heldShell.getHoldTicks() < ShellEntity.THROW_DELAY_TICKS)
+        if (heldShell.getHoldTicks() < HoldableEntity.THROW_DELAY_TICKS)
             return;
 
         if (!player.isShiftKeyDown()) {
@@ -865,7 +895,6 @@ public class ClientEventHandlers {
 
     private static void renderShellHoldingArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                                               AbstractClientPlayer player, HumanoidArm arm) {
-        PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
         poseStack.pushPose();
@@ -874,9 +903,22 @@ public class ClientEventHandlers {
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * -41.0F));
         poseStack.translate(side * 0.3F, -1.1F, 0.45F);
 
-        if (arm == HumanoidArm.RIGHT)
-            renderer.renderRightHand(poseStack, bufferSource, packedLight, player);
-        else renderer.renderLeftHand(poseStack, bufferSource, packedLight, player);
+        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm, 1.0F);
+
+        poseStack.popPose();
+    }
+
+    private static void renderOverheadHoldingArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                                                 AbstractClientPlayer player, HumanoidArm arm) {
+        float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+
+        poseStack.pushPose();
+        poseStack.translate(side * 0.5F, -0.38F, -0.4F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 2.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
+        poseStack.translate(side * 0.3125F, -0.125F, 0.0F);
+
+        CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm, 1.0F);
 
         poseStack.popPose();
     }

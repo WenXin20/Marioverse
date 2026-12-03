@@ -153,4 +153,21 @@ public class SuperStarGlowRenderer {
         RenderSystem.depthMask(true);
         mainTarget.bindWrite(true);
     }
+
+    public static boolean beginHandCapture() {
+        if (capturing)
+            return false;
+
+        capturing = SuperStarGlowRenderer.prepareTarget();
+        return capturing;
+    }
+
+    public static void endHandCapture(float partialTicks) {
+        capturing = false;
+
+        if (hasGlow) {
+            hasGlow = false;
+            SuperStarGlowRenderer.drawGlow(partialTicks);
+        }
+    }
 }

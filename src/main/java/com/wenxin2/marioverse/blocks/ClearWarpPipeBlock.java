@@ -281,7 +281,8 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         int blockZ = pos.getZ();
 
         if (state.getValue(ENTRANCE) && (!player.isCreative() || player.getItemInHand(hand).is(TagRegistry.WARP_PIPE_CANNOT_SPAWN_ITEMS))
-                && !player.getItemInHand(hand).is(TagRegistry.CAN_SELECT_CLEAR_WARP_PIPES)) {
+                && !player.getItemInHand(hand).is(TagRegistry.CAN_SELECT_CLEAR_WARP_PIPES)
+                && !WarpPipeBlock.canBottleXp(state, stack, player, level.getBlockEntity(pos))) {
             Direction facing = state.getValue(FACING);
             boolean yPosCheck = entityY + height >= blockY && entityY - height < blockY + 0.75;
 
@@ -542,8 +543,11 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         WarpPipeBlockEntity pipeBlockEntity = (WarpPipeBlockEntity) serverWorld.getBlockEntity(pos);
 
         if (pipeBlockEntity != null && pipeBlockEntity.hasWaterSpout() && state.getValue(WATERLOGGED)) {
-            WaterSpoutBlock.repeatColumn(serverWorld, pos.relative(state.getValue(FACING)), state,
-                    state.getValue(FACING), pipeBlockEntity.spoutHeight);
+            WaterSpoutBlock.repeatColumn(serverWorld, pos.relative(state.getValue(FACING)), state, state.getValue(FACING),
+                    pipeBlockEntity.getSpoutGrowHeight(pos.relative(state.getValue(FACING)), state.getValue(FACING)));
+            serverWorld.scheduleTick(pos, this, 3);
+        } else if (pipeBlockEntity != null && (pipeBlockEntity.hasWaterSpout() || pipeBlockEntity.isSpoutRetracting())) {
+            pipeBlockEntity.retractWaterSpout(serverWorld, pos.relative(state.getValue(FACING)), state.getValue(FACING));
             serverWorld.scheduleTick(pos, this, 3);
         }
 
@@ -656,6 +660,15 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         boolean openEntrance = state.hasProperty(ENTRANCE) && state.getValue(ENTRANCE)
                 && state.hasProperty(CLOSED) && !state.getValue(CLOSED);
         boolean continuingRoute = tag.contains(PIPE_DIRECTION) && gameTime - tag.getLong(PIPE_ROUTE_TIME) <= PIPE_ROUTE_TIMEOUT;
+
+        if (continuingRoute && openEntrance && state.getValue(FACING).getAxis().isHorizontal()
+                && Direction.from3DDataValue(tag.getInt(PIPE_DIRECTION)) == state.getValue(FACING)) {
+            Direction facing = state.getValue(FACING);
+            Vec3 approach = onSubLevel ? SableProvider.toLocalDirection(entity.level(), pos, entity.getDeltaMovement()) : entity.getDeltaMovement();
+
+            if (approach.x * facing.getStepX() + approach.z * facing.getStepZ() < -0.05)
+                continuingRoute = false;
+        }
         Direction direction;
         Direction previousDirection = null;
         Direction entryDirection;
@@ -788,6 +801,10 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         };
         Vec3 worldMotion = SableProvider.toWorldDirection(entity.level(), pos, localMotion.add(centering.scale(PIPE_CENTERING)));
         return worldMotion.add(0.0, entity.getGravity(), 0.0);
+    }
+
+    public static boolean isTeleportDisabled(BlockState state) {
+        return state.getBlock() instanceof ClearWarpPipeBlock && ConfigRegistry.DISABLE_CLEAR_PIPE_TELEPORTING.get();
     }
 
     private static boolean isSameEntranceGroup(LevelAccessor level, BlockPos pos, Direction direction, Direction facing) {

@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.registries;
 
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -25,10 +26,12 @@ public class ConfigRegistry {
 
     public static final String CATEGORY_ABILITY_BLOCKS = "ability_blocks";
     public static final String CATEGORY_CHECKPOINT_FLAGS = "checkpoint_flags";
+    public static final String CATEGORY_CLEAR_WARP_PIPES = "clear_warp_pipes";
     public static final String CATEGORY_COINS = "coins";
     public static final String CATEGORY_DAISY_ABILITY_BLOCK = "daisy_ability_block";
     public static final String CATEGORY_DECORATED_POTS = "decorated_pots";
     public static final String CATEGORY_DYED_CALCITE = "dyed_calcite";
+    public static final String CATEGORY_FLAGS = "flags";
     public static final String CATEGORY_IRON_SPIKES = "iron_spikes";
     public static final String CATEGORY_LUIGI_ABILITY_BLOCK = "luigi_ability_block";
     public static final String CATEGORY_MARIO_ABILITY_BLOCK = "mario_ability_block";
@@ -55,6 +58,7 @@ public class ConfigRegistry {
     public static final String CATEGORY_CHEEP_CHEEP = "cheep_cheep";
     public static final String CATEGORY_CHEEP_CHEEPS = "cheep_cheeps";
     public static final String CATEGORY_DRY_BONES = "dry_bones";
+    public static final String CATEGORY_DRY_BONES_SHELL = "dry_bones_shell";
     public static final String CATEGORY_DEEP_CHEEP = "deep_cheep";
     public static final String CATEGORY_EEP_CHEEP = "eep_cheep";
     public static final String CATEGORY_GOLD_KOOPA_SHELL = "gold_koopa_shell";
@@ -63,7 +67,6 @@ public class ConfigRegistry {
     public static final String CATEGORY_GREEN_KOOPA_SHELL = "green_koopa_shell";
     public static final String CATEGORY_GREEN_KOOPA_TROOPA = "green_koopa_troopa";
     public static final String CATEGORY_HEFTY_GOOMBA = "hefty_goomba";
-    public static final String CATEGORY_KOOPA_SHELLS = "koopa_shells";
     public static final String CATEGORY_KOOPA_TROOPAS = "koopa_troopas";
     public static final String CATEGORY_MEGA_GOOMBA = "mega_goomba";
     public static final String CATEGORY_MINI_GOOMBA = "mini_goomba";
@@ -72,6 +75,7 @@ public class ConfigRegistry {
     public static final String CATEGORY_PORCUPUFFER = "porcupuffer";
     public static final String CATEGORY_RED_KOOPA_SHELL = "red_koopa_shell";
     public static final String CATEGORY_RED_KOOPA_TROOPA = "red_koopa_troopa";
+    public static final String CATEGORY_SHELLS = "shells";
     public static final String CATEGORY_SNOW_POKEY = "snow_pokey";
     public static final String CATEGORY_SPINY_CHEEP_CHEEP = "spiny_cheep_cheep";
 
@@ -98,6 +102,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_APPLIES_POWER_UPS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_BUCKET_TWEAKS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_CLAIM_USES_ITEMS;
+    public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_GLOW;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_MODIFY_HEALTH;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_REMOVE_ITEMS;
     public static ModConfigSpec.BooleanValue CHECKPOINT_FLAG_RESPAWN_USES_ITEMS;
@@ -118,6 +123,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue DECORATED_POT_SPAWNS_MOBS;
     public static ModConfigSpec.BooleanValue DECORATED_POT_SPAWNS_POWER_UPS;
     public static ModConfigSpec.BooleanValue DISABLE_CHRISTMAS_HATS;
+    public static ModConfigSpec.BooleanValue DISABLE_CLEAR_PIPE_TELEPORTING;
     public static ModConfigSpec.BooleanValue DISABLE_CONSECUTIVE_BOUNCING;
     public static ModConfigSpec.BooleanValue DISABLE_DECORATED_POT_TWEAKS;
     public static ModConfigSpec.BooleanValue DISABLE_DRAMATIC_DOORS_COMPAT;
@@ -125,7 +131,10 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue DISABLE_JUMP_SOUND;
     public static ModConfigSpec.BooleanValue DISABLE_MARIOVERSE_TABS;
     public static ModConfigSpec.BooleanValue DISABLE_MOB_MASKS;
+    public static ModConfigSpec.BooleanValue DISABLE_PAYMENTS_TAB;
+    public static ModConfigSpec.BooleanValue DISABLE_PIPE_PRICES;
     public static ModConfigSpec.BooleanValue DISABLE_PLAYER_WARP_DISRUPTING;
+    public static ModConfigSpec.BooleanValue DISABLE_RESIZE_GLOW;
     public static ModConfigSpec.BooleanValue DISABLE_REWARD_PARTICLES;
     public static ModConfigSpec.BooleanValue DISABLE_TEXT;
     public static ModConfigSpec.BooleanValue DISABLE_VANILLA_TABS;
@@ -139,6 +148,9 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue EQUIP_COSTUMES_MOBS;
     public static ModConfigSpec.BooleanValue EQUIP_COSTUMES_PLAYERS;
     public static ModConfigSpec.BooleanValue FIRE_FLOWER_POWERS_ALL_MOBS;
+    public static ModConfigSpec.BooleanValue FLAG_WAVING;
+    public static ModConfigSpec.BooleanValue FLAG_WEATHER_MOD_COMPAT;
+    public static ModConfigSpec.BooleanValue FLAG_WEATHER_REACTIONS;
     public static ModConfigSpec.BooleanValue FORCE_CHRISTMAS_HATS;
     public static ModConfigSpec.BooleanValue FORCE_MOB_MASKS;
     public static ModConfigSpec.BooleanValue ICE_FLOWER_POWERS_ALL_MOBS;
@@ -183,12 +195,16 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue WARP_COOLDOWN_MESSAGE_TICKS;
     public static ModConfigSpec.BooleanValue WARP_PIPE_SPAWNS_MOBS;
     public static ModConfigSpec.BooleanValue WATER_SPOUTS_BUCKETABLE;
+    public static ModConfigSpec.BooleanValue REQUIRE_CONNECTED_PIPES;
+    public static ModConfigSpec.BooleanValue REQUIRE_CONNECTED_CLEAR_PIPES;
+    public static ModConfigSpec.BooleanValue WATER_SPOUTS_REQUIRE_WATER;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_BUBBLES;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_CLOSING;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_RENAMING;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_WARP_LINKING;
     public static ModConfigSpec.BooleanValue WAX_DISABLES_WATER_SPOUTS;
 
+    public static ModConfigSpec.DoubleValue CHECKPOINT_FLAG_GLOW_STRENGTH;
     public static ModConfigSpec.DoubleValue CHECKPOINT_FLAG_RESPAWN_HEALTH;
     public static ModConfigSpec.DoubleValue CHEEP_CHEEP_LURE_RADIUS;
     public static ModConfigSpec.DoubleValue DAISY_ABILITY_GRAVITY;
@@ -200,14 +216,18 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue DASH_MUSHROOM_BOOST_STRENGTH;
     public static ModConfigSpec.DoubleValue DASH_MUSHROOM_HEALTH_HEALED;
     public static ModConfigSpec.DoubleValue DEEP_CHEEP_LURE_RADIUS;
+    public static ModConfigSpec.DoubleValue DRY_BONES_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue EEP_CHEEP_LURE_RADIUS;
     public static ModConfigSpec.DoubleValue FIREBALL_DAMAGE;
+    public static ModConfigSpec.DoubleValue FLAG_WAVE_STRENGTH;
     public static ModConfigSpec.DoubleValue GOLD_KOOPA_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue GREEN_KOOPA_SHELL_DAMAGE;
     public static ModConfigSpec.DoubleValue ICE_BALL_DAMAGE;
     public static ModConfigSpec.DoubleValue ICE_CUBE_DAMAGE;
+    public static ModConfigSpec.DoubleValue ICE_CUBE_MAX_CARRY_WIDTH;
     public static ModConfigSpec.DoubleValue IRON_SPIKE_DAMAGE;
     public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_DAMAGE;
+    public static ModConfigSpec.DoubleValue LARGE_SNOWBALL_MAX_SIZE;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_GRAVITY;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_HEIGHT_SCALE;
     public static ModConfigSpec.DoubleValue LUIGI_ABILITY_JUMP_BOOST;
@@ -272,18 +292,19 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue WARIO_ABILITY_RUNNING_JUMP_BOOST;
     public static ModConfigSpec.DoubleValue WARIO_ABILITY_SAFE_FALL_DISTANCE;
     public static ModConfigSpec.DoubleValue WARIO_ABILITY_WIDTH_SCALE;
-    public static ModConfigSpec.DoubleValue WARP_DOOR_FUEL_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_DOOR_XP_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_ENTITY_FUEL_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_ENTITY_XP_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_PAINTING_FUEL_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_PAINTING_XP_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_PIPE_FUEL_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_PIPE_XP_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_TRAPDOOR_FUEL_COST_MULTIPLIER;
-    public static ModConfigSpec.DoubleValue WARP_TRAPDOOR_XP_COST_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_DOOR_FUEL_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_DOOR_XP_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_ENTITY_FUEL_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_ENTITY_XP_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_PAINTING_FUEL_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_PAINTING_XP_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_PIPE_FUEL_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_PIPE_XP_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_TRAPDOOR_FUEL_PRICE_MULTIPLIER;
+    public static ModConfigSpec.DoubleValue WARP_TRAPDOOR_XP_PRICE_MULTIPLIER;
 
     public static ModConfigSpec.IntValue BOO_LIGHT_SENSITIVITY;
+    public static ModConfigSpec.IntValue WATER_SPOUT_REGROW_DELAY;
     public static ModConfigSpec.IntValue BOO_SUN_EXPOSURE_LIMIT;
     public static ModConfigSpec.IntValue CAVE_PIRANHA_PLANT_MAX_Y_SPAWN;
     public static ModConfigSpec.IntValue CHECKPOINT_FLAG_FOOD_AMT;
@@ -292,6 +313,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue DRY_BONES_REASSEMBLE_DURATION;
     public static ModConfigSpec.IntValue FIREBALL_COOLDOWN;
     public static ModConfigSpec.IntValue FIRE_FLOWER_DURATION;
+    public static ModConfigSpec.IntValue FLAG_WAVE_FRAME_RATE;
     public static ModConfigSpec.IntValue GOLD_KOOPA_SHELL_COIN_CIRCLE_RADIUS;
     public static ModConfigSpec.IntValue GOLD_KOOPA_TROOPA_HIDE_DURATION;
     public static ModConfigSpec.IntValue GOOMBA_SPLIT_COUNT;
@@ -318,9 +340,12 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue MAX_PLAYER_ICE_BALLS;
     public static ModConfigSpec.IntValue MAX_POKEY_HEIGHT;
     public static ModConfigSpec.IntValue MAX_SNOW_POKEY_HEIGHT;
+    public static ModConfigSpec.IntValue MAX_STASHED_XP_LEVEL;
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_DURATION;
     public static ModConfigSpec.IntValue MEGA_MUSHROOM_MINING_RADIUS;
     public static ModConfigSpec.IntValue ONE_UP_COOLDOWN;
+    public static ModConfigSpec.IntValue WARP_PIPE_OWNER_HEAD_X;
+    public static ModConfigSpec.IntValue WARP_PIPE_OWNER_HEAD_Y;
     public static ModConfigSpec.IntValue PICKET_FENCE_PAINT_RATE;
     public static ModConfigSpec.IntValue PICKET_FENCE_PAINT_RANGE;
     public static ModConfigSpec.IntValue PICKET_FENCE_GATE_PAINT_RATE;
@@ -341,6 +366,8 @@ public class ConfigRegistry {
     public static ModConfigSpec.IntValue WARP_PAINTING_FUEL_AMT;
     public static ModConfigSpec.IntValue WARP_PIPE_COOLDOWN;
     public static ModConfigSpec.IntValue WARP_TRAPDOOR_COOLDOWN;
+
+    public static ModConfigSpec.ConfigValue<String> LIFETIME_PANEL_ITEM;
 
     private ConfigRegistry() {
         ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -387,38 +414,93 @@ public class ConfigRegistry {
         STARTUP_SPEC = STARTUP_BUILDER.build();
 
         BUILDER.push(CATEGORY_CLIENT);
-            DANGO_BLOSSOM_PARTICLES = BUILDER.translation("configuration.marioverse.dango_blossom_particles")
-                    .comment("Enables particles for the Dango Blossom.")
-                    .comment("§9[Default: true]")
-                    .define("dango_blossom_particles", true);
-            DISABLE_JEB_SHADER = BUILDER.translation("configuration.marioverse.disable_jeb_shader")
-                    .comment("Display the rainbow shader on mobs named \"jeb_\".")
-                    .comment("§9[Default: false]")
-                    .define("disable_jeb_shader", false);
+
+            BUILDER.push(CATEGORY_FLAGS);
+                CHECKPOINT_FLAG_GLOW = BUILDER.translation("configuration.marioverse.checkpoint_flag_glow")
+                        .comment("Enables the glow shader at the base of checkpoint flags.")
+                        .comment("§9[Default: true]")
+                        .define("checkpoint_flag_glow", true);
+                CHECKPOINT_FLAG_GLOW_STRENGTH = BUILDER.translation("configuration.marioverse.checkpoint_flag_glow_strength")
+                        .comment("How bright the glow at the base of checkpoint flags is.§b")
+                        .defineInRange("checkpoint_flag_glow_strength", 1.0, 0.0, 2.0);
+                FLAG_WAVING = BUILDER.translation("configuration.marioverse.flag_waving")
+                        .comment("Checkpoint flags & goal pole flags ripple in the wind.")
+                        .comment("Uses the old swinging animation when disabled.")
+                        .comment("§9[Default: true]")
+                        .define("flag_waving", true);
+                FLAG_WEATHER_REACTIONS = BUILDER.translation("configuration.marioverse.flag_weather_reactions")
+                        .comment("Waving flags react to rain, storms & wind.")
+                        .comment("§cRequires \"Waving Flags\"")
+                        .comment("§9[Default: true]")
+                        .define("flag_weather_reactions", true);
+                FLAG_WEATHER_MOD_COMPAT = BUILDER.translation("configuration.marioverse.flag_weather_mod_compat")
+                        .comment("Waving flags use the wind from ProtoManly's Weather, Weather2 or Simple Clouds.")
+                        .comment("§cRequires \"React to Weather\"")
+                        .comment("§9[Default: true]")
+                        .define("flag_weather_mod_compat", true);
+                FLAG_WAVE_STRENGTH = BUILDER.translation("configuration.marioverse.flag_wave_strength")
+                        .comment("How far flags ripple & lean in the wind.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_strength", 1.0, 0.0, 2.0);
+                FLAG_WAVE_FRAME_RATE = BUILDER.translation("configuration.marioverse.flag_wave_frame_rate")
+                        .comment("How many times per second waving flags move, lower values look choppier.")
+                        .comment("Set to 0 for smooth movement.")
+                        .comment("§cRequires \"Waving Flags\"§b")
+                        .defineInRange("flag_wave_frame_rate", 12, 0, 60);
+            BUILDER.pop();
+
+            BUILDER.push(CATEGORY_WARP_PIPES);
+                DISABLE_TEXT = BUILDER.translation("configuration.marioverse.disable_text")
+                        .comment("Disable text rendering on pipes.")
+                        .comment("§9[Default: false]")
+                        .define("disable_text", false);
+                DISABLE_WARP_COOLDOWN_PARTICLES = BUILDER.translation("configuration.marioverse.disable_warp_cooldown_particles")
+                        .comment("Disable the smoke particles at warp pipe entrances while on warp cooldown.")
+                        .comment("§9[Default: false]")
+                        .define("disable_warp_cooldown_particles", false);
+                LIFETIME_PANEL_ITEM = BUILDER.translation("configuration.marioverse.lifetime_panel_item")
+                        .comment("The item icon displayed in the Warp Pipe's lifetime earnings panel.")
+                        .comment("Leave blank to use the lifetime payments icon.")
+                        .comment("§9[Default: \"\"]")
+                        .define("lifetime_panel_item", "", value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
+                WARP_PIPE_OWNER_HEAD_X = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_x")
+                        .comment("The horizontal position of the owner's head in the payments tab, relative to the GUI.")
+                        .comment("§9[Default: 182]")
+                        .defineInRange("warp_pipe_owner_head_x", 182, -10000, 10000);
+                WARP_PIPE_OWNER_HEAD_Y = BUILDER.translation("configuration.marioverse.warp_pipe_owner_head_y")
+                        .comment("The vertical position of the owner's head in the payments tab, relative to the GUI.")
+                        .comment("§9[Default: 4]")
+                        .defineInRange("warp_pipe_owner_head_y", 4, -10000, 10000);
+            BUILDER.pop();
+
             DISABLE_JUMP_SOUND = BUILDER.translation("configuration.marioverse.disable_jump_sound")
                     .comment("Disable the jump sound when wearing a costume.")
                     .comment("§9[Default: false]")
                     .define("disable_jump_sound", false);
+            RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
+                    .comment("Render the 1-Up on the player or mobs when in a Charm slot.")
+                    .comment("§9[Default: true]")
+                    .define("render_one_up_charm", true);
             DISABLE_REWARD_PARTICLES = BUILDER.translation("configuration.marioverse.disable_reward_particles")
                     .comment("Disable reward particles when squashing enemies.")
                     .comment("§9[Default: false]")
                     .define("disable_reward_particles", false);
-            DISABLE_TEXT = BUILDER.translation("configuration.marioverse.disable_text")
-                    .comment("Disable text rendering on pipes.")
+            DANGO_BLOSSOM_PARTICLES = BUILDER.translation("configuration.marioverse.dango_blossom_particles")
+                    .comment("Enables particles for the Dango Blossom.")
+                    .comment("§9[Default: true]")
+                    .define("dango_blossom_particles", true);
+            DISABLE_RESIZE_GLOW = BUILDER.translation("configuration.marioverse.disable_resize_glow")
+                    .comment("Disable the glow on entities that are growing or shrinking.")
                     .comment("§9[Default: false]")
-                    .define("disable_text", false);
-            DISABLE_WARP_COOLDOWN_PARTICLES = BUILDER.translation("configuration.marioverse.disable_warp_cooldown_particles")
-                    .comment("Disable the smoke particles at warp pipe entrances while on warp cooldown.")
+                    .define("disable_resize_glow", false);
+            DISABLE_JEB_SHADER = BUILDER.translation("configuration.marioverse.disable_jeb_shader")
+                    .comment("Disable the rainbow shader on mobs named \"jeb_\".")
                     .comment("§9[Default: false]")
-                    .define("disable_warp_cooldown_particles", false);
+                    .define("disable_jeb_shader", false);
             DISPLAY_BUTTON_TOOLTIP = BUILDER.translation("configuration.marioverse.display_button_tooltip")
                     .comment("Display \"ticks to stay pressed\" on button tooltips.")
                     .comment("§9[Default: true]")
                     .define("display_button_tooltip", true);
-            RENDER_ONE_UP_CHARM = BUILDER.translation("configuration.marioverse.render_one_up_charm")
-                    .comment("Render the 1-Up on the player or mobs when in an Accessory slot.")
-                    .comment("§9[Default: true]")
-                    .define("render_one_up_charm", true);
             WARP_COOLDOWN_MESSAGE = BUILDER.translation("configuration.marioverse.warp_cooldown_message")
                     .comment("Display a warp cooldown message.")
                     .comment("§9[Default: true]")
@@ -713,6 +795,23 @@ public class ConfigRegistry {
                             .define("checkpoint_flag_remove_items", true);
                 BUILDER.pop();
 
+                BUILDER.push(CATEGORY_CLEAR_WARP_PIPES);
+                    ALLOW_FAST_TRAVEL = BUILDER.translation("configuration.marioverse.allow_fast_travel")
+                            .comment("Allow fast travel through Clear Warp Pipes.")
+                            .comment("§9[Default: true]")
+                            .define("allow_fast_travel", true);
+                    DISABLE_CLEAR_PIPE_TELEPORTING = BUILDER.translation("configuration.marioverse.disable_clear_pipe_teleporting")
+                            .comment("Prevent linked Clear Warp Pipes from teleporting entities and contraptions.")
+                            .comment("Travel through connected Clear Warp Pipes still works.")
+                            .comment("§9[Default: false]")
+                            .define("disable_clear_pipe_teleporting", false);
+                    REQUIRE_CONNECTED_CLEAR_PIPES = BUILDER.translation("configuration.marioverse.require_connected_clear_pipes")
+                            .comment("Only teleport to a linked clear pipe connected to the destination pipe.")
+                            .comment("Links between Clear Warp Pipes and other warps stop working.")
+                            .comment("§9[Default: false]")
+                            .define("require_connected_clear_pipes", false);
+                BUILDER.pop();
+
                 BUILDER.push(CATEGORY_DECORATED_POTS);
                     DISABLE_DECORATED_POT_TWEAKS = BUILDER.translation("configuration.marioverse.disable_decorated_pot_tweaks")
                             .comment("Disables mob & power up spawning from decorated pots.")
@@ -807,15 +906,15 @@ public class ConfigRegistry {
                     WARP_DOOR_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_door_cooldown")
                             .comment("Cooldown between teleports in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_door_cooldown", 70, 0, 72000);
-                    WARP_DOOR_XP_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_door_xp_cost_multiplier")
+                            .defineInRange("warp_door_cooldown", 50, 0, 72000);
+                    WARP_DOOR_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_door_xp_price_multiplier")
                             .comment("Experience points a player spends per block of distance when teleporting.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_door_xp_cost_multiplier", 0.0, 0.0, 5.0);
-                    WARP_DOOR_FUEL_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_door_fuel_cost_multiplier")
+                            .defineInRange("warp_door_xp_price_multiplier", 0.0, 0.0, 5.0);
+                    WARP_DOOR_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_door_fuel_price_multiplier")
                             .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_door_fuel_cost_multiplier", 0.0, 0.0, 1.0);
+                            .defineInRange("warp_door_fuel_price_multiplier", 0.0, 0.0, 1.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_PAINTINGS);
@@ -830,37 +929,75 @@ public class ConfigRegistry {
                     WARP_PAINTING_FUEL_AMT = BUILDER.translation("configuration.marioverse.warp_painting_fuel_amt")
                             .comment("Amount of fuel required to create a warp painting.§b")
                             .defineInRange("warp_painting_fuel_amt", 4, 0, 64);
-                    WARP_PAINTING_XP_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_painting_xp_cost_multiplier")
+                    WARP_PAINTING_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_painting_xp_price_multiplier")
                             .comment("Experience points a player spends per block of distance when warping.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_painting_xp_cost_multiplier", 0.0, 0.0, 5.0);
-                    WARP_PAINTING_FUEL_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_painting_fuel_cost_multiplier")
+                            .defineInRange("warp_painting_xp_price_multiplier", 0.0, 0.0, 5.0);
+                    WARP_PAINTING_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_painting_fuel_price_multiplier")
                             .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_painting_fuel_cost_multiplier", 0.0, 0.0, 1.0);
+                            .defineInRange("warp_painting_fuel_price_multiplier", 0.0, 0.0, 1.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_PIPES);
-                    ALLOW_FAST_TRAVEL = BUILDER.translation("configuration.marioverse.allow_fast_travel")
-                            .comment("Allow fast travel through Clear Warp Pipes.")
-                            .comment("§9[Default: true]")
-                            .define("allow_fast_travel", true);
+
+                    BUILDER.push(CATEGORY_WATER_SPOUTS);
+                        WATER_SPOUTS_BUCKETABLE = BUILDER.translation("configuration.marioverse.water_spouts_bucketable")
+                                .comment("Allow players to bucket water spouts.")
+                                .comment("§9[Default: true]")
+                                .define("water_spouts_bucketable", true);
+                        WATER_SPOUTS_REQUIRE_WATER = BUILDER.translation("configuration.marioverse.water_spouts_require_water")
+                                .comment("Water spouts only flow when a connected pipe entrance opens into water.")
+                                .comment("Pipe Junction blocks can connect pipes of different colors.")
+                                .comment("If true, overrides the checkbox in the pipe gui")
+                                .comment("§9[Default: false]")
+                                .define("water_spouts_require_water", false);
+                        WATER_SPOUT_REGROW_DELAY = BUILDER.translation("configuration.marioverse.water_spout_regrow_delay")
+                                .comment("Ticks between each block a water spout grows.")
+                                .comment("§6[20 ticks = 1 second]")
+                                .comment("§9[Default: 5]§b")
+                                .defineInRange("water_spout_regrow_delay", 5, 0, 72000);
+                    BUILDER.pop();
+
+                    REQUIRE_CONNECTED_PIPES = BUILDER.translation("configuration.marioverse.require_connected_pipes")
+                            .comment("Only teleport to a linked warp pipe connected to the destination pipe by pipes of the same color.")
+                            .comment("Pipe Junction blocks can connect pipes of different colors.")
+                            .comment("Links between pipes and doors, trapdoors, or paintings stop working.")
+                            .comment("If true, overrides the checkbox in the pipe gui")
+                            .comment("§9[Default: false]")
+                            .define("require_connected_pipes", false);
+                    WARP_PIPE_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_xp_price_multiplier")
+                            .comment("Experience points a player spends per block of distance when teleporting")
+                            .comment("Overrides the xp price in the pipe gui")
+                            .comment("§6[Set to 0 to disable]§b")
+                            .defineInRange("warp_pipe_xp_price_multiplier", 0.0, 0.0, 5.0);
+                    WARP_PIPE_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_fuel_price_multiplier")
+                            .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
+                            .comment("Overrides the item price in the pipe gui")
+                            .comment("§6[Set to 0 to disable]§b")
+                            .defineInRange("warp_pipe_fuel_price_multiplier", 0.0, 0.0, 1.0);
+                    MAX_STASHED_XP_LEVEL = BUILDER.translation("configuration.marioverse.max_stashed_xp_level")
+                            .comment("The maximum level of XP a warp pipe can stash. XP earned above this level is voided.")
+                            .comment("Pipes already above this level keep their XP.")
+                            .comment("§9[Default: 60]")
+                            .defineInRange("max_stashed_xp_level", 60, 1, 1000);
                     WARP_PIPE_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_pipe_cooldown")
                             .comment("Cooldown between teleports in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_pipe_cooldown", 50, 0, 72000);
-                    WARP_PIPE_XP_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_xp_cost_multiplier")
-                            .comment("Experience points a player spends per block of distance when teleporting")
-                            .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_pipe_xp_cost_multiplier", 0.0, 0.0, 5.0);
-                    WARP_PIPE_FUEL_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_pipe_fuel_cost_multiplier")
-                            .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
-                            .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_pipe_fuel_cost_multiplier", 0.0, 0.0, 1.0);
+                            .defineInRange("warp_pipe_cooldown", 25, 0, 72000);
                     WARP_PIPE_SPAWNS_MOBS = BUILDER.translation("configuration.marioverse.warp_pipe_spawns_mobs")
                             .comment("Allow warp pipes to spawn mobs.")
                             .comment("§9[Default: true]")
                             .define("warp_pipe_spawns_mobs", true);
+                    DISABLE_PAYMENTS_TAB = BUILDER.translation("configuration.marioverse.disable_payments_tab")
+                            .comment("Disables the payments tab, including collecting, automating, and bottling payments, and transferring ownership.")
+                            .comment("Players are still charged and earnings are still saved unless prices are also disabled.")
+                            .comment("§9[Default: false]")
+                            .define("disable_payments_tab", false);
+                    DISABLE_PIPE_PRICES = BUILDER.translation("configuration.marioverse.disable_pipe_prices")
+                            .comment("Disables pipe prices and price multipliers completely.")
+                            .comment("§9[Default: false]")
+                            .define("disable_pipe_prices", false);
                     WAX_DISABLES_BUBBLES = BUILDER.translation("configuration.marioverse.wax_disables_bubbles")
                             .comment("Allows waxing pipes to disable the Pipe Bubbles button.")
                             .comment("§9[Default: true]")
@@ -895,22 +1032,15 @@ public class ConfigRegistry {
                     WARP_TRAPDOOR_COOLDOWN = BUILDER.translation("configuration.marioverse.warp_trapdoor_cooldown")
                             .comment("Cooldown between teleports in ticks for trapdoors.")
                             .comment("§6[20 ticks = 1 second]§b")
-                            .defineInRange("warp_trapdoor_cooldown", 70, 0, 72000);
-                    WARP_TRAPDOOR_XP_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_trapdoor_xp_cost_multiplier")
+                            .defineInRange("warp_trapdoor_cooldown", 50, 0, 72000);
+                    WARP_TRAPDOOR_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_trapdoor_xp_price_multiplier")
                             .comment("Experience points a player spends per block of distance when teleporting.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_trapdoor_xp_cost_multiplier", 0.0, 0.0, 5.0);
-                    WARP_TRAPDOOR_FUEL_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_trapdoor_fuel_cost_multiplier")
+                            .defineInRange("warp_trapdoor_xp_price_multiplier", 0.0, 0.0, 5.0);
+                    WARP_TRAPDOOR_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_trapdoor_fuel_price_multiplier")
                             .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
                             .comment("§6[Set to 0 to disable]§b")
-                            .defineInRange("warp_trapdoor_fuel_cost_multiplier", 0.0, 0.0, 1.0);
-                BUILDER.pop();
-
-                BUILDER.push(CATEGORY_WATER_SPOUTS);
-                    WATER_SPOUTS_BUCKETABLE = BUILDER.translation("configuration.marioverse.water_spouts_bucketable")
-                            .comment("Allow players to bucket water spouts.")
-                            .comment("§9[Default: true]")
-                            .define("water_spouts_bucketable", true);
+                            .defineInRange("warp_trapdoor_fuel_price_multiplier", 0.0, 0.0, 1.0);
                 BUILDER.pop();
 
             BUILDER.pop();
@@ -1022,6 +1152,10 @@ public class ConfigRegistry {
                             .comment("Duration mobs experience the freeze effect in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
                             .defineInRange("large_snowball_freeze_duration", 180, 0, 72000);
+                    LARGE_SNOWBALL_MAX_SIZE = BUILDER.translation("configuration.marioverse.large_snowball_max_size")
+                            .comment("Max size large snowballs can grow to when rolling on snow.")
+                            .comment("§6Set to 1.0 to never grow.§b")
+                            .defineInRange("large_snowball_max_size", 2.0, 1.0, 4.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_WARP_DISRUPTOR);
@@ -1104,56 +1238,6 @@ public class ConfigRegistry {
                             .comment("Duration Dry Bones spend attempting to reassemble in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
                             .defineInRange("dry_bones_reassemble_duration", 600, 0, 999);
-                BUILDER.pop();
-
-                BUILDER.push(CATEGORY_KOOPA_SHELLS);
-
-                    BUILDER.push(CATEGORY_GOLD_KOOPA_SHELL);
-                        GOLD_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.gold_koopa_shell_damage")
-                                .comment("Amount of damage gold koopa shells cause.")
-                                .comment("§6[1 point = 1/2 Heart]§b")
-                                .defineInRange("gold_koopa_shell_damage", 6.0, 0.0, 16.0);
-                        MAX_GOLD_KOOPA_SHELL_TRAIL_COINS = BUILDER.translation("configuration.marioverse.max_gold_koopa_shell_trail_coins")
-                                .comment("Max amount of coins gold koopa shells can place§b")
-                                .defineInRange("max_gold_koopa_shell_trail_coins", 16, 0, 64);
-                        MAX_GOLD_KOOPA_SHELL_CIRCLE_COINS = BUILDER.translation("configuration.marioverse.max_gold_koopa_shell_circle_coins")
-                                .comment("Max amount of coins gold koopa shells can place in a circle§b")
-                                .defineInRange("max_gold_koopa_shell_circle_coins", 8, 0, 64);
-                        GOLD_KOOPA_SHELL_COIN_CIRCLE_RADIUS = BUILDER.translation("configuration.marioverse.gold_koopa_shell_coin_circle_radius")
-                                .comment("Max amount of coins gold koopa shells can place in a circle§b")
-                                .defineInRange("gold_koopa_shell_coin_circle_radius", 3, 0, 16);
-                    BUILDER.pop();
-
-                    BUILDER.push(CATEGORY_GREEN_KOOPA_SHELL);
-                        GREEN_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.green_koopa_shell_damage")
-                                .comment("Amount of damage green koopa shells cause.")
-                                .comment("§6[1 point = 1/2 Heart]§b")
-                                .defineInRange("green_koopa_shell_damage", 6.0, 0.0, 16.0);
-                    BUILDER.pop();
-
-                    BUILDER.push(CATEGORY_RED_KOOPA_SHELL);
-                        RED_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.red_koopa_shell_damage")
-                                .comment("Amount of damage red koopa shells cause.")
-                                .comment("§6[1 point = 1/2 Heart]§b")
-                                .defineInRange("red_koopa_shell_damage", 4.0, 0.0, 16.0);
-                        RED_KOOPA_SHELL_MOB_DETECTION_RADIUS = BUILDER.translation("configuration.marioverse.red_koopa_shell_mob_detection_radius")
-                                .comment("Mob detection radius of red koopa shells.§b")
-                                .comment("§6A radius of 0 will disable the shell tracking.§b")
-                                .defineInRange("red_koopa_shell_mob_detection_radius", 10, 0, 50);
-                        RED_KOOPA_SHELL_PLAYER_DETECTION_RADIUS = BUILDER.translation("configuration.marioverse.red_koopa_shell_player_detection_radius")
-                                .comment("Player detection radius of red koopa shells.§b")
-                                .comment("§6A radius of 0 will disable the shell tracking.§b")
-                                .defineInRange("red_koopa_shell_player_detection_radius", 15, 0, 50);
-                    BUILDER.pop();
-
-                    KOOPA_SHELL_DAMAGE_FROM_KILLS = BUILDER.translation("configuration.marioverse.koopa_shell_damage_from_kills")
-                            .comment("Damage koopa shells take when insta-killing mobs.§b")
-                            .defineInRange("koopa_shell_damage_from_kills", 20, 0, 999);
-                    MAX_KOOPA_SHELL_DAMAGE_POINTS = BUILDER.translation("configuration.marioverse.max_koopa_shell_damage_points")
-                            .comment("Max amount of damage a shell can take before shattering.")
-                            .comment("§6Set to -1 to never break.§b")
-                            .defineInRange("max_koopa_shell_damage_points", 200, -1, 999);
-
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_KOOPA_TROOPAS);
@@ -1265,6 +1349,63 @@ public class ConfigRegistry {
                             .defineInRange("porcupuffer_health_healed", 2.0, 0.0, 40.0);
                 BUILDER.pop();
 
+                BUILDER.push(CATEGORY_SHELLS);
+
+                    BUILDER.push(CATEGORY_DRY_BONES_SHELL);
+                        DRY_BONES_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.dry_bones_shell_damage")
+                                .comment("Amount of damage dry bones shells cause.")
+                                .comment("§6[1 point = 1/2 Heart]§b")
+                                .defineInRange("dry_bones_shell_damage", 7.0, 0.0, 16.0);
+                    BUILDER.pop();
+
+                    BUILDER.push(CATEGORY_GOLD_KOOPA_SHELL);
+                        GOLD_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.gold_koopa_shell_damage")
+                                .comment("Amount of damage gold koopa shells cause.")
+                                .comment("§6[1 point = 1/2 Heart]§b")
+                                .defineInRange("gold_koopa_shell_damage", 6.0, 0.0, 16.0);
+                        MAX_GOLD_KOOPA_SHELL_TRAIL_COINS = BUILDER.translation("configuration.marioverse.max_gold_koopa_shell_trail_coins")
+                                .comment("Max amount of coins gold koopa shells can place§b")
+                                .defineInRange("max_gold_koopa_shell_trail_coins", 16, 0, 64);
+                        MAX_GOLD_KOOPA_SHELL_CIRCLE_COINS = BUILDER.translation("configuration.marioverse.max_gold_koopa_shell_circle_coins")
+                                .comment("Max amount of coins gold koopa shells can place in a circle§b")
+                                .defineInRange("max_gold_koopa_shell_circle_coins", 8, 0, 64);
+                        GOLD_KOOPA_SHELL_COIN_CIRCLE_RADIUS = BUILDER.translation("configuration.marioverse.gold_koopa_shell_coin_circle_radius")
+                                .comment("Max amount of coins gold koopa shells can place in a circle§b")
+                                .defineInRange("gold_koopa_shell_coin_circle_radius", 3, 0, 16);
+                    BUILDER.pop();
+
+                    BUILDER.push(CATEGORY_GREEN_KOOPA_SHELL);
+                        GREEN_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.green_koopa_shell_damage")
+                                .comment("Amount of damage green koopa shells cause.")
+                                .comment("§6[1 point = 1/2 Heart]§b")
+                                .defineInRange("green_koopa_shell_damage", 6.0, 0.0, 16.0);
+                    BUILDER.pop();
+
+                    BUILDER.push(CATEGORY_RED_KOOPA_SHELL);
+                        RED_KOOPA_SHELL_DAMAGE = BUILDER.translation("configuration.marioverse.red_koopa_shell_damage")
+                                .comment("Amount of damage red koopa shells cause.")
+                                .comment("§6[1 point = 1/2 Heart]§b")
+                                .defineInRange("red_koopa_shell_damage", 4.0, 0.0, 16.0);
+                        RED_KOOPA_SHELL_MOB_DETECTION_RADIUS = BUILDER.translation("configuration.marioverse.red_koopa_shell_mob_detection_radius")
+                                .comment("Mob detection radius of red koopa shells.§b")
+                                .comment("§6A radius of 0 will disable the shell tracking.§b")
+                                .defineInRange("red_koopa_shell_mob_detection_radius", 10, 0, 50);
+                        RED_KOOPA_SHELL_PLAYER_DETECTION_RADIUS = BUILDER.translation("configuration.marioverse.red_koopa_shell_player_detection_radius")
+                                .comment("Player detection radius of red koopa shells.§b")
+                                .comment("§6A radius of 0 will disable the shell tracking.§b")
+                                .defineInRange("red_koopa_shell_player_detection_radius", 15, 0, 50);
+                    BUILDER.pop();
+
+                    KOOPA_SHELL_DAMAGE_FROM_KILLS = BUILDER.translation("configuration.marioverse.koopa_shell_damage_from_kills")
+                            .comment("Damage koopa shells take when insta-killing mobs.§b")
+                            .defineInRange("koopa_shell_damage_from_kills", 20, 0, 999);
+                    MAX_KOOPA_SHELL_DAMAGE_POINTS = BUILDER.translation("configuration.marioverse.max_koopa_shell_damage_points")
+                            .comment("Max amount of damage a shell can take before shattering.")
+                            .comment("§6Set to -1 to never break.§b")
+                            .defineInRange("max_koopa_shell_damage_points", 200, -1, 999);
+
+                BUILDER.pop();
+
                 BUILDER.push(CATEGORY_SNOW_POKEY);
                     MAX_SNOW_POKEY_HEIGHT = BUILDER.translation("configuration.marioverse.max_snow_pokey_height")
                             .comment("Max height Snow Pokeys can be.§b")
@@ -1353,6 +1494,10 @@ public class ConfigRegistry {
                             .comment("Duration mobs experience the freeze effect in ticks.")
                             .comment("§6[20 ticks = 1 second]§b")
                             .defineInRange("ice_cube_freeze_duration", 180, 0, 72000);
+                    ICE_CUBE_MAX_CARRY_WIDTH = BUILDER.translation("configuration.marioverse.ice_cube_max_carry_width")
+                            .comment("Widest ice cube in blocks that can be picked up and carried.")
+                            .comment("§6Set to 0 to disable carrying ice cubes.§b")
+                            .defineInRange("ice_cube_max_carry_width", 3.0, 0.0, 16.0);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_DASH_MUSHROOM);
@@ -1524,16 +1669,16 @@ public class ConfigRegistry {
                         .comment("Allow players to teleport.")
                         .comment("§9[Default: true]")
                         .define("teleport_players", true);
-                WARP_ENTITY_XP_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_entity_xp_cost_multiplier")
+                WARP_ENTITY_XP_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_entity_xp_price_multiplier")
                         .comment("Experience points a player spends per block of distance when warping through a linked entity.")
                         .comment("§6[Set to 0 to disable]")
                         .comment("§9[Default: 0.0]§b")
-                        .defineInRange("warp_entity_xp_cost_multiplier", 0.0, 0.0, 1000.0);
-                WARP_ENTITY_FUEL_COST_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_entity_fuel_cost_multiplier")
+                        .defineInRange("warp_entity_xp_price_multiplier", 0.0, 0.0, 1000.0);
+                WARP_ENTITY_FUEL_PRICE_MULTIPLIER = BUILDER.translation("configuration.marioverse.warp_entity_fuel_price_multiplier")
                         .comment("Amount of coins or items in the `warp_fuel` item tag a player spends per block of distance when warping.")
                         .comment("§6[Set to 0 to disable]")
                         .comment("§9[Default: 0.0]§b")
-                        .defineInRange("warp_entity_fuel_cost_multiplier", 0.0, 0.0, 1000.0);
+                        .defineInRange("warp_entity_fuel_price_multiplier", 0.0, 0.0, 1000.0);
                 WAX_DISABLES_WARP_LINKING = BUILDER.translation("configuration.marioverse.wax_disables_warp_linking")
                         .comment("Allow waxing warp blocks to disable warp linking.")
                         .comment("§9[Default: true]")

@@ -53,7 +53,7 @@ public class IceBallShootPacket {
 
         BouncingIceBallProjectile iceBall = new BouncingIceBallProjectile(EntityRegistry.BOUNCING_ICE_BALL.get(), level);
         iceBall.setOwner(player);
-        iceBall.setPos(player.getX(), player.getEyeY() - 0.5, player.getZ());
+        iceBall.setPos(player.getX(), player.getEyeY() - Math.min(0.5, player.getEyeHeight() * 0.3), player.getZ());
         iceBall.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.2F, 1.0F);
         level.playSound(null, player.blockPosition(), SoundRegistry.ICE_BALL_THROWN.get(), soundSource, 1.0F, pitch);
 

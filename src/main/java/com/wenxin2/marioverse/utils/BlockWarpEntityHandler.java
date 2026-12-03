@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.utils;
 
+import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.blocks.WarpDoorBlock;
 import com.wenxin2.marioverse.blocks.WarpPipeBlock;
 import com.wenxin2.marioverse.blocks.entities.BaseWarpBlockEntity;
@@ -219,6 +220,9 @@ public interface BlockWarpEntityHandler {
     }
 
     default void warp(Entity entity, Level level, BlockPos pos, BlockState state, BlockPos warpPos, BaseWarpBlockEntity warpBE) {
+        if (ClearWarpPipeBlock.isTeleportDisabled(state))
+            return;
+
         float pitch = 1.0F + level.random.nextFloat() * 0.2F;
 
         if (SableProvider.isLoaded()) {
@@ -263,10 +267,17 @@ public interface BlockWarpEntityHandler {
                 && (paintingWarp != null || !serverLevel.areEntitiesLoaded(ChunkPos.asLong(warpPos)));
 
         if (linkedEntity != null || useSavedTarget) {
-            WarpCost.Cost warpCost = WarpCost.getBlockCost(level, pos, linkedEntity != null ? linkedEntity.blockPosition() : warpPos, state);
+            if (WarpLinkPathing.isAccidentalWarp(entity, pos, linkedEntity != null ? linkedEntity.blockPosition() : warpPos))
+                return;
+            if (!WarpPipeBlock.arePipesConnected(level, pos, linkedEntity != null ? linkedEntity.blockPosition() : warpPos)) {
+                if (!level.isClientSide && entity instanceof Player player)
+                    BlockWarpEntityHandler.displayPipesNotConnectedMessage(player, level, pos, linkedEntity != null ? linkedEntity.blockPosition() : warpPos);
+                return;
+            }
+            WarpPrice.Price warpPrice = WarpPrice.getBlockPrice(level, pos, linkedEntity != null ? linkedEntity.blockPosition() : warpPos, state);
             Vec3 startPos = entity.position();
 
-            if (!WarpCost.canAfford(entity, warpCost))
+            if (!WarpPrice.canAfford(entity, warpPrice))
                 return;
             if (linkedEntity != null ? !EntityWarpEntityHandler.warpToEntity(entity, level, linkedEntity)
                     : !EntityWarpEntityHandler.warpToSavedTarget(entity, level, warpPos, warpBE.warpEntityDirection, warpBE.warpEntityWidth))
@@ -280,7 +291,7 @@ public interface BlockWarpEntityHandler {
                 level.playSound(null, pos, SoundRegistry.PIPE_WARPS.get(), SoundSource.BLOCKS, 1.0F, pitch);
             if (!level.isClientSide && (WarpDoorBlock.isDoor(state) || state.getBlock() instanceof TrapDoorBlock))
                 level.scheduleTick(pos, state.getBlock(), WARP_DOOR_CLOSE_DELAY);
-            WarpCost.chargeIfWarped(entity, startPos, warpCost);
+            WarpPrice.chargeIfWarped(entity, startPos, warpPrice, warpBE);
             return;
         }
 
@@ -290,10 +301,17 @@ public interface BlockWarpEntityHandler {
 
         if (warpPos != null && level.getBlockEntity(warpPos) instanceof BaseWarpBlockEntity) {
             BlockState warpState = level.getBlockState(warpPos);
-            WarpCost.Cost warpCost = WarpCost.getBlockCost(level, pos, warpPos, state);
+            if (WarpLinkPathing.isAccidentalWarp(entity, pos, warpPos))
+                return;
+            if (!WarpPipeBlock.arePipesConnected(level, pos, warpPos)) {
+                if (!level.isClientSide && entity instanceof Player player)
+                    BlockWarpEntityHandler.displayPipesNotConnectedMessage(player, level, pos, warpPos);
+                return;
+            }
+            WarpPrice.Price warpPrice = WarpPrice.getBlockPrice(level, pos, warpPos, state);
             Vec3 startPos = entity.position();
 
-            if (!WarpCost.canAfford(entity, warpCost))
+            if (!WarpPrice.canAfford(entity, warpPrice))
                 return;
 
             if (WarpDoorBlock.isDoor(warpState))
@@ -305,7 +323,7 @@ public interface BlockWarpEntityHandler {
             if (state.getBlock() instanceof WarpPipeBlock)
                 level.playSound(null, pos, SoundRegistry.PIPE_WARPS.get(), SoundSource.BLOCKS, 1.0F, pitch);
             this.updateDoorState(level, pos, state, warpPos, warpState);
-            WarpCost.chargeIfWarped(entity, startPos, warpCost);
+            WarpPrice.chargeIfWarped(entity, startPos, warpPrice, warpBE);
             WarpReturn.onWarped(entity, warpPos, startPos);
 
             if (level instanceof ServerLevel serverLevel && !entity.position().equals(startPos))
@@ -314,10 +332,17 @@ public interface BlockWarpEntityHandler {
                 && BaseWarpBlockEntity.findMatchingUUID(warpBE.getUUID(), level, pos) != null) {
             warpPos = BaseWarpBlockEntity.findMatchingUUID(warpBE.getUUID(), level, pos);
             BlockState warpState = level.getBlockState(warpPos);
-            WarpCost.Cost warpCost = WarpCost.getBlockCost(level, pos, warpPos, state);
+            if (WarpLinkPathing.isAccidentalWarp(entity, pos, warpPos))
+                return;
+            if (!WarpPipeBlock.arePipesConnected(level, pos, warpPos)) {
+                if (!level.isClientSide && entity instanceof Player player)
+                    BlockWarpEntityHandler.displayPipesNotConnectedMessage(player, level, pos, warpPos);
+                return;
+            }
+            WarpPrice.Price warpPrice = WarpPrice.getBlockPrice(level, pos, warpPos, state);
             Vec3 startPos = entity.position();
 
-            if (!WarpCost.canAfford(entity, warpCost))
+            if (!WarpPrice.canAfford(entity, warpPrice))
                 return;
 
             if (WarpDoorBlock.isDoor(warpState))
@@ -329,7 +354,7 @@ public interface BlockWarpEntityHandler {
             if (state.getBlock() instanceof WarpPipeBlock)
                 level.playSound(null, pos, SoundRegistry.PIPE_WARPS.get(), SoundSource.BLOCKS, 1.0F, pitch);
             this.updateDoorState(level, pos, state, warpPos, warpState);
-            WarpCost.chargeIfWarped(entity, startPos, warpCost);
+            WarpPrice.chargeIfWarped(entity, startPos, warpPrice, warpBE);
             WarpReturn.onWarped(entity, warpPos, startPos);
 
             if (level instanceof ServerLevel serverLevel && !entity.position().equals(startPos))
@@ -406,7 +431,8 @@ public interface BlockWarpEntityHandler {
         boolean isWarpBlock = state.getBlock() instanceof WarpPipeBlock || WarpDoorBlock.isDoor(state)
                 || state.getBlock() instanceof TrapDoorBlock;
 
-        if (!isWarpBlock || warpBE.preventWarp || !warpBE.hasDestinationPos() || entity.getData(DataAttachmentRegistry.WARP_COOLDOWN) > 0)
+        if (!isWarpBlock || warpBE.preventWarp || !warpBE.hasDestinationPos() || entity.getData(DataAttachmentRegistry.WARP_COOLDOWN) > 0
+                || ClearWarpPipeBlock.isTeleportDisabled(state))
             return false;
         if (state.getBlock() instanceof WarpPipeBlock && (!state.getValue(WarpPipeBlock.ENTRANCE) || state.getValue(WarpPipeBlock.CLOSED)))
             return false;
@@ -417,6 +443,12 @@ public interface BlockWarpEntityHandler {
 
     static void displayDestinationMissingMessage(Player player) {
         player.displayClientMessage(Component.translatable("display.marioverse.warp_destination_missing"), true);
+    }
+
+    static void displayPipesNotConnectedMessage(Player player, Level level, BlockPos from, BlockPos to) {
+        Component fromName = level.getBlockState(from).getBlock().getName();
+        Component toName = level.getBlockState(to).getBlock().getName();
+        player.displayClientMessage(Component.translatable("display.marioverse.pipes_not_connected", fromName, toName).withStyle(ChatFormatting.RED), true);
     }
 
     static boolean isOnLoweredFloor(double feetY) {

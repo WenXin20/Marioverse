@@ -8,6 +8,15 @@
         "class": "com/wenxin2/marioverse/client/ShellArmPose",
         "field": "SHELL_HOLD"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "MARIOVERSE_OVERHEAD_HOLD",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/wenxin2/marioverse/client/ShellArmPose",
+        "field": "OVERHEAD_HOLD"
+      }
     }
   ]
 }

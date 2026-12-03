@@ -6,8 +6,8 @@ import com.mojang.math.Axis;
 import com.wenxin2.marioverse.client.models.entities.KoopaShellModel;
 import com.wenxin2.marioverse.entities.GoldKoopaShellEntity;
 import com.wenxin2.marioverse.entities.GoldKoopaTroopaEntity;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.KoopaShellEntity;
-import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -27,7 +27,6 @@ import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
@@ -175,8 +174,7 @@ public class KoopaShellRenderer extends GeoEntityRenderer<KoopaShellEntity> {
             return;
         }
 
-        float holderYaw = ShellEntity.getHolderYaw(holder, partialTick);
-        Vec3 offset = entity.getHoldPosition(holder, partialTick).subtract(entity.getPosition(partialTick));
+        float holderYaw = HoldableEntity.getHolderYaw(holder, partialTick);
 
         entity.yBodyRotO = holderYaw;
         entity.yBodyRot = holderYaw;
@@ -184,7 +182,7 @@ public class KoopaShellRenderer extends GeoEntityRenderer<KoopaShellEntity> {
         entity.yHeadRot = holderYaw;
 
         poseStack.pushPose();
-        poseStack.translate(offset.x, offset.y, offset.z);
+        HeldEntityRendering.applyHoldTransform(poseStack, entity, holder, partialTick);
         super.render(entity, holderYaw, partialTick, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }

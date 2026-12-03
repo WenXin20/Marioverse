@@ -310,7 +310,6 @@
 		},
 		"move.spin": {
 			"loop": true,
-			"animation_length": 0.5,
 			"bones": {
 				"root": {
 					"rotation": {
@@ -318,16 +317,6 @@
 					},
 					"position": {
 						"vector": [0, -8, -4]
-					}
-				},
-				"shell": {
-					"rotation": {
-						"0.0": {
-							"vector": [0, 0, 0]
-						},
-						"0.5": {
-							"vector": [0, 360, 0]
-						}
 					}
 				},
 				"tail": {

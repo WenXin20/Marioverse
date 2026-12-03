@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.blocks.entities;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
@@ -20,13 +21,17 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.inventory.WarpPipeMenu;
 import com.wenxin2.marioverse.sounds.MarioverseSoundTypes;
+import com.wenxin2.marioverse.utils.WarpPrice;
 import com.wenxin2.marioverse.world.PipeSpawner;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
@@ -34,28 +39,38 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -85,16 +100,22 @@ import net.minecraft.world.item.EndCrystalItem;
 import net.minecraft.world.item.ExperienceBottleItem;
 import net.minecraft.world.item.FireChargeItem;
 import net.minecraft.world.item.FireworkRocketItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.ThrowablePotionItem;
 import net.minecraft.world.item.WindChargeItem;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -106,33 +127,66 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
 
-public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProvider, Nameable, Spawner, ContainerSingleItem.BlockContainerSingleItem {
-    // Store a map to track whether entities have teleported or not
+public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProvider, Nameable, Spawner,
+        ContainerSingleItem.BlockContainerSingleItem {
     public static final Map<Integer, Boolean> teleportedEntities = new HashMap<>();
     private static final Logger LOGGER = LogUtils.getLogger();
+    public PipeText pipeText = this.createDefaultPipeText();
+
     private static final Component DEFAULT_NAME = Component.translatable("menu.marioverse.warp_pipe");
     private static final int MAX_TEXT_LINE_WIDTH = 78;
+    private static final int SPOUT_RETRACT_TICKS = 5;
+    private static final int SPOUT_WATER_CHECK_TICKS = 20;
     private static final int TEXT_LINE_HEIGHT = 10;
-
-    public PipeText pipeText = this.createDefaultPipeText();
-    public static final String SPOUT_HEIGHT = "SpoutHeight";
-    public static final String BUBBLES_DISTANCE = "BubblesDistance";
+    public static final String ALLOW_AUTOMATION = "AllowAutomation";
     public static final String BUBBLES = "Bubbles";
-    public static final String WATER_SPOUT = "WaterSpout";
-    public static final String DISPLAY_TEXT_NORTH = "displayTextNorth";
-    public static final String DISPLAY_TEXT_SOUTH = "displayTextSouth";
-    public static final String DISPLAY_TEXT_EAST = "displayTextEast";
-    public static final String DISPLAY_TEXT_WEST = "displayTextWest";
+    public static final String BUBBLES_DISTANCE = "BubblesDistance";
+    public static final String CO_OWNERS = "CoOwners";
+    public static final String PRICE_ITEM = "PriceItem";
+    public static final String PRICE_ITEM_COUNT = "PriceItemCount";
+    public static final String CUSTOM_NAME = "CustomName";
     public static final String DISPLAY_TEXT_ABOVE = "displayTextAbove";
     public static final String DISPLAY_TEXT_BELOW = "displayTextBelow";
-    public static final String CUSTOM_NAME = "CustomName";
+    public static final String DISPLAY_TEXT_EAST = "displayTextEast";
+    public static final String DISPLAY_TEXT_NORTH = "displayTextNorth";
+    public static final String DISPLAY_TEXT_SOUTH = "displayTextSouth";
+    public static final String DISPLAY_TEXT_WEST = "displayTextWest";
+    public static final String LIFETIME_ITEMS_EARNED = "LifetimeItemsEarned";
+    public static final String LIFETIME_WARPS = "LifetimeWarps";
+    public static final String LIFETIME_XP_EARNED = "LifetimeXpEarned";
+    public static final String OWNER = "Owner";
     public static final String PIPE_NAME = "PipeName";
+    public static final String PIPE_TEXT = "PipeText";
+    public static final String REQUIRES_CONNECTION = "RequiresConnection";
+    public static final String REQUIRES_WATER_SOURCE = "RequiresWaterSource";
+    public static final String SPOUT_BUCKETED = "SpoutBucketed";
+    public static final String SPOUT_HEIGHT = "SpoutHeight";
+    public static final String SPOUT_REGROW_TIME = "SpoutRegrowTime";
+    public static final String SPOUT_RETRACTING = "SpoutRetracting";
+    public static final String SPOUT_SIZZLED = "SpoutSizzled";
+    public static final String DEPOSIT = "Deposit";
+    public static final String DEPOSIT_COUNT = "DepositCount";
+    public static final String DEPOSITS = "Deposits";
+    public static final String STASHED_XP = "StashedXp";
+    public static final String VOID_PAYMENTS = "VoidPayments";
+    public static final String WATER_SPOUT = "WaterSpout";
+    public static final String XP_PRICE = "XpPrice";
+    private static final List<String> DROP_SETTINGS = List.of(ALLOW_AUTOMATION, BUBBLES, BUBBLES_DISTANCE, DISPLAY_TEXT_ABOVE,
+            DISPLAY_TEXT_BELOW, DISPLAY_TEXT_EAST, DISPLAY_TEXT_NORTH, DISPLAY_TEXT_SOUTH, DISPLAY_TEXT_WEST, IS_WAXED, PIPE_TEXT,
+            PRICE_ITEM, PRICE_ITEM_COUNT, REQUIRES_CONNECTION, REQUIRES_WATER_SOURCE, SPOUT_HEIGHT, VOID_PAYMENTS, WATER_SPOUT, XP_PRICE);
+    private static final List<String> WAXED_DROP_DATA = List.of(CO_OWNERS, LIFETIME_ITEMS_EARNED, LIFETIME_WARPS,
+            LIFETIME_XP_EARNED, OWNER, BaseWarpBlockEntity.UUID, WARP_DIMENSION, WARP_ENTITY_DIRECTION, WARP_ENTITY_WIDTH,
+            WARP_POS, WARP_SUB_LEVEL, WARP_SUB_LEVEL_POS, WARP_UUID);
+    public static final int DEPOSIT_SLOTS = 4;
+    public static final int MAX_PRICE_ITEM_COUNT = Item.ABSOLUTE_MAX_STACK_SIZE;
+    public static final int MAX_XP_PRICE = 100000;
     @Nullable public Component name;
     public Component pipeName;
     private LockCode lockKey = LockCode.NO_LOCK;
@@ -151,6 +205,14 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
                 case 4 -> WarpPipeBlockEntity.this.getSpoutHeight();
                 case 5 -> WarpPipeBlockEntity.this.getBubblesDistance();
                 case 6 -> state.getBlock() instanceof ClearWarpPipeBlock && !state.getValue(ClearWarpPipeBlock.WATERLOGGED) ? 1 : 0;
+                case 7 -> WarpPipeBlockEntity.this.requiresWaterSource() ? 1 : 0;
+                case 8 -> WarpPipeBlockEntity.this.requiresConnection() ? 1 : 0;
+                case 9 -> state.getBlock() instanceof ClearWarpPipeBlock ? 1 : 0;
+                case 10 -> WarpPipeBlockEntity.this.getMenuType();
+                case 11 -> ConfigRegistry.DISABLE_PAYMENTS_TAB.get() ? 1 : 0;
+                case 12 -> WarpPrice.hasConfigPipePrice() ? 1 : 0;
+                case 13 -> ConfigRegistry.DISABLE_PIPE_PRICES.get() ? 1 : 0;
+                case 14 -> ConfigRegistry.MAX_STASHED_XP_LEVEL.get();
                 default -> 0;
             };
         }
@@ -163,18 +225,41 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             return WarpPipeMenu.DATA_COUNT;
         }
     };
+
+    @Nullable private ResolvableProfile owner;
+    private final List<ResolvableProfile> coOwners = new ArrayList<>();
+    private final NonNullList<ItemStack> deposits = NonNullList.withSize(DEPOSIT_SLOTS, ItemStack.EMPTY);
+    private ItemStack priceItem = ItemStack.EMPTY;
     private ItemStack spawnItemStack = ItemStack.EMPTY;
-    public int spoutHeight = 4;
-    public int bubblesDistance = 3;
+    private boolean allowAutomation;
     private boolean bubbles = true;
-    private boolean waterSpout = true;
-    public int spawnItemDelay = 20;
-    public boolean displayTextNorth;
-    public boolean displayTextSouth;
-    public boolean displayTextEast;
-    public boolean displayTextWest;
     public boolean displayTextAbove;
     public boolean displayTextBelow;
+    public boolean displayTextEast;
+    public boolean displayTextNorth;
+    public boolean displayTextSouth;
+    public boolean displayTextWest;
+    private boolean hasSpoutSizzled;
+    private boolean hasSpoutWater;
+    private boolean isSpoutBucketed;
+    private boolean isSpoutRetracting;
+    private boolean requiresConnection;
+    private boolean requiresWaterSource;
+    private boolean voidPayments;
+    private boolean waterSpout = true;
+    public int bubblesDistance = 3;
+    private int priceItemCount;
+    private int lifetimeWarps;
+    public int spawnItemDelay = 20;
+    public int spoutHeight = 4;
+    private int spoutWaterRemaining;
+    private int stashedXp;
+    private int xpPrice;
+    private long lifetimeItemsEarned;
+    private long lifetimeXpEarned;
+    private long nextSpoutWaterCheckTime;
+    private long spoutRegrowTime;
+    private long spoutRetractTime;
 
     private final PipeSpawner pipeSpawner = new PipeSpawner() {
         @Override
@@ -225,17 +310,31 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         super.saveAdditional(tag, provider);
         this.lockKey.addToTag(tag);
         this.pipeSpawner.save(tag);
-        tag.putShort("SpawnItemDelay", (short) this.spawnItemDelay);
-        tag.putInt(BUBBLES_DISTANCE, this.bubblesDistance);
-        tag.putInt(SPOUT_HEIGHT, this.spoutHeight);
+        tag.putBoolean(ALLOW_AUTOMATION, this.allowAutomation);
         tag.putBoolean(BUBBLES, this.bubbles);
-        tag.putBoolean(WATER_SPOUT, this.waterSpout);
-        tag.putBoolean(DISPLAY_TEXT_NORTH, this.displayTextNorth);
-        tag.putBoolean(DISPLAY_TEXT_SOUTH, this.displayTextSouth);
-        tag.putBoolean(DISPLAY_TEXT_EAST, this.displayTextEast);
-        tag.putBoolean(DISPLAY_TEXT_WEST, this.displayTextWest);
         tag.putBoolean(DISPLAY_TEXT_ABOVE, this.displayTextAbove);
         tag.putBoolean(DISPLAY_TEXT_BELOW, this.displayTextBelow);
+        tag.putBoolean(DISPLAY_TEXT_EAST, this.displayTextEast);
+        tag.putBoolean(DISPLAY_TEXT_NORTH, this.displayTextNorth);
+        tag.putBoolean(DISPLAY_TEXT_SOUTH, this.displayTextSouth);
+        tag.putBoolean(DISPLAY_TEXT_WEST, this.displayTextWest);
+        tag.putBoolean(REQUIRES_CONNECTION, this.requiresConnection);
+        tag.putBoolean(REQUIRES_WATER_SOURCE, this.requiresWaterSource);
+        tag.putBoolean(SPOUT_BUCKETED, this.isSpoutBucketed);
+        tag.putBoolean(SPOUT_RETRACTING, this.isSpoutRetracting);
+        tag.putBoolean(SPOUT_SIZZLED, this.hasSpoutSizzled);
+        tag.putBoolean(VOID_PAYMENTS, this.voidPayments);
+        tag.putBoolean(WATER_SPOUT, this.waterSpout);
+        tag.putInt(BUBBLES_DISTANCE, this.bubblesDistance);
+        tag.putInt(PRICE_ITEM_COUNT, this.priceItemCount);
+        tag.putInt(LIFETIME_WARPS, this.lifetimeWarps);
+        tag.putInt(SPOUT_HEIGHT, this.spoutHeight);
+        tag.putInt(STASHED_XP, this.stashedXp);
+        tag.putInt(XP_PRICE, this.xpPrice);
+        tag.putLong(LIFETIME_ITEMS_EARNED, this.lifetimeItemsEarned);
+        tag.putLong(LIFETIME_XP_EARNED, this.lifetimeXpEarned);
+        tag.putLong(SPOUT_REGROW_TIME, this.spoutRegrowTime);
+        tag.putShort("SpawnItemDelay", (short) this.spawnItemDelay);
 
         if (this.name != null)
             tag.putString(CUSTOM_NAME, Component.Serializer.toJson(this.name, provider));
@@ -243,42 +342,77 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             tag.putString(PIPE_NAME, Component.Serializer.toJson(this.pipeName, provider));
         if (!this.spawnItemStack.isEmpty())
             tag.put("SpawnItem", this.spawnItemStack.save(provider));
+        if (this.owner != null)
+            ResolvableProfile.CODEC.encodeStart(NbtOps.INSTANCE, this.owner).resultOrPartial(LOGGER::error)
+                    .ifPresent(owner -> tag.put(OWNER, owner));
+        if (!this.priceItem.isEmpty())
+            tag.put(PRICE_ITEM, this.priceItem.save(provider));
+        if (!this.coOwners.isEmpty())
+            ResolvableProfile.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.coOwners).resultOrPartial(LOGGER::error)
+                    .ifPresent(coOwners -> tag.put(CO_OWNERS, coOwners));
+        tag.put(DEPOSITS, ContainerHelper.saveAllItems(new CompoundTag(), this.deposits, provider));
 
         PipeText.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.pipeText).resultOrPartial(LOGGER::error)
-                .ifPresent(pipeName -> tag.put(PIPE_NAME, pipeName));
+                .ifPresent(text -> tag.put(PIPE_TEXT, text));
     }
 
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        this.lockKey = LockCode.fromTag(tag);
-        this.pipeSpawner.load(this.level, this.worldPosition, tag);
-        this.spawnItemDelay = tag.getShort("SpawnItemDelay");
-        this.spoutHeight = tag.getInt(SPOUT_HEIGHT);
-        this.bubblesDistance = tag.getInt(BUBBLES_DISTANCE);
+        this.allowAutomation = tag.getBoolean(ALLOW_AUTOMATION);
         this.bubbles = !tag.contains(BUBBLES) || tag.getBoolean(BUBBLES);
-        this.waterSpout = tag.getBoolean(WATER_SPOUT);
-        this.displayTextNorth = tag.getBoolean(DISPLAY_TEXT_NORTH);
-        this.displayTextSouth = tag.getBoolean(DISPLAY_TEXT_SOUTH);
-        this.displayTextEast = tag.getBoolean(DISPLAY_TEXT_EAST);
-        this.displayTextWest = tag.getBoolean(DISPLAY_TEXT_WEST);
+        this.bubblesDistance = tag.getInt(BUBBLES_DISTANCE);
+        this.priceItem = tag.contains(PRICE_ITEM, 10)
+                ? ItemStack.parse(provider, tag.getCompound(PRICE_ITEM)).map(stack -> new ItemStack(stack.getItem())).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+        this.priceItemCount = tag.contains(PRICE_ITEM_COUNT) ? Math.max(0, tag.getInt(PRICE_ITEM_COUNT)) : this.priceItem.isEmpty() ? 0 : 1;
         this.displayTextAbove = tag.getBoolean(DISPLAY_TEXT_ABOVE);
         this.displayTextBelow = tag.getBoolean(DISPLAY_TEXT_BELOW);
+        this.displayTextEast = tag.getBoolean(DISPLAY_TEXT_EAST);
+        this.displayTextNorth = tag.getBoolean(DISPLAY_TEXT_NORTH);
+        this.displayTextSouth = tag.getBoolean(DISPLAY_TEXT_SOUTH);
+        this.displayTextWest = tag.getBoolean(DISPLAY_TEXT_WEST);
+        this.hasSpoutSizzled = tag.getBoolean(SPOUT_SIZZLED);
+        this.isSpoutBucketed = tag.getBoolean(SPOUT_BUCKETED);
+        this.isSpoutRetracting = tag.getBoolean(SPOUT_RETRACTING);
+        this.lifetimeItemsEarned = tag.getLong(LIFETIME_ITEMS_EARNED);
+        this.lifetimeWarps = tag.getInt(LIFETIME_WARPS);
+        this.lifetimeXpEarned = tag.getLong(LIFETIME_XP_EARNED);
+        this.lockKey = LockCode.fromTag(tag);
+        this.owner = tag.contains(OWNER) ? ResolvableProfile.CODEC.parse(NbtOps.INSTANCE, tag.get(OWNER))
+                .resultOrPartial(LOGGER::error).orElse(null) : null;
+        this.pipeSpawner.load(this.level, this.worldPosition, tag);
+        this.requiresConnection = tag.getBoolean(REQUIRES_CONNECTION);
+        this.requiresWaterSource = tag.getBoolean(REQUIRES_WATER_SOURCE);
+        this.spawnItemDelay = tag.getShort("SpawnItemDelay");
+        this.spoutHeight = tag.getInt(SPOUT_HEIGHT);
+        this.spoutRegrowTime = tag.getLong(SPOUT_REGROW_TIME);
+        this.stashedXp = tag.getInt(STASHED_XP);
+        this.voidPayments = tag.getBoolean(VOID_PAYMENTS);
+        this.waterSpout = tag.getBoolean(WATER_SPOUT);
+        this.xpPrice = tag.getInt(XP_PRICE);
 
-        if (tag.contains(CUSTOM_NAME, 8))
-            this.name = parseCustomNameSafe(tag.getString(CUSTOM_NAME), provider);
+        this.deposits.clear();
+        ContainerHelper.loadAllItems(tag.getCompound(DEPOSITS), this.deposits, provider);
+        if (tag.contains(DEPOSIT, 10))
+            ItemStack.parse(provider, tag.getCompound(DEPOSIT))
+                    .ifPresent(stack -> this.addDeposit(stack, tag.getInt(DEPOSIT_COUNT)));
 
-        if (tag.contains(PIPE_NAME, 8))
-            this.pipeName = parseCustomNameSafe(tag.getString(PIPE_NAME), provider);
+        this.name = tag.contains(CUSTOM_NAME, 8) ? parseCustomNameSafe(tag.getString(CUSTOM_NAME), provider) : null;
+        this.pipeName = tag.contains(PIPE_NAME, 8) ? parseCustomNameSafe(tag.getString(PIPE_NAME), provider) : null;
 
         if (tag.contains("SpawnItem", 10))
             this.spawnItemStack = ItemStack.parse(provider, tag.getCompound("SpawnItem")).orElse(ItemStack.EMPTY);
         else this.spawnItemStack = ItemStack.EMPTY;
 
-        if (tag.contains(PIPE_NAME)) {
-            PipeText.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(PIPE_NAME)).resultOrPartial(LOGGER::error)
+        String textKey = tag.contains(PIPE_NAME, 10) ? PIPE_NAME : PIPE_TEXT;
+        if (tag.contains(textKey, 10))
+            PipeText.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(textKey)).resultOrPartial(LOGGER::error)
                     .ifPresent(text -> this.pipeText = this.loadLines(text));
-        }
+
+        this.coOwners.clear();
+        if (tag.contains(CO_OWNERS))
+            ResolvableProfile.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get(CO_OWNERS))
+                    .resultOrPartial(LOGGER::error).ifPresent(this.coOwners::addAll);
     }
 
     @Override
@@ -315,7 +449,9 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         if (this.level != null)
-            return new WarpPipeMenu(id, inventory, this.getDataAccess(), ContainerLevelAccess.create(this.level, this.getBlockPos()));
+            return new WarpPipeMenu(id, inventory, this.getDataAccess(), ContainerLevelAccess.create(this.level, this.getBlockPos()),
+                    this.getBlockPos(), this.getDestinationPos(), this.createPriceContainer(),
+                    this.createDepositContainer(), this.canManagePayments(player));
         else return null;
     }
 
@@ -350,6 +486,14 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             this.spawnItemStack = ItemStack.EMPTY;
 
         return itemstack;
+    }
+
+    @Override
+    public void clearContent() {
+        this.removeTheItem();
+        this.deposits.clear();
+        this.stashedXp = 0;
+        this.setChanged();
     }
 
     public static void clientTick(Level world, BlockPos pos, BlockState state, WarpPipeBlockEntity warpPipeBE) {
@@ -399,7 +543,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     public void setPipeName(Component name) {
         this.pipeName = name;
-        this.pipeText.setMessage(0, name);
+        this.pipeText = this.pipeText.setMessage(0, name);
         this.markUpdated();
         this.getUpdatePacket();
     }
@@ -423,8 +567,11 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     @NotNull
     @Override
     public Component getName() {
-        return !this.pipeText.getMessage(0, false).contains(Component.empty())
-                ? this.pipeText.getMessage(0, false) : this.name != null ? this.name : DEFAULT_NAME;
+        if (this.name != null)
+            return this.name;
+
+        Component text = this.pipeText.getMessage(0, false);
+        return text.getString().isEmpty() ? DEFAULT_NAME : text;
     }
 
     protected PipeText createDefaultPipeText() {
@@ -444,8 +591,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public Component getPipeNameComponent() {
-        return !this.pipeText.getMessage(0, false).contains(Component.empty())
-                ? this.pipeText.getMessage(0, false) : this.name != null ? this.name : DEFAULT_NAME;
+        return this.getName();
     }
 
     public boolean updateText(UnaryOperator<PipeText> text) {
@@ -572,6 +718,414 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return text;
     }
 
+    public int getMenuType() {
+        return this.getData(DataAttachmentRegistry.MENU_TYPE);
+    }
+
+    public void setMenuType(int menuType) {
+        this.setData(DataAttachmentRegistry.MENU_TYPE, menuType);
+        this.setChanged();
+    }
+
+
+    public boolean hasOwner() {
+        return this.owner != null;
+    }
+
+    public void setPipeOwner(Player player) {
+        this.setPipeOwner(player.getGameProfile());
+    }
+
+    public void setPipeOwner(GameProfile profile) {
+        this.owner = new ResolvableProfile(profile);
+        this.coOwners.removeIf(coOwner -> coOwner.id().map(profile.getId()::equals).orElse(false));
+        this.setChanged();
+        this.sendData();
+    }
+
+    public boolean isPipeOwner(Player player) {
+        return this.isPipeOwner(player.getUUID());
+    }
+
+    public boolean isPipeOwner(UUID id) {
+        return this.owner != null && this.owner.id().map(id::equals).orElse(false);
+    }
+
+    @Nullable
+    public ResolvableProfile getPipeOwner() {
+        return this.owner;
+    }
+
+    public List<ResolvableProfile> getPipeOwners() {
+        List<ResolvableProfile> owners = new ArrayList<>(this.coOwners);
+        if (this.owner != null)
+            owners.add(0, this.owner);
+        return owners;
+    }
+
+    public boolean isCoOwner(UUID id) {
+        return this.coOwners.stream().anyMatch(coOwner -> coOwner.id().map(id::equals).orElse(false));
+    }
+
+    public boolean canManageOwners(Player player) {
+        return this.isPipeOwner(player) || player.hasPermissions(2);
+    }
+
+    public void addCoOwner(GameProfile profile) {
+        this.coOwners.add(new ResolvableProfile(profile));
+        this.setChanged();
+        this.sendData();
+    }
+
+    @Nullable
+    public ResolvableProfile removeCoOwner(String name) {
+        for (ResolvableProfile coOwner : this.coOwners) {
+            if (coOwner.gameProfile().getName().equalsIgnoreCase(name)) {
+                this.coOwners.remove(coOwner);
+                this.setChanged();
+                this.sendData();
+                return coOwner;
+            }
+        }
+        return null;
+    }
+
+    public boolean canManagePayments(Player player) {
+        return this.isPipeOwner(player) || this.isCoOwner(player.getUUID()) || player.hasPermissions(2);
+    }
+
+    public boolean canAccessPayments(Player player) {
+        return !ConfigRegistry.DISABLE_PAYMENTS_TAB.get() && this.canManagePayments(player);
+    }
+
+    public boolean canAutomatePayments() {
+        return !ConfigRegistry.DISABLE_PAYMENTS_TAB.get() && this.allowAutomation;
+    }
+
+    public ItemStack getDeposit(int slot) {
+        return this.deposits.get(slot);
+    }
+
+    public boolean hasDeposit() {
+        return this.deposits.stream().anyMatch(deposit -> !deposit.isEmpty());
+    }
+
+    public boolean isDepositFull() {
+        return this.deposits.stream().allMatch(deposit -> !deposit.isEmpty() && deposit.getCount() >= deposit.getMaxStackSize());
+    }
+
+    public boolean isVoidPayments() {
+        return this.voidPayments;
+    }
+
+    public void setVoidPayments(boolean voidPayments) {
+        this.voidPayments = voidPayments;
+        this.setChanged();
+        this.sendData();
+    }
+
+    public boolean isAllowAutomation() {
+        return this.allowAutomation;
+    }
+
+    public void setAllowAutomation(boolean allowAutomation) {
+        this.allowAutomation = allowAutomation;
+        this.setChanged();
+        this.sendData();
+    }
+
+    public int getPaymentSignal() {
+        if (!this.hasDeposit())
+            return 0;
+
+        float fullness = 0.0F;
+        for (ItemStack deposit : this.deposits)
+            fullness += deposit.getCount() / (float) deposit.getMaxStackSize();
+        return Mth.floor(Math.min(1.0F, fullness / DEPOSIT_SLOTS) * 14.0F) + 1;
+    }
+
+    public int getLifetimeWarps() {
+        return this.lifetimeWarps;
+    }
+
+    public long getLifetimeItemsEarned() {
+        return this.lifetimeItemsEarned;
+    }
+
+    public long getLifetimeXpEarned() {
+        return this.lifetimeXpEarned;
+    }
+
+    public boolean hasLifetimeStats() {
+        return this.lifetimeWarps > 0 || this.lifetimeItemsEarned > 0 || this.lifetimeXpEarned > 0;
+    }
+
+    public void resetLifetimeEarnings() {
+        this.lifetimeWarps = 0;
+        this.lifetimeItemsEarned = 0;
+        this.lifetimeXpEarned = 0;
+        this.setChanged();
+        this.sendData();
+    }
+
+    public int getXpPrice() {
+        return this.xpPrice;
+    }
+
+    public void setXpPrice(int xpPrice) {
+        this.xpPrice = Mth.clamp(xpPrice, 0, MAX_XP_PRICE);
+        this.setChanged();
+        this.sendData();
+    }
+
+    public void collectXpLevels(Player player, int levels) {
+        int level = WarpPrice.getLevelForExperience(this.stashedXp);
+        if (WarpPrice.getExperienceForLevel(level) > this.stashedXp)
+            level--;
+
+        this.collectXp(player, level < levels ? this.stashedXp
+                : WarpPrice.getExperienceForLevel(level) - WarpPrice.getExperienceForLevel(level - levels));
+    }
+
+    public int getStashedXp() {
+        return this.stashedXp;
+    }
+
+    public int takeStashedXp(int points) {
+        int taken = Math.min(points, this.stashedXp);
+        if (taken <= 0)
+            return 0;
+
+        this.stashedXp -= taken;
+        this.setChanged();
+        this.sendData();
+        return taken;
+    }
+
+    public void collectXp(Player player, int points) {
+        if (!(player instanceof ServerPlayer serverPlayer))
+            return;
+
+        int taken = this.takeStashedXp(points);
+        if (taken <= 0)
+            return;
+
+        int xp = WarpPipeBlockEntity.repairWithXp(serverPlayer, taken);
+        if (xp > 0)
+            serverPlayer.giveExperiencePoints(xp);
+
+        serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,
+                0.1F, 0.9F + serverPlayer.getRandom().nextFloat() * 0.2F);
+    }
+
+    private static int repairWithXp(ServerPlayer player, int xp) {
+        while (xp > 0) {
+            Optional<EnchantedItemInUse> item = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+            if (item.isEmpty())
+                return xp;
+
+            ItemStack stack = item.get().itemStack();
+            int repairable = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), stack, (int) (xp * stack.getXpRepairRatio()));
+            int repaired = Math.min(repairable, stack.getDamageValue());
+            if (repaired <= 0)
+                return xp;
+
+            stack.setDamageValue(stack.getDamageValue() - repaired);
+            xp -= (int) ((long) repaired * xp / repairable);
+        }
+        return 0;
+    }
+
+    public ItemStack getPriceItem() {
+        return this.priceItem;
+    }
+
+    public int getPriceItemCount() {
+        return this.priceItemCount;
+    }
+
+    public boolean canChangePriceItem(ItemStack item) {
+        return item.isEmpty() || this.deposits.stream().allMatch(deposit -> deposit.isEmpty()
+                || ItemStack.isSameItemSameComponents(this.getPaymentItem(item), deposit));
+    }
+
+    public boolean setPriceItem(ItemStack stack) {
+        if (!this.canChangePriceItem(stack))
+            return false;
+
+        this.priceItem = stack.isEmpty() ? ItemStack.EMPTY : new ItemStack(stack.getItem());
+        this.priceItemCount = Mth.clamp(stack.getCount(), 0, MAX_PRICE_ITEM_COUNT);
+        this.setChanged();
+        this.sendData();
+        return true;
+    }
+
+    public void setPriceItemCount(int count) {
+        this.priceItemCount = Mth.clamp(count, 0, MAX_PRICE_ITEM_COUNT);
+        this.setChanged();
+        this.sendData();
+    }
+
+    public WarpPrice.Price getWarpPrice() {
+        if (this.priceItem.isEmpty() || this.priceItemCount <= 0)
+            return new WarpPrice.Price(this.xpPrice, 0);
+
+        int coinValue = WarpPrice.getCoinValue(this.priceItem);
+        if (coinValue > 0)
+            return new WarpPrice.Price(this.xpPrice, coinValue * this.priceItemCount);
+        return new WarpPrice.Price(this.xpPrice, 0, this.priceItem, this.priceItemCount);
+    }
+
+    public void receivePayment(WarpPrice.Price price, int payers) {
+        ItemStack paymentItem = price.coins() > 0 ? new ItemStack(BlockRegistry.COIN.asItem()) : price.item();
+        int itemCount = (price.coins() > 0 ? price.coins() : price.itemCount()) * payers;
+        int xp = price.xp() * payers;
+
+        this.lifetimeWarps++;
+        this.lifetimeItemsEarned += itemCount;
+        this.lifetimeXpEarned += xp;
+
+        if (!this.voidPayments) {
+            int maxStashedXp = WarpPrice.getExperienceForLevel(ConfigRegistry.MAX_STASHED_XP_LEVEL.get());
+            this.stashedXp += Mth.clamp(maxStashedXp - this.stashedXp, 0, xp);
+            this.addDeposit(paymentItem, itemCount);
+        }
+        this.setChanged();
+        this.sendData();
+    }
+
+    private ItemStack getPaymentItem(ItemStack priceItem) {
+        return WarpPrice.getCoinValue(priceItem) > 0 ? new ItemStack(BlockRegistry.COIN.asItem()) : priceItem;
+    }
+
+    public Container createPriceContainer() {
+        return new SimpleContainer(1) {
+            @NotNull
+            @Override
+            public ItemStack getItem(int slot) {
+                if (WarpPrice.hasConfigPipePrice()) {
+                    int coins = WarpPipeBlockEntity.this.getConfigPrice().coins();
+                    return coins > 0 ? new ItemStack(BlockRegistry.COIN.asItem(), coins) : ItemStack.EMPTY;
+                }
+                return WarpPipeBlockEntity.this.priceItem.isEmpty() ? ItemStack.EMPTY
+                        : WarpPipeBlockEntity.this.priceItem.copyWithCount(Math.max(1, WarpPipeBlockEntity.this.priceItemCount));
+            }
+
+            @Override
+            public void setItem(int slot, ItemStack stack) {
+                WarpPipeBlockEntity.this.setPriceItem(stack);
+            }
+        };
+    }
+
+    public WarpPrice.Price getConfigPrice() {
+        return this.level == null ? WarpPrice.FREE : WarpPrice.getConfigPipePrice(this.level, this.worldPosition, this.getDestinationPos());
+    }
+
+    public Container createDepositContainer() {
+        return new SimpleContainer(DEPOSIT_SLOTS) {
+            @NotNull
+            @Override
+            public ItemStack getItem(int slot) {
+                return WarpPipeBlockEntity.this.deposits.get(slot).copy();
+            }
+
+            @Override
+            public void setItem(int slot, ItemStack stack) {}
+        };
+    }
+
+    public ItemStack takeDeposit(int slot, int amount) {
+        ItemStack stack = ContainerHelper.removeItem(this.deposits, slot, amount);
+        if (!stack.isEmpty()) {
+            this.setChanged();
+            this.sendData();
+        }
+        return stack;
+    }
+
+    public void collectDeposit(Player player, int slot, int amount) {
+        ItemStack stack = ContainerHelper.removeItem(this.deposits, slot, amount);
+        if (stack.isEmpty())
+            return;
+
+        player.getInventory().add(stack);
+        if (!stack.isEmpty())
+            this.deposits.set(slot, stack.copyWithCount(this.deposits.get(slot).getCount() + stack.getCount()));
+        this.setChanged();
+        this.sendData();
+    }
+
+    public void collectDeposits(Player player) {
+        for (int slot = 0; slot < DEPOSIT_SLOTS; slot++)
+            this.collectDeposit(player, slot, Integer.MAX_VALUE);
+    }
+
+    private void addDeposit(ItemStack item, int count) {
+        if (item.isEmpty())
+            return;
+
+        for (int slot = 0; slot < DEPOSIT_SLOTS && count > 0; slot++) {
+            ItemStack deposit = this.deposits.get(slot);
+            if (!deposit.isEmpty() && !ItemStack.isSameItemSameComponents(deposit, item))
+                continue;
+
+            int added = Math.min(count, item.getMaxStackSize() - deposit.getCount());
+            if (added > 0) {
+                this.deposits.set(slot, item.copyWithCount(deposit.getCount() + added));
+                count -= added;
+            }
+        }
+    }
+
+    public void dropEarnings() {
+        if (!(this.level instanceof ServerLevel serverLevel))
+            return;
+
+        for (ItemStack deposit : this.deposits)
+            Containers.dropItemStack(serverLevel, this.worldPosition.getX(), this.worldPosition.getY(),
+                    this.worldPosition.getZ(), deposit.copy());
+        if (this.stashedXp > 0)
+            ExperienceOrb.award(serverLevel, Vec3.atCenterOf(this.worldPosition), this.stashedXp);
+
+        this.deposits.clear();
+        this.stashedXp = 0;
+    }
+
+    public void saveDropData(ItemStack stack, HolderLookup.Provider provider) {
+        CompoundTag tag = this.saveCustomOnly(provider);
+        CompoundTag defaults = new WarpPipeBlockEntity(this.worldPosition, this.getBlockState()).saveCustomOnly(provider);
+        CompoundTag data = new CompoundTag();
+
+        PipeText style = new PipeText().setColor(this.pipeText.getColor()).setHasGlowingText(this.pipeText.hasGlowingText());
+        PipeText.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, style).resultOrPartial(LOGGER::error)
+                .ifPresent(text -> tag.put(PIPE_TEXT, text));
+
+        for (String key : DROP_SETTINGS)
+            WarpPipeBlockEntity.copyChangedData(key, tag, defaults, data);
+        if (this.isWaxed())
+            for (String key : WAXED_DROP_DATA)
+                WarpPipeBlockEntity.copyChangedData(key, tag, defaults, data);
+
+        BlockItem.setBlockEntityData(stack, this.getType(), data);
+    }
+
+    private static void copyChangedData(String key, CompoundTag tag, CompoundTag defaults, CompoundTag data) {
+        Tag value = tag.get(key);
+        if (value != null && !value.equals(defaults.get(key)))
+            data.put(key, value.copy());
+    }
+
+    public boolean hasPayment() {
+        if (this.hasDeposit())
+            return true;
+        if (this.voidPayments)
+            return false;
+
+        WarpPrice.Price price = WarpPrice.hasConfigPipePrice() ? this.getConfigPrice() : this.getWarpPrice();
+        return price.coins() > 0 || price.itemCount() > 0;
+    }
+
     public void closePipe(ServerPlayer player) {
         float pitchLow = 0.15F + level.random.nextFloat() * 0.2F;
         float pitchHigh = 0.5F + level.random.nextFloat() * 0.2F;
@@ -601,6 +1155,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
             BlockPos menuPos = ((WarpPipeMenu) player.containerMenu).getBlockPos();
             if (this.level.getBlockEntity(menuPos) instanceof WarpPipeBlockEntity pipeBlockEntity) {
                 if (pipeBlockEntity.hasWaterSpout()) {
+                    pipeBlockEntity.setSpoutRetracting(true);
                     pipeBlockEntity.setWaterSpout(false);
                     this.level.scheduleTick(menuPos, state.getBlock(), 3);
                     this.playSound(this.level, menuPos, SoundRegistry.WATER_SPOUT_BREAK.get(), SoundSource.BLOCKS, 1.0F, pitchLow);
@@ -617,9 +1172,176 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         return this.waterSpout;
     }
 
+    public boolean isSpoutActive() {
+        if (this.level == null || !this.waterSpout || !(this.getBlockState().getBlock() instanceof WarpPipeBlock))
+            return false;
+
+        BlockPos spoutPos = this.worldPosition.relative(this.getBlockState().getValue(WarpPipeBlock.FACING));
+        return this.level.getBlockState(spoutPos).getBlock() instanceof WaterSpoutBlock;
+    }
+
     public void setWaterSpout(boolean waterSpout) {
         this.waterSpout = waterSpout;
+        if (waterSpout) {
+            this.hasSpoutSizzled = false;
+            this.isSpoutBucketed = false;
+            this.isSpoutRetracting = false;
+        }
         this.updateColumns();
+    }
+
+    public int getSpoutGrowHeight(BlockPos spoutPos, Direction facing) {
+        if (this.level == null)
+            return 0;
+
+        int length = WaterSpoutBlock.getColumnLength(this.level, spoutPos, facing);
+        if (length > this.spoutHeight && this.level instanceof ServerLevel serverLevel) {
+            this.setSpoutRegrowTime(0L);
+            this.shrinkWaterSpout(serverLevel, spoutPos, facing, this.spoutHeight);
+            return this.spoutHeight;
+        }
+
+        boolean isBlocked = !WaterSpoutBlock.canExistIn(this.level, spoutPos.relative(facing, length), facing);
+
+        if (length >= this.spoutHeight || isBlocked) {
+            this.setSpoutRegrowTime(0L);
+            this.setSpoutBucketed(false);
+            return length;
+        }
+
+        int delay = ConfigRegistry.WATER_SPOUT_REGROW_DELAY.get();
+        long gameTime = this.level.getGameTime();
+
+        if (length == 0 && !this.isSpoutBucketed && delay > 0) {
+            this.setSpoutRegrowTime(1 < this.spoutHeight ? gameTime + delay : 0L);
+            return 1;
+        }
+
+        if (delay <= 0) {
+            this.setSpoutRegrowTime(0L);
+            return this.spoutHeight;
+        }
+        if (this.spoutRegrowTime <= 0L || this.spoutRegrowTime > gameTime + delay) {
+            this.setSpoutRegrowTime(gameTime + delay);
+            return length;
+        }
+        if (gameTime < this.spoutRegrowTime)
+            return length;
+
+        this.setSpoutRegrowTime(length + 1 < this.spoutHeight ? gameTime + delay : 0L);
+        this.setSpoutBucketed(false);
+        return length + 1;
+    }
+
+    public boolean isSpoutRetracting() {
+        return this.isSpoutRetracting;
+    }
+
+    public void setSpoutRetracting(boolean isSpoutRetracting) {
+        if (this.isSpoutRetracting != isSpoutRetracting) {
+            this.isSpoutRetracting = isSpoutRetracting;
+            this.spoutRetractTime = 0L;
+            this.setChanged();
+        }
+    }
+
+    public void retractWaterSpout(ServerLevel level, BlockPos spoutPos, Direction facing) {
+        if (this.shrinkWaterSpout(level, spoutPos, facing, 0))
+            this.setSpoutRetracting(false);
+    }
+
+    public void setSpoutBucketed(boolean isSpoutBucketed) {
+        if (this.isSpoutBucketed != isSpoutBucketed) {
+            this.isSpoutBucketed = isSpoutBucketed;
+            this.setChanged();
+        }
+    }
+
+    private void setSpoutRegrowTime(long spoutRegrowTime) {
+        if (this.spoutRegrowTime != spoutRegrowTime) {
+            this.spoutRegrowTime = spoutRegrowTime;
+            this.setChanged();
+        }
+    }
+
+    public int getWaterSpoutHeight(BlockPos spoutPos, Direction facing) {
+        return this.waterSpout && this.hasSpoutWaterSource() ? this.getSpoutGrowHeight(spoutPos, facing) : 0;
+    }
+
+    public boolean hasSpoutWaterSource() {
+        if (this.level == null)
+            return false;
+
+        BlockState state = this.getBlockState();
+        if (!(state.getBlock() instanceof WarpPipeBlock) || state.getValue(WarpPipeBlock.CLOSED))
+            return false;
+        if (state.getBlock() instanceof ClearWarpPipeBlock)
+            return state.getValue(ClearWarpPipeBlock.WATERLOGGED);
+        if (!ConfigRegistry.WATER_SPOUTS_REQUIRE_WATER.get() && !this.requiresWaterSource)
+            return true;
+
+        long gameTime = this.level.getGameTime();
+        if (gameTime >= this.nextSpoutWaterCheckTime || this.nextSpoutWaterCheckTime - gameTime > SPOUT_WATER_CHECK_TICKS) {
+            this.hasSpoutWater = WarpPipeBlock.isConnectedToWater(this.level, this.worldPosition);
+            this.nextSpoutWaterCheckTime = gameTime + SPOUT_WATER_CHECK_TICKS;
+        }
+        return this.hasSpoutWater;
+    }
+
+    public void sizzleWaterSpout(ServerLevel level) {
+        BlockState state = this.getBlockState();
+        if (this.hasSpoutSizzled || !this.waterSpout || !(state.getBlock() instanceof WarpPipeBlock) || state.getValue(WarpPipeBlock.CLOSED))
+            return;
+
+        BlockPos spoutPos = this.worldPosition.relative(state.getValue(WarpPipeBlock.FACING));
+        if (!level.getBlockState(spoutPos).isAir())
+            return;
+
+        this.hasSpoutSizzled = true;
+        this.setChanged();
+        level.playSound(null, spoutPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
+                2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, spoutPos.getX() + 0.5, spoutPos.getY() + 0.5, spoutPos.getZ() + 0.5,
+                8, 0.25, 0.25, 0.25, 0.0);
+    }
+
+    public boolean requiresWaterSource() {
+        return this.requiresWaterSource;
+    }
+
+    public void setRequiresWaterSource(boolean requiresWaterSource) {
+        if (this.requiresWaterSource != requiresWaterSource) {
+            this.requiresWaterSource = requiresWaterSource;
+            this.nextSpoutWaterCheckTime = 0;
+            this.setChanged();
+        }
+    }
+
+    public boolean requiresConnection() {
+        return this.requiresConnection;
+    }
+
+    public void setRequiresConnection(boolean requiresConnection) {
+        if (this.requiresConnection != requiresConnection) {
+            this.requiresConnection = requiresConnection;
+            this.setChanged();
+        }
+    }
+
+    public void updateRequiresConnection(boolean requiresConnection) {
+        this.setRequiresConnection(requiresConnection);
+        this.sendData();
+
+        BlockPos destinationPos = this.getDestinationPos();
+        ResourceKey<Level> destinationDim = this.getDestinationDim();
+        if (this.level == null || destinationPos == null || !this.level.isLoaded(destinationPos)
+                || (destinationDim != null && !destinationDim.equals(this.level.dimension())))
+            return;
+
+        if (this.level.getBlockEntity(destinationPos) instanceof WarpPipeBlockEntity destinationBE && !destinationBE.isWaxed()) {
+            destinationBE.setRequiresConnection(requiresConnection);
+            destinationBE.sendData();
+        }
     }
 
     public boolean hasBubbles() {
@@ -650,22 +1372,71 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
     }
 
     public void setSpoutHeight(int spoutHeight) {
-        Level world = this.level;
-        if (world != null) {
-            BlockPos pos = this.getBlockPos();
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof WarpPipeBlockEntity pipeBlockEntity) {
-                if (world.getBlockState(pos.above()).getBlock() instanceof WaterSpoutBlock)
-                    world.destroyBlock(pos.above(), false);
-                this.spoutHeight = spoutHeight;
-                pipeBlockEntity.setChanged();
-            }
-        }
+        if (this.level == null)
+            return;
+
+        this.spoutHeight = spoutHeight;
+        this.level.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), 3);
+        this.setChanged();
     }
 
     // Only returning default of 4
     public int getSpoutHeight() {
         return this.spoutHeight;
+    }
+
+    public boolean requiresSpoutWaterSource() {
+        return this.getBlockState().getBlock() instanceof ClearWarpPipeBlock
+                || ConfigRegistry.WATER_SPOUTS_REQUIRE_WATER.get() || this.requiresWaterSource;
+    }
+
+    public boolean drainSpoutWater(int amount) {
+        if (!this.requiresSpoutWaterSource())
+            return true;
+        if (this.spoutWaterRemaining < amount) {
+            if (!this.consumeSpoutWaterSource())
+                return false;
+            this.spoutWaterRemaining += FluidType.BUCKET_VOLUME;
+        }
+        this.spoutWaterRemaining -= amount;
+        this.setChanged();
+        return true;
+    }
+
+    public boolean consumeSpoutWaterSource() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !this.requiresSpoutWaterSource())
+            return false;
+
+        BlockState pipeState = this.getBlockState();
+        if (pipeState.getBlock() instanceof ClearWarpPipeBlock) {
+            if (!pipeState.getValue(ClearWarpPipeBlock.WATERLOGGED))
+                return false;
+
+            serverLevel.setBlock(this.worldPosition, pipeState.setValue(ClearWarpPipeBlock.WATERLOGGED, false), Block.UPDATE_ALL);
+            this.breakWaterSpout(serverLevel, pipeState.getValue(WarpPipeBlock.FACING));
+            return true;
+        }
+
+        BlockPos waterPos = WarpPipeBlock.findConnectedWater(serverLevel, this.worldPosition, true);
+        if (waterPos == null)
+            return false;
+
+        BlockState waterState = serverLevel.getBlockState(waterPos);
+        if (!(waterState.getBlock() instanceof BucketPickup pickup)
+                || pickup.pickupBlock(null, serverLevel, waterPos, waterState).isEmpty())
+            return false;
+
+        this.nextSpoutWaterCheckTime = 0;
+        return true;
+    }
+
+    private void breakWaterSpout(ServerLevel level, Direction facing) {
+        BlockPos spoutPos = this.worldPosition.relative(facing);
+        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing);
+        for (int i = length - 1; i >= 0; i--)
+            level.destroyBlock(spoutPos.relative(facing, i), false);
+        this.spoutRetractTime = 0L;
+        this.setSpoutRetracting(false);
     }
 
     public void bubblesDistance(ServerPlayer player, int bubblesDistance) {
@@ -762,7 +1533,7 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
         float pitch = 1.0F + level.random.nextFloat() * 0.2F;
         Entity passengerEntity = entity.getControllingPassenger();
         Entity vehicle = entity.getVehicle();
-        List<BlockPos> entranceGroup = WarpPipeBlock.getEntranceGroup(level, warpPos, level.getBlockState(warpPos));
+        List<BlockPos> entranceGroup = WarpPipeBlock.getWarpFaceGroup(level, warpPos, level.getBlockState(warpPos));
         Vec3 groupCorner = WarpPipeBlock.getEntranceGroupCorner(warpPos, entranceGroup);
         double x = groupCorner.x;
         double y = warpPos.getY();
@@ -1470,5 +2241,26 @@ public class WarpPipeBlockEntity extends BaseWarpBlockEntity implements MenuProv
 
     public ContainerData getDataAccess() {
         return this.dataAccess;
+    }
+
+    private boolean shrinkWaterSpout(ServerLevel level, BlockPos spoutPos, Direction facing, int targetLength) {
+        int length = WaterSpoutBlock.getColumnLength(level, spoutPos, facing);
+        if (length <= targetLength) {
+            this.spoutRetractTime = 0L;
+            return true;
+        }
+
+        long gameTime = level.getGameTime();
+        if (this.spoutRetractTime <= 0L || this.spoutRetractTime > gameTime + SPOUT_RETRACT_TICKS) {
+            this.spoutRetractTime = gameTime + SPOUT_RETRACT_TICKS;
+            return false;
+        }
+        if (gameTime < this.spoutRetractTime)
+            return false;
+
+        level.destroyBlock(spoutPos.relative(facing, length - 1), false);
+        boolean isFinished = length - 1 <= targetLength;
+        this.spoutRetractTime = isFinished ? 0L : gameTime + SPOUT_RETRACT_TICKS;
+        return isFinished;
     }
 }

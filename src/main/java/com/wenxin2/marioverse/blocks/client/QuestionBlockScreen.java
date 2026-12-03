@@ -220,7 +220,6 @@ public class QuestionBlockScreen extends AbstractContainerScreen<QuestionBlockMe
     @Override
     // Draws the screen and all the components in it.
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTicks);
         super.render(graphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(graphics, mouseX, mouseY);
     }
@@ -268,8 +267,8 @@ public class QuestionBlockScreen extends AbstractContainerScreen<QuestionBlockMe
             return false;
         }
 
-        if (this.countdownBox.isFocused() && keyCode == GLFW.GLFW_KEY_E) {
-            this.countdownBox.setFocused(true);
+        if (this.countdownBox.canConsumeInput()) {
+            this.countdownBox.keyPressed(keyCode, b, c);
             return true;
         }
 

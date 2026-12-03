@@ -461,6 +461,7 @@ public class DryBonesEntity extends Monster implements GeoEntity {
         this.copyAttributeWithModifiers(entity, AttributesRegistry.EYE_HEIGHT_SCALE);
         this.copyAttributeWithModifiers(entity, AttributesRegistry.HEIGHT_SCALE);
         this.copyAttributeWithModifiers(entity, AttributesRegistry.WIDTH_SCALE);
+        this.copyAttributeWithModifiers(entity, Attributes.STEP_HEIGHT);
 
         if (saveArmor) {
             for (EquipmentSlot slot : EquipmentSlot.values()){
@@ -478,6 +479,13 @@ public class DryBonesEntity extends Monster implements GeoEntity {
             entity.setData(DataAttachmentRegistry.HAS_MINI_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM));
             entity.setData(DataAttachmentRegistry.HAS_SUPER_STAR, this.getData(DataAttachmentRegistry.HAS_SUPER_STAR));
             entity.setData(DataAttachmentRegistry.SUPER_STAR_DURATION, this.getData(DataAttachmentRegistry.SUPER_STAR_DURATION));
+            if (this.hasData(DataAttachmentRegistry.FIRE_FLOWER_DURATION))
+                entity.setData(DataAttachmentRegistry.FIRE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.FIRE_FLOWER_DURATION));
+            if (this.hasData(DataAttachmentRegistry.ICE_FLOWER_DURATION))
+                entity.setData(DataAttachmentRegistry.ICE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.ICE_FLOWER_DURATION));
+            if (this.hasData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION))
+                entity.setData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION, this.getData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION));
+            entity.setData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME, this.getData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME));
 
             String[] slotTypes = {"costume_hat", "costume_shirt", "costume_pants", "costume_shoes"};
             Optional<ICuriosItemHandler> curiosInventory = CuriosApi.getCuriosInventory(this);

@@ -74,6 +74,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.SNOW_POKEY_BODY.get());
 
         tag(EntityTypeTags.IMPACT_PROJECTILES)
+                .add(EntityRegistry.DRY_BONES_SHELL.get())
                 .addTag(TagRegistry.KOOPA_SHELL_ENTITIES)
                 .add(EntityRegistry.BOUNCING_FIREBALL.get())
                 .add(EntityRegistry.BOUNCING_ICE_BALL.get())
@@ -696,6 +697,9 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityType.BLAZE)
                 .add(EntityType.ENDER_DRAGON)
                 .add(EntityType.MAGMA_CUBE);
+
+        tag(TagRegistry.ICE_CUBE_CANNOT_BE_CARRIED)
+                .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.ICE_CUBE_COLLISION_CANNOT_DAMAGE)
                 .addTag(TagRegistry.POWER_UP_ENTITIES)

@@ -1,7 +1,7 @@
 package com.wenxin2.marioverse.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.wenxin2.marioverse.registries.AttributesRegistry;
+import com.wenxin2.marioverse.utils.ResizeState;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,11 +22,11 @@ public abstract class CameraMixin {
         float cameraScale = 1.0F;
 
         if (entity instanceof LivingEntity living)
-            cameraScale = Math.max(cameraScale, mv$getScaleFromAttributes(living));
+            cameraScale = Math.max(cameraScale, mv$getResizeScale(living, partialTick));
 
         Entity vehicle = entity.getVehicle();
         if (vehicle instanceof LivingEntity livingVehicle)
-            cameraScale = Math.max(cameraScale, mv$getScaleFromAttributes(livingVehicle));
+            cameraScale = Math.max(cameraScale, mv$getResizeScale(livingVehicle, partialTick));
 
         if (cameraScale <= 1.0F)
             return originalDistance;
@@ -35,18 +35,7 @@ public abstract class CameraMixin {
     }
 
     @Unique
-    private static float mv$getScaleFromAttributes(LivingEntity living) {
-        float height = 1.0F;
-        float width = 1.0F;
-
-        var heightScale = living.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-        if (heightScale != null)
-            height = (float) heightScale.getValue();
-
-        var widthScale = living.getAttribute(AttributesRegistry.WIDTH_SCALE);
-        if (widthScale != null)
-            width = (float) widthScale.getValue();
-
-        return Math.max(height, width);
+    private static float mv$getResizeScale(LivingEntity living, float partialTick) {
+        return Math.max(ResizeState.getHeight(living, partialTick), ResizeState.getWidth(living, partialTick));
     }
 }

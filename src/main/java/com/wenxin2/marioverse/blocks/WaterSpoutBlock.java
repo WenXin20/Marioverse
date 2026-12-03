@@ -13,6 +13,8 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -54,6 +56,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class WaterSpoutBlock extends Block implements BucketPickup {
+    private static final int MAX_LAYER_SIZE = 256;
+    private static final int SPLASH_PARTICLES = 24;
+    private static final double SPLASH_SPEED = 0.15;
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty TOP = BlockStatePropertyRegistry.TOP;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
@@ -132,7 +137,7 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
             return sourceState.getValue(FACING) == facing;
         else if (sourceState.getBlock() instanceof ClearWarpPipeBlock)
             return sourceState.getValue(WarpPipeBlock.FACING) == facing && !sourceState.getValue(WarpPipeBlock.CLOSED)
-                    && sourceState.getValue(ClearWarpPipeBlock.WATERLOGGED) && WarpPipeBlock.hasWaterSpout(worldReader, sourcePos);
+                    && WarpPipeBlock.hasWaterSpout(worldReader, sourcePos);
         else if (sourceState.getBlock() instanceof WarpPipeBlock)
             return sourceState.getValue(WarpPipeBlock.FACING) == facing && !sourceState.getValue(WarpPipeBlock.CLOSED)
                     && WarpPipeBlock.hasWaterSpout(worldReader, sourcePos);
@@ -285,9 +290,61 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
         Direction facing = state.getValue(FACING);
         BlockPos sourcePos = pos.relative(facing.getOpposite());
         int spoutHeight = serverWorld.getBlockEntity(sourcePos) instanceof WarpPipeBlockEntity pipeBlockEntity
-                && pipeBlockEntity.hasWaterSpout() ? pipeBlockEntity.spoutHeight : 0;
+                ? pipeBlockEntity.getWaterSpoutHeight(pos, facing) : 0;
 
         WaterSpoutBlock.repeatColumn(serverWorld, pos, serverWorld.getBlockState(sourcePos), facing, spoutHeight);
+    }
+
+    public static List<BlockPos> getConnectedLayer(LevelAccessor worldAccessor, BlockPos start, Direction facing) {
+        List<BlockPos> layer = new ArrayList<>(List.of(start.immutable()));
+        Set<BlockPos> visited = new HashSet<>(layer);
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(layer);
+
+        while (!queue.isEmpty() && layer.size() < MAX_LAYER_SIZE) {
+            BlockPos pos = queue.poll();
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if (direction.getAxis() != facing.getAxis() && visited.add(next) && WaterSpoutBlock.isSpoutFacing(worldAccessor, next, facing)) {
+                    layer.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return layer;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !newState.is(this)) {
+            Direction facing = state.getValue(FACING);
+
+            if (level instanceof ServerLevel serverLevel)
+                WaterSpoutBlock.splash(serverLevel, pos);
+
+            WarpPipeBlockEntity pipeBE = WaterSpoutBlock.getSourcePipe(level, pos.relative(facing.getOpposite()), facing);
+            boolean isAboveSpoutHeight = pipeBE != null && pos.distManhattan(pipeBE.getBlockPos()) > pipeBE.getSpoutHeight();
+
+            for (Direction direction : Direction.values()) {
+                BlockPos neighborPos = pos.relative(direction);
+                if (!isAboveSpoutHeight && direction.getAxis() != facing.getAxis()
+                        && WaterSpoutBlock.isSpoutFacing(level, neighborPos, facing))
+                    level.removeBlock(neighborPos, false);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    private static void splash(ServerLevel level, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(pos);
+
+        for (int i = 0; i < SPLASH_PARTICLES; i++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double x = Math.cos(angle);
+            double z = Math.sin(angle);
+            double y = center.y + (level.random.nextDouble() - 0.5) * 0.8;
+
+            level.sendParticles(ParticleTypes.SPLASH, center.x + x * 0.4, y, center.z + z * 0.4, 0, x, 0.0, z, SPLASH_SPEED);
+        }
     }
 
     public static void repeatColumn(LevelAccessor worldAccessor, BlockPos pos, BlockState sourceState, Direction facing, int spoutHeight) {
@@ -302,8 +359,9 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
             // Used 4 - 1 since this somehow places one more block than intended
             while (WaterSpoutBlock.canExistIn(worldAccessor, mutablePos, facing) && initialDistance < spoutHeight - 1) {
                 pipeColumnState = WaterSpoutBlock.setBlockState(pipeColumnState, worldAccessor, mutablePos, facing);
+                BlockState newState = WaterSpoutBlock.keepExistingConnections(pipeColumnState, worldAccessor, mutablePos);
 
-                if (!worldAccessor.setBlock(mutablePos, WaterSpoutBlock.keepExistingConnections(pipeColumnState, worldAccessor, mutablePos), 2)) {
+                if (!worldAccessor.getBlockState(mutablePos).equals(newState) && !worldAccessor.setBlock(mutablePos, newState, 2)) {
                     return;
                 }
                 mutablePos.move(facing);
@@ -315,6 +373,18 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
     @NotNull
     @Override
     public ItemStack pickupBlock(@Nullable Player player, LevelAccessor worldAccessor, BlockPos pos, BlockState state) {
+        if (ConfigRegistry.WATER_SPOUTS_BUCKETABLE.get()) {
+            boolean isSourceConsumed = false;
+            for (BlockPos layerPos : WaterSpoutBlock.getConnectedLayer(worldAccessor, pos, state.getValue(FACING))) {
+                if (WaterSpoutBlock.getSourcePipe(worldAccessor, layerPos, state.getValue(FACING)) instanceof WarpPipeBlockEntity pipeBlockEntity) {
+                    pipeBlockEntity.setSpoutBucketed(true);
+                    if (!isSourceConsumed)
+                        isSourceConsumed = pipeBlockEntity.consumeSpoutWaterSource();
+                }
+                if (!layerPos.equals(pos))
+                    worldAccessor.setBlock(layerPos, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
         if (ConfigRegistry.WATER_SPOUTS_BUCKETABLE.get() && player != null
                 && player.getItemInHand(player.getUsedItemHand()).getItem() instanceof BucketItem) {
             worldAccessor.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
@@ -610,5 +680,13 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
             return false;
         BlockState state = worldAccessor.getBlockState(pos);
         return state.is(BlockRegistry.WATER_SPOUT.get()) && state.getValue(FACING) == facing;
+    }
+
+    @Nullable
+    public static WarpPipeBlockEntity getSourcePipe(LevelAccessor worldAccessor, BlockPos pos, Direction facing) {
+        BlockPos.MutableBlockPos mutablePos = pos.mutable();
+        for (int i = 0; i < MAX_LAYER_SIZE && WaterSpoutBlock.isSpoutFacing(worldAccessor, mutablePos, facing); i++)
+            mutablePos.move(facing.getOpposite());
+        return worldAccessor.getBlockEntity(mutablePos) instanceof WarpPipeBlockEntity pipeBlockEntity ? pipeBlockEntity : null;
     }
 }

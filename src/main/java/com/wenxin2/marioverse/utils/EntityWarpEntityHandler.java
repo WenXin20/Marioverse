@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.utils;
 
+import com.wenxin2.marioverse.blocks.WarpPipeBlock;
 import com.wenxin2.marioverse.blocks.entities.BaseWarpBlockEntity;
 import com.wenxin2.marioverse.entities.WarpLinkableEntity;
 import com.wenxin2.marioverse.integration.CompatRegistry;
@@ -105,11 +106,18 @@ public interface EntityWarpEntityHandler {
                 xpDestination = warpLinkableEntity.mv$getDestinationPos();
 
             Vec3 enteredPos = warpLinkableEntity instanceof Entity enteredWarp ? enteredWarp.position() : entity.position();
+            if (WarpLinkPathing.isAccidentalWarp(entity, BlockPos.containing(enteredPos), xpDestination))
+                return;
+            if (xpDestination != null && !WarpPipeBlock.arePipesConnected(world, BlockPos.containing(enteredPos), xpDestination)) {
+                if (entity instanceof Player player)
+                    BlockWarpEntityHandler.displayPipesNotConnectedMessage(player, world, BlockPos.containing(enteredPos), xpDestination);
+                return;
+            }
             boolean isWarpPainting = EntityWarpEntityHandler.isWarpPainting(warpLinkableEntity);
-            WarpCost.Cost warpCost = WarpCost.getEntityCost(world, BlockPos.containing(enteredPos), xpDestination, isWarpPainting);
+            WarpPrice.Price warpPrice = WarpPrice.getEntityPrice(world, BlockPos.containing(enteredPos), xpDestination, isWarpPainting);
             Vec3 startPos = entity.position();
 
-            if (!WarpCost.canAfford(entity, warpCost))
+            if (!WarpPrice.canAfford(entity, warpPrice))
                 return;
 
             if (warpEntity != null) {
@@ -241,7 +249,7 @@ public interface EntityWarpEntityHandler {
                 }
             }
 
-            WarpCost.chargeIfWarped(entity, startPos, warpCost);
+            WarpPrice.chargeIfWarped(entity, startPos, warpPrice);
 
             if (!entity.position().equals(startPos)) {
                 if (warpLinkableEntity instanceof Entity enteredWarp)

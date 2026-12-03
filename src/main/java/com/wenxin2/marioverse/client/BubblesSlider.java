@@ -3,10 +3,8 @@ package com.wenxin2.marioverse.client;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class BubblesSlider extends TexturedSlider {
     private final BooleanSupplier waxed;
@@ -33,24 +31,9 @@ public class BubblesSlider extends TexturedSlider {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
-    {
-        final Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-
-        guiGraphics.blitWithBorder(SLIDER_LOCATION, this.getX(), this.getY(), 0, getTextureY(), this.width, this.height,
-                200, 24, 2, 3, 2, 2);
-
-        if (player != null && requiresCreativeBubbles(player))
-            guiGraphics.blitWithBorder(SLIDER_LOCATION, this.getX() + (int)(this.value * (double)(this.width - 12)), this.getY(),
-                    0, 96, 12, this.height, 200, 24 , 2, 3, 3, 3);
-        else if (player != null && waxDisablesBubbles())
-            guiGraphics.blitWithBorder(SLIDER_LOCATION, this.getX() + (int)(this.value * (double)(this.width - 12)), this.getY(),
-                    0, 96, 12, this.height, 200, 24 , 2, 3, 3, 3);
-        else guiGraphics.blitWithBorder(SLIDER_LOCATION, this.getX() + (int)(this.value * (double)(this.width - 12)), this.getY(),
-                0, getHandleTextureY(), 12, this.height, 200, 24 , 2, 3, 3, 3);
-
-        renderScrollingString(guiGraphics, minecraft.font, 2, getFGColor() | Mth.ceil(this.alpha * 255.0F) << 24);
+    public boolean isLocked() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && (this.requiresCreativeBubbles(player) || this.waxDisablesBubbles());
     }
 
     public boolean requiresCreativeBubbles(LocalPlayer player) {

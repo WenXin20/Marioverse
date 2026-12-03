@@ -1,20 +1,22 @@
 package com.wenxin2.marioverse.entities;
 
+import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.particles.EntityShatterParticleOption;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
-import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -43,6 +45,7 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 public class KoopaShellEntity extends ShellEntity {
     private static final EntityDataAccessor<Byte> DATA_IS_HIDING = SynchedEntityData.defineId(KoopaShellEntity.class, EntityDataSerializers.BYTE);
     public static final RawAnimation EMERGE = RawAnimation.begin().thenPlayAndHold("move.emerge");
+    private static final int EMERGE_TICKS = 60;
 
     private int hideTicks = -1;
     public int emergeAnimationTicks = -1;
@@ -99,13 +102,16 @@ public class KoopaShellEntity extends ShellEntity {
         if (emergeAnimationTicks > 0)
             emergeAnimationTicks--;
 
+        if (!this.level().isClientSide && emergeAnimationTicks == EMERGE_TICKS / 2 && this.isHeld())
+            this.releaseHold();
+
         if (!this.level().isClientSide && emergeAnimationTicks == 1)
             this.spawnKoopaTroopa();
 
-        if (hideTicks == 0 && emergeAnimationTicks == 0 && !this.isHeld() && !this.isMovingShell()
-                && this.getDeltaMovement().horizontalDistance() == 0 && (this.onGround() || this.isInWaterOrBubble())) {
+        if (hideTicks == 0 && emergeAnimationTicks == 0 && !this.isMovingShell() && (this.isHeld()
+                || (this.getDeltaMovement().horizontalDistance() == 0 && (this.onGround() || this.isInWaterOrBubble())))) {
             this.triggerAnim("emerge_controller", "emerge");
-            this.emergeAnimationTicks = 60;
+            this.emergeAnimationTicks = EMERGE_TICKS;
         }
     }
 
@@ -118,11 +124,6 @@ public class KoopaShellEntity extends ShellEntity {
     @Override
     public boolean isEmptyShell() {
         return this.hideTicks < 0;
-    }
-
-    @Override
-    public boolean canStayHeld() {
-        return this.hideTicks != 0;
     }
 
     @Override
@@ -142,14 +143,31 @@ public class KoopaShellEntity extends ShellEntity {
         if (this.isEmptyShell())
             return;
 
+        if (this.emergeAnimationTicks > 0)
+            this.stopTriggeredAnim("emerge_controller", "emerge");
+
         this.hideTicks = this.getHideDuration();
         this.emergeAnimationTicks = 0;
     }
 
     @NotNull
     @Override
-    public SimpleParticleType getShatterParticle() {
-        return ParticleRegistry.GREEN_KOOPA_SHELL_SHATTER.get();
+    public ParticleOptions getShatterParticle() {
+        String crackiness = switch (this.getCrackiness()) {
+            case LOW -> "_crackiness_low";
+            case MEDIUM -> "_crackiness_medium";
+            case HIGH -> "_crackiness_high";
+            default -> "";
+        };
+
+        return new EntityShatterParticleOption(
+                ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "geo/entity/koopa_shell/koopa_shell.geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID,
+                        "textures/entity/koopa_troopa/" + this.getShellTextureName() + crackiness + ".png"), "shell");
+    }
+
+    public String getShellTextureName() {
+        return "green_koopa_troopa";
     }
 
     @Override
@@ -176,6 +194,9 @@ public class KoopaShellEntity extends ShellEntity {
     }
 
     private void spawnKoopaTroopa() {
+        if (this.isHeld())
+            this.releaseHold();
+
         KoopaTroopaEntity troopa = this.getKoopaTroopaEntity();
 
         troopa.setBounceCount(this.getBounceCount());
@@ -184,7 +205,6 @@ public class KoopaShellEntity extends ShellEntity {
         troopa.setXRot(this.getXRot());
         troopa.yBodyRot = this.yBodyRot;
         troopa.setYHeadRot(this.getYHeadRot());
-        troopa.setHealth(this.getHealth());
         troopa.setNoAi(this.isNoAi());
 
         troopa.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM));
@@ -194,6 +214,13 @@ public class KoopaShellEntity extends ShellEntity {
         troopa.setData(DataAttachmentRegistry.HAS_MINI_MUSHROOM, this.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM));
         troopa.setData(DataAttachmentRegistry.HAS_SUPER_STAR, this.getData(DataAttachmentRegistry.HAS_SUPER_STAR));
         troopa.setData(DataAttachmentRegistry.SUPER_STAR_DURATION, this.getData(DataAttachmentRegistry.SUPER_STAR_DURATION));
+        if (this.hasData(DataAttachmentRegistry.FIRE_FLOWER_DURATION))
+            troopa.setData(DataAttachmentRegistry.FIRE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.FIRE_FLOWER_DURATION));
+        if (this.hasData(DataAttachmentRegistry.ICE_FLOWER_DURATION))
+            troopa.setData(DataAttachmentRegistry.ICE_FLOWER_DURATION, this.getData(DataAttachmentRegistry.ICE_FLOWER_DURATION));
+        if (this.hasData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION))
+            troopa.setData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION, this.getData(DataAttachmentRegistry.MEGA_MUSHROOM_DURATION));
+        troopa.setData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME, this.getData(DataAttachmentRegistry.PLAYED_MEGA_MUSHROOM_THEME));
 
         this.copyAttributeWithModifiers(troopa, Attributes.MAX_HEALTH);
         this.copyAttributeWithModifiers(troopa, Attributes.SAFE_FALL_DISTANCE);
@@ -201,6 +228,8 @@ public class KoopaShellEntity extends ShellEntity {
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.EYE_HEIGHT_SCALE);
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.HEIGHT_SCALE);
         this.copyAttributeWithModifiers(troopa, AttributesRegistry.WIDTH_SCALE);
+        this.copyAttributeWithModifiers(troopa, Attributes.STEP_HEIGHT);
+        troopa.setHealth(this.getHealth());
 
         for (EquipmentSlot slot : EquipmentSlot.values())
             troopa.setItemSlot(slot, this.getItemBySlot(slot).copy());

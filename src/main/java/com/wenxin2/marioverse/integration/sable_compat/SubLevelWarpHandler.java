@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.integration.sable_compat;
 
+import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.blocks.WarpDoorBlock;
 import com.wenxin2.marioverse.blocks.WarpPipeBlock;
 import com.wenxin2.marioverse.blocks.entities.BaseWarpBlockEntity;
@@ -10,7 +11,7 @@ import com.wenxin2.marioverse.integration.fast_paintings_compat.PaintingBlockWar
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.utils.PaintingRipples;
-import com.wenxin2.marioverse.utils.WarpCost;
+import com.wenxin2.marioverse.utils.WarpPrice;
 import com.wenxin2.marioverse.utils.WarpLinkParticles;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
@@ -142,15 +143,15 @@ public class SubLevelWarpHandler {
                 continue;
 
             List<Player> passengers = SubLevelWarpHandler.getPassengers(level, bounds);
-            WarpCost.Cost warpCost = WarpCost.getBlockCost(entrance.center().distanceTo(exit.center()), state);
+            WarpPrice.Price warpPrice = WarpPrice.getBlockPrice(entrance.center().distanceTo(exit.center()), state);
 
-            if (!WarpCost.canAfford(passengers, warpCost))
+            if (!WarpPrice.canAfford(passengers, warpPrice))
                 continue;
 
             if (!SubLevelWarpHandler.warp(sub, entrance, motion, exit))
                 continue;
 
-            WarpCost.charge(passengers, warpCost);
+            WarpPrice.charge(passengers, warpPrice);
             PENDING_LOADS.remove(sub.getUniqueId());
             WarpLinkParticles.spawnWarpTransition(level, pos, state, exit.pos(), level.getBlockState(exit.pos()));
             if (FastPaintingsProvider.isLoaded() && warpBE.hasWarpEntityTarget())
@@ -217,12 +218,12 @@ public class SubLevelWarpHandler {
     private static boolean warpThroughPainting(ServerLevel level, ServerSubLevel sub, AABB bounds, WarpPoint entrance, EntryMotion motion,
                                                PaintingDestination destination) {
         List<Player> passengers = SubLevelWarpHandler.getPassengers(level, bounds);
-        WarpCost.Cost warpCost = WarpCost.getEntityCost(entrance.center().distanceTo(destination.point().center()), true);
+        WarpPrice.Price warpPrice = WarpPrice.getEntityPrice(entrance.center().distanceTo(destination.point().center()), true);
 
-        if (!WarpCost.canAfford(passengers, warpCost) || !SubLevelWarpHandler.warp(sub, entrance, motion, destination.point()))
+        if (!WarpPrice.canAfford(passengers, warpPrice) || !SubLevelWarpHandler.warp(sub, entrance, motion, destination.point()))
             return false;
 
-        WarpCost.charge(passengers, warpCost);
+        WarpPrice.charge(passengers, warpPrice);
         PaintingRipples.sendRipple(destination.entity());
         PaintingRipples.sendBlockRipple(destination.painting());
         WARP_COOLDOWNS.put(sub.getUniqueId(), level.getGameTime() + ConfigRegistry.WARP_PAINTING_COOLDOWN.get());
@@ -300,7 +301,8 @@ public class SubLevelWarpHandler {
         }
 
         if (destination == null || !(level.getBlockEntity(destination) instanceof BaseWarpBlockEntity)
-                || SubLevelWarpHandler.isOnSubLevel(level, destination, sub))
+                || SubLevelWarpHandler.isOnSubLevel(level, destination, sub)
+                || !WarpPipeBlock.arePipesConnected(level, warpBE.getBlockPos(), destination))
             return null;
         return SubLevelWarpHandler.getBlockWarpPoint(level, destination, level.getBlockState(destination), false);
     }
@@ -311,11 +313,12 @@ public class SubLevelWarpHandler {
         Vec3 center = Vec3.atCenterOf(pos);
 
         if (state.getBlock() instanceof WarpPipeBlock) {
-            if (requireEntrance && (!state.getValue(WarpPipeBlock.ENTRANCE) || state.getValue(WarpPipeBlock.CLOSED)))
+            if (requireEntrance && (!state.getValue(WarpPipeBlock.ENTRANCE) || state.getValue(WarpPipeBlock.CLOSED)
+                    || ClearWarpPipeBlock.isTeleportDisabled(state)))
                 return null;
             facing = state.getValue(WarpPipeBlock.FACING);
             if (!requireEntrance) {
-                List<BlockPos> entranceGroup = WarpPipeBlock.getEntranceGroup(level, pos, state);
+                List<BlockPos> entranceGroup = WarpPipeBlock.getWarpFaceGroup(level, pos, state);
                 Vec3 groupCorner = WarpPipeBlock.getEntranceGroupCorner(pos, entranceGroup);
                 center = new Vec3(groupCorner.x + 0.5, center.y, groupCorner.z + 0.5);
             }

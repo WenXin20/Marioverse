@@ -1,14 +1,66 @@
 ## Update 1.12.3
-- Added the ability for water spouts to face any direction
-- Added the ability to pickup shells and throw shells 
+- Changed water spouts to face any direction
+- Improved the scaling system
+- Added a shader glow when shrinking/growing
+- Added a shader to the base of checkpoint flags
+- Added a waving shader to checkpoint flags and goal poles.
+  - Waving is stronger during rain & thunderstorms with randomized strength
+  - Optional compat for Weather2, Protomanly's Weather, & Simple Clouds
+    - Flags blow in the direction of wind & react to the wind speed
+  - Configurable
+- Revamped the Warp Pipe gui
+  - Added a Warp Pipe tab
+    - Close Pipe & Rename Pipe buttons
+    - A checkbox to require connected pipes to warp
+    - An item or xp price can now be set per pipe for the player to charge.
+  - Added a Waterworks tab
+    - Water Spouts and Underwater Bubbles buttons and sliders
+    - Added a checkbox for water spouts to require a water source at an opposite entrance of a connected pipe
+  - Added a Payments tab
+    - Added a button to transfer the owner, or add/remove additional owners
+    - Collect payments from the payments tab, or void any payments
+    - Added a checkbox to enable automation of payments with hoppers/pipes
+    - Only the pipe owner can change the price and collect payments
+  - Added configs to override the above
+  - If both payments tab and warp prices are disabled in the config, the old gui is used
+- Added the ability to pickup and throw ice cubes up to 3 blocks wide. Configurable
+- Added the ability to pickup and throw large snowballs
+- Added the ability to pickup and throw shells
   - The koopa will wake up and attack if held too long
-  - Shift-right-click to place the shell down to reset the wake up timer
+  - Shift-right-click to place the shell down to reset the wake-up timer
   - Shells can be pickup as an item only if the koopa is killed
+  - Dry Bones' shell can now be thrown too but will still try to reassemble to attack you
+- Added a config option to require pipes be connected to the destination pipe to teleport.
+  - Disabled by default
+  - Pipes connected to the destination pipe must be the same color
+  - Pipe Junction blocks can be used to change the color of the pipes connected
+- Added a config to require water near a connected pipe for water spouts to place. Default false.
+- Added a config to disable teleporting using clear pipes
+- Added checkmark boxes to the pipe gui to enable the above.
+  - Waxing prevents changing it
+  - The config still overrides this
 - Added the damage type tag `cannot_remove_power_up`. 
   - Includes fall damage by default
 - Added the ability for Splunkin Carved Pumpkins & Splunkin O'Lanterns to make Snow Golems & Iron Golems
   - Added the block tag `golem_heads` for easy configuration
+- Added a hand renderer for costumes
 - Improved koopa shell bouncing
+- Improved shell and large snowball animations
+- Improved pathfinding through warp blocks & paintings
+- Improved ice cubes with particles and cracks when hit with a pickaxe
+- Fixed linking 2x2 clear pipes
+- Fixed structure files using old warp pipe states
+- Fixed costumes having a missing texture with modded trim materials 
+- Fixed shells not dropping any loot when it shatters
+- Fixed thrown shells not entering clear pipes
+- Fixed gui backgrounds being too dark
+- Fixed pipe gui sliders not working with scrolling and click-dragging
+- Fixed keybinds added by mods closing guis
+- Fixed incorrect scaling when crouching/swimming
+- Fixed shrinking not having a smooth animation
+- Fixed pokeys not obtaining power ups correctly if enabled by tags or configs
+- Fixed pokeys not freezing correctly
+- Fixed ice balls & fireballs spawning in the ground when small
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

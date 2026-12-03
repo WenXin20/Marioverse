@@ -8,6 +8,8 @@ import com.wenxin2.marioverse.blocks.QuestionBlock;
 import com.wenxin2.marioverse.blocks.SmashableBrickBlock;
 import com.wenxin2.marioverse.blocks.StorageBrickBlock;
 import com.wenxin2.marioverse.blocks.entities.QuestionBlockEntity;
+import com.wenxin2.marioverse.entities.DryBonesPartEntity;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.items.MaleCostumeItem;
 import com.wenxin2.marioverse.items.MegaMushroomItem;
@@ -19,16 +21,15 @@ import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.EntityResizing;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -41,7 +42,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -66,9 +66,6 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public class TickEventHandlers {
     private static final int HIT_COOLDOWN_TICKS = 5;
     private static final int HIT_MAP_PRUNE_THRESHOLD = 64;
-    private static double currentEyeHeightScale = 1.0;
-    private static double currentHeightScale = 1.0;
-    private static double currentWidthScale = 1.0;
 
     @SubscribeEvent
     public static void preEntityTick(EntityTickEvent.Pre event) {
@@ -179,9 +176,7 @@ public class TickEventHandlers {
             AbilityBlock.setAirborneDuration(livingEntity);
 
             if (!level.isClientSide) {
-                TickEventHandlers.megaMushroomScale(livingEntity);
-                TickEventHandlers.miniMushroomScale(livingEntity);
-                TickEventHandlers.superMushroomScale(livingEntity);
+                EntityResizing.updatePowerUpScale(livingEntity);
 
                 if (livingEntity instanceof Mob mob)
                     ClearWarpPipeBlock.restoreShrunkMob(mob);
@@ -263,7 +258,9 @@ public class TickEventHandlers {
     }
 
     private static void collideWithBlocks(Level level, Entity entity) {
-        if (level.isClientSide || entity.isSpectator() || entity instanceof AbstractWindCharge)
+        if (level.isClientSide || entity.isSpectator() || entity instanceof AbstractWindCharge
+                || (entity instanceof DryBonesPartEntity part && !part.isThrown())
+                || (entity instanceof HoldableEntity holdable && holdable.isHeld()))
             return;
 
         EntityType<?> type = entity.getType();
@@ -348,6 +345,9 @@ public class TickEventHandlers {
                     if (!(attackingEntity instanceof LivingEntity livingEntity))
                         return;
                     if (!(collidedEntity instanceof LivingEntity collidedLivingEntity))
+                        continue;
+                    if (collidedEntity instanceof HoldableEntity holdable
+                            && (holdable.isHeld() || holdable.isThrownBy(attackingEntity)))
                         continue;
                     if (attackingEntity.getData(DataAttachmentRegistry.ATTACK_COOLDOWN) > 0)
                         return;
@@ -501,158 +501,6 @@ public class TickEventHandlers {
                 }
             }
         }
-    }
-
-    public static void megaMushroomScale(LivingEntity entity) {
-        boolean hasMegaMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MEGA_MUSHROOM);
-        boolean hasMiniMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MINI_MUSHROOM);
-        boolean hasSuperMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM);
-
-        boolean shouldScale = hasMegaMushroom;
-        boolean shouldReset = !hasMegaMushroom && !hasMiniMushroom && hasSuperMushroom;
-        if (!shouldScale && !shouldReset)
-            return;
-
-        AttributeInstance eyeHeightScale = entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE);
-        AttributeInstance heightScale = entity.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-        AttributeInstance widthScale = entity.getAttribute(AttributesRegistry.WIDTH_SCALE);
-        float scalingSpeed = 0.1F;
-
-        double targetEyeHeightScale = hasMegaMushroom ? ConfigRegistry.MEGA_MUSHROOM_HEIGHT_SCALE.get() : 1.0D;
-        double targetHeightScale = hasMegaMushroom ? ConfigRegistry.MEGA_MUSHROOM_HEIGHT_SCALE.get() : 1.0D;
-        double targetWidthScale = hasMegaMushroom ? ConfigRegistry.MEGA_MUSHROOM_WIDTH_SCALE.get() : 1.0D;
-
-        TickEventHandlers.updateScale(entity, AttributesRegistry.DAMAGED_SCALE, shouldScale, targetHeightScale, targetWidthScale, eyeHeightScale,
-                targetEyeHeightScale, scalingSpeed, heightScale, widthScale, shouldReset);
-    }
-
-    public static void miniMushroomScale(LivingEntity entity) {
-        boolean hasMiniMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MINI_MUSHROOM);
-        boolean hasSuperMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM);
-
-        boolean shouldScale = !hasSuperMushroom && hasMiniMushroom;
-        boolean shouldReset = hasSuperMushroom && !hasMiniMushroom;
-        if (!shouldScale && !shouldReset)
-            return;
-
-        AttributeInstance eyeHeightScale = entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE);
-        AttributeInstance heightScale = entity.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-        AttributeInstance widthScale = entity.getAttribute(AttributesRegistry.WIDTH_SCALE);
-        float scalingSpeed = 0.1F;
-
-        double targetEyeHeightScale = hasMiniMushroom ? ConfigRegistry.MINI_MUSHROOM_HEIGHT_SCALE.get()
-                : hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_HEIGHT_SCALE.get();
-        double targetHeightScale = hasMiniMushroom ? ConfigRegistry.MINI_MUSHROOM_HEIGHT_SCALE.get()
-                : hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_HEIGHT_SCALE.get();
-        double targetWidthScale = hasMiniMushroom ? ConfigRegistry.MINI_MUSHROOM_WIDTH_SCALE.get()
-                : hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_WIDTH_SCALE.get();
-
-        TickEventHandlers.updateScale(entity, AttributesRegistry.DAMAGED_SCALE, shouldScale, targetHeightScale, targetWidthScale, eyeHeightScale,
-                targetEyeHeightScale, scalingSpeed, heightScale, widthScale, shouldReset);
-    }
-
-    public static void superMushroomScale(LivingEntity entity) {
-        boolean hasMegaMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MEGA_MUSHROOM);
-        boolean hasMiniMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_MINI_MUSHROOM);
-        if (hasMegaMushroom || hasMiniMushroom)
-            return;
-
-        Level world = entity.level();
-        boolean hasSuperMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM);
-        boolean hasSuperMushroomOverride = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM_OVERRIDE);
-        boolean isPlayer = entity instanceof Player;
-        GameRules.Key<GameRules.BooleanValue> shrinkRule = isPlayer
-                ? Marioverse.DAMAGE_SHRINKS_PLAYERS : Marioverse.DAMAGE_SHRINKS_ALL_MOBS;
-
-        boolean shouldScale = false;
-        boolean shouldReset = false;
-
-        if (hasSuperMushroomOverride) {
-            shouldScale = !hasSuperMushroom && !entity.getType().is(TagRegistry.DAMAGE_CANNOT_SHRINK);
-            shouldReset = hasSuperMushroom;
-        } else if (world.getGameRules().getBoolean(shrinkRule)) {
-            float health = entity.getHealth();
-            double thresholdHealth = isPlayer ? ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get()
-                    : entity.getMaxHealth() * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get();
-
-            if (hasSuperMushroom)
-                shouldReset = health > thresholdHealth;
-            else shouldScale = health <= thresholdHealth && !entity.getType().is(TagRegistry.DAMAGE_CANNOT_SHRINK);
-        }
-
-        if (!shouldScale && !shouldReset)
-            return;
-
-        AttributeInstance eyeHeightScale = entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE);
-        AttributeInstance heightScale = entity.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-        AttributeInstance widthScale = entity.getAttribute(AttributesRegistry.WIDTH_SCALE);
-        float scalingSpeed = 0.1F;
-
-        double targetEyeHeightScale = hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_HEIGHT_SCALE.get();
-        double targetHeightScale = hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_HEIGHT_SCALE.get();
-        double targetWidthScale = hasSuperMushroom ? 1.0D : ConfigRegistry.SHRINK_WIDTH_SCALE.get();
-
-        TickEventHandlers.updateScale(entity, AttributesRegistry.DAMAGED_SCALE, shouldScale, targetHeightScale, targetWidthScale, eyeHeightScale,
-                targetEyeHeightScale, scalingSpeed, heightScale, widthScale, shouldReset);
-    }
-
-    public static void updateScale(LivingEntity entity, ResourceLocation modifierID, boolean shouldScale, double targetHeightScale, double targetWidthScale,
-                                   AttributeInstance eyeHeightScale, double targetEyeHeightScale, float scalingSpeed,
-                                   AttributeInstance heightScale, AttributeInstance widthScale, boolean shouldReset) {
-        double currentHeight = TickEventHandlers.modifierScale(heightScale, modifierID);
-        double currentWidth = TickEventHandlers.modifierScale(widthScale, modifierID);
-
-        if (shouldScale && (Math.abs(currentHeight - targetHeightScale) > 1e-4 || Math.abs(currentWidth - targetWidthScale) > 1e-4)) {
-            if (entity.getLastDamageSource() != null && entity.isDamageSourceBlocked(entity.getLastDamageSource()))
-                return;
-            TickEventHandlers.scale(eyeHeightScale, modifierID, targetEyeHeightScale, scalingSpeed, v -> {});
-            TickEventHandlers.scale(heightScale, modifierID, targetHeightScale, scalingSpeed, v -> {});
-            TickEventHandlers.scale(widthScale, modifierID, targetWidthScale, scalingSpeed, v -> {});
-        }
-
-        if (shouldReset && (Math.abs(currentHeight - targetHeightScale) > 1e-4 || Math.abs(currentWidth - targetWidthScale) > 1e-4)) {
-            if (TickEventHandlers.modifierScale(eyeHeightScale, modifierID) != 1.0D)
-                TickEventHandlers.scale(eyeHeightScale, modifierID, targetEyeHeightScale, scalingSpeed, v -> {});
-
-            if (TickEventHandlers.modifierScale(heightScale, modifierID) != 1.0D)
-                TickEventHandlers.scale(heightScale, modifierID, targetHeightScale, scalingSpeed, v -> {});
-
-            if (TickEventHandlers.modifierScale(widthScale, modifierID) != 1.0D)
-                TickEventHandlers.scale(widthScale, modifierID, targetWidthScale, scalingSpeed, v -> {});
-        }
-    }
-
-    private static void scale(AttributeInstance scaleAttribute, ResourceLocation modifierID, double targetScale,
-                              float scalingSpeed, Consumer<Double> setter) {
-        if (scaleAttribute != null) {
-            AttributeModifier existing = scaleAttribute.getModifier(modifierID);
-            double modifierScale = existing != null ? existing.amount() + 1.0D : 1.0D;
-            double lerpedScale = Mth.lerp(scalingSpeed, modifierScale, targetScale);
-            double modifierAmount = lerpedScale - 1.0D;
-
-            if (Math.abs(modifierScale - targetScale) < 0.0001)
-                lerpedScale = targetScale;
-
-            if (existing != null && (Math.abs(modifierAmount) < 0.001 || targetScale == 1.0D))
-                scaleAttribute.removeModifier(modifierID);
-
-            if (lerpedScale != targetScale) {
-                scaleAttribute.removeModifier(modifierID);
-                scaleAttribute.addPermanentModifier(new AttributeModifier(modifierID, modifierAmount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-
-                if (Math.abs(modifierScale - targetScale) < 0.01)
-                    setter.accept(targetScale);
-                else setter.accept(lerpedScale);
-            }
-        }
-    }
-
-    private static double modifierScale(AttributeInstance attribute, ResourceLocation modifierId) {
-        if (attribute == null)
-            return 1.0D;
-
-        AttributeModifier modifier = attribute.getModifier(modifierId);
-        return modifier != null ? modifier.amount() + 1.0D : 1.0D;
     }
 
     private static void hitBlocksFromBelow(Level level, Entity entity, AABB hitBox, long currentTick, float pitch) {

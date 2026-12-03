@@ -53,7 +53,7 @@ public class FireballShootPacket {
 
         BouncingFireballProjectile fireball = new BouncingFireballProjectile(EntityRegistry.BOUNCING_FIREBALL.get(), level);
         fireball.setOwner(player);
-        fireball.setPos(player.getX(), player.getEyeY() - 0.5, player.getZ());
+        fireball.setPos(player.getX(), player.getEyeY() - Math.min(0.5, player.getEyeHeight() * 0.3), player.getZ());
         fireball.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.2F, 1.0F);
         level.playSound(null, player.blockPosition(), SoundRegistry.FIREBALL_THROWN.get(), soundSource, 1.0F, pitch);
 

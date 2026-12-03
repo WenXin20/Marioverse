@@ -4,6 +4,8 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.blocks.GoalPoleBlock;
 import com.wenxin2.marioverse.blocks.entities.GoalPoleBlockEntity;
 import com.wenxin2.marioverse.blocks.states.ColumnBlockStates;
+import com.wenxin2.marioverse.client.renderers.flags.FlagWave;
+import com.wenxin2.marioverse.client.renderers.flags.WavingFlagRenderer;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import java.util.Map;
 import java.util.Optional;
@@ -110,6 +112,12 @@ public class GoalPoleBlockModel extends GeoModel<GoalPoleBlockEntity> {
 
         Optional<GeoBone> poleBone = getBone("pole");
         poleBone.ifPresent(geoBone -> geoBone.setRotY((float) Math.toRadians(rotationDegrees)));
+
+        FlagWave wave = FlagWave.update(animatable, animatable.getBlockPos(), (float) Math.toRadians(rotationDegrees), animationState.getPartialTick());
+        if (wave != null) {
+            poleBone.ifPresent(geoBone -> geoBone.setRotY((float) Math.toRadians(rotationDegrees) + wave.turn()));
+            getBone(WavingFlagRenderer.FLAG_BONE).ifPresent(geoBone -> geoBone.setRotY(0.0F));
+        }
 
         boolean animated = GoalPoleBlockModel.usesAnimatedFlag(animatable);
         float partialTick = animationState.getPartialTick();

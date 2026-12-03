@@ -7,6 +7,8 @@ import com.wenxin2.marioverse.blocks.client.QuestionBlockScreen;
 import com.wenxin2.marioverse.blocks.client.WarpPipeScreen;
 import com.wenxin2.marioverse.blocks.entities.DisguisedBlockEntity;
 import com.wenxin2.marioverse.client.ArrowAtlas;
+import com.wenxin2.marioverse.client.TrimPaletteSpriteSource;
+import com.wenxin2.marioverse.client.particles.EntityShatterParticle;
 import com.wenxin2.marioverse.client.particles.GlowingSuspendedTownParticle;
 import com.wenxin2.marioverse.client.particles.GravityParticle;
 import com.wenxin2.marioverse.client.particles.LargeRewardParticle;
@@ -22,6 +24,7 @@ import com.wenxin2.marioverse.client.renderers.blocks.ArrowSignBlockEntityRender
 import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.GoalPoleBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.PottedPiranhaPlantBlockEntityRenderer;
@@ -111,6 +114,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -337,8 +341,15 @@ public class MarioverseClient {
     }
 
     @SubscribeEvent
+    private static void registerSpriteSourceTypes(final RegisterSpriteSourceTypesEvent event) {
+        event.register(ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "trim_palettes"), TrimPaletteSpriteSource.TYPE);
+    }
+
+    @SubscribeEvent
     private static void registerShaders(final RegisterShadersEvent event) {
         PaintingRippleRenderTypes.ripplingPaintingShader = null;
+        FlagRenderTypes.wavingFlagShader = null;
+        FlagRenderTypes.checkpointGlowShader = null;
 
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
@@ -346,6 +357,17 @@ public class MarioverseClient {
                     shader -> PaintingRippleRenderTypes.ripplingPaintingShader = shader);
         } catch (Exception exception) {
             Marioverse.LOGGER.error("Failed to load the rippling painting shader", exception);
+        }
+
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "waving_flag"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FlagRenderTypes.wavingFlagShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "checkpoint_glow"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FlagRenderTypes.checkpointGlowShader = shader);
+        } catch (Exception exception) {
+            Marioverse.LOGGER.error("Failed to load the flag shaders", exception);
         }
     }
 
@@ -446,13 +468,12 @@ public class MarioverseClient {
         event.registerSpriteSet(ParticleRegistry.COIN_GLINT.get(), GlowingSuspendedTownParticle.CoinGlintProvider::new);
         event.registerSpriteSet(ParticleRegistry.EXCELLENT.get(), LargeRewardParticle::new);
         event.registerSpriteSet(ParticleRegistry.FANTASTIC.get(), LargeRewardParticle::new);
+        event.registerSpecial(ParticleRegistry.ENTITY_SHATTER.get(), new EntityShatterParticle.Provider());
         event.registerSpriteSet(ParticleRegistry.FIRE_POWERED_UP.get(), GlowingSuspendedTownParticle.FireProvider::new);
         event.registerSpriteSet(ParticleRegistry.GLOWING_STAR.get(), GlowingSuspendedTownParticle.GlowingProvider::new);
-        event.registerSpriteSet(ParticleRegistry.GOLD_KOOPA_SHELL_SHATTER.get(), GravityParticle.BreakEntityProvider::new);
         event.registerSpriteSet(ParticleRegistry.GOLD_POLLEN.get(), PollenParticle.PollenProvider::new);
         event.registerSpriteSet(ParticleRegistry.GOOD.get(), RewardParticle::new);
         event.registerSpriteSet(ParticleRegistry.GREAT.get(), MediumRewardParticle::new);
-        event.registerSpriteSet(ParticleRegistry.GREEN_KOOPA_SHELL_SHATTER.get(), GravityParticle.BreakEntityProvider::new);
         event.registerSpriteSet(ParticleRegistry.ICE_CUBE_SHATTER.get(), GravityParticle.BreakEntityProvider::new);
         event.registerSpriteSet(ParticleRegistry.ICE_POWERED_UP.get(), GlowingSuspendedTownParticle.FireProvider::new);
         event.registerSpriteSet(ParticleRegistry.ICE_STAR.get(), GlowingSuspendedTownParticle.GlowingProvider::new);
@@ -460,7 +481,6 @@ public class MarioverseClient {
         event.registerSpriteSet(ParticleRegistry.ONE_UP.get(), RewardParticle::new);
         event.registerSpriteSet(ParticleRegistry.POWERED_UP.get(), GlowingSuspendedTownParticle.FireProvider::new);
         event.registerSpriteSet(ParticleRegistry.RAINBOW_GLINT.get(), SuperStarGlintParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.RED_KOOPA_SHELL_SHATTER.get(), GravityParticle.BreakEntityProvider::new);
         event.registerSpriteSet(ParticleRegistry.RED_STAR.get(), GlowingSuspendedTownParticle.CoinGlintProvider::new);
         event.registerSpriteSet(ParticleRegistry.SUPER.get(), MediumRewardParticle::new);
         event.registerSpriteSet(ParticleRegistry.SUSPENDED_FIRE.get(), GlowingSuspendedTownParticle.FireProvider::new);

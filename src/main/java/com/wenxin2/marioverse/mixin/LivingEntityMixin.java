@@ -23,6 +23,8 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.utils.BlockWarpEntityHandler;
 import com.wenxin2.marioverse.utils.EntityWarpEntityHandler;
 import com.wenxin2.marioverse.utils.AbilitiesHandler;
+import com.wenxin2.marioverse.utils.ResizableEntity;
+import com.wenxin2.marioverse.utils.ResizeState;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +54,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -80,18 +81,22 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity implements BlockWarpEntityHandler, EntityWarpEntityHandler, AbilitiesHandler {
+public abstract class LivingEntityMixin extends Entity implements BlockWarpEntityHandler, EntityWarpEntityHandler,
+        AbilitiesHandler, ResizableEntity {
     @Shadow public abstract void setSpeed(float speed);
     @Shadow public abstract void handleEntityEvent(byte entityEvent);
     @Shadow protected boolean jumping;
 
     @Unique private static final int MAX_PARTICLE_AMOUNT = 100;
-    @Unique protected float mv$appliedEyeHeightScale = 1.0F;
-    @Unique protected float mv$appliedHeightScale = 1.0F;
-    @Unique protected float mv$appliedWidthScale = 1.0F;
+    @Unique private final ResizeState mv$resizeState = new ResizeState();
 
     public LivingEntityMixin(EntityType<?> entityType, Level world) {
         super(entityType, world);
+    }
+
+    @Override
+    public ResizeState mv$getResizeState() {
+        return this.mv$resizeState;
     }
 
     @Override
@@ -156,23 +161,8 @@ public abstract class LivingEntityMixin extends Entity implements BlockWarpEntit
         if (entity.getData(DataAttachmentRegistry.HAS_DASH_MUSHROOM_BOOST))
             this.mv$boostEntityParticles(entity.getVehicle(), entity);
 
-        float f5 = this.mv$getEyeHeightScale();
-        if (f5 != this.mv$appliedEyeHeightScale) {
-            this.mv$appliedEyeHeightScale = f5;
+        if (this.mv$resizeState.tick(entity))
             entity.refreshDimensions();
-        }
-
-        float f6 = this.mv$getHeightScale();
-        if (f6 != this.mv$appliedHeightScale) {
-            this.mv$appliedHeightScale = f6;
-            entity.refreshDimensions();
-        }
-
-        float f7 = this.mv$getWidthScale();
-        if (f7 != this.mv$appliedWidthScale) {
-            this.mv$appliedWidthScale = f6;
-            entity.refreshDimensions();
-        }
     }
 
     @Unique
@@ -337,6 +327,11 @@ public abstract class LivingEntityMixin extends Entity implements BlockWarpEntit
         float heightScale = this.mv$getHeightScale();
         float widthScale = this.mv$getWidthScale();
 
+        if (mv$isHorizontalPose((LivingEntity) (Object) this, pose)) {
+            eyeScale = widthScale;
+            heightScale = widthScale;
+        }
+
         EntityAttachments originalAttachments = original.attachments();
         EntityAttachments.Builder builder = EntityAttachments.builder();
 
@@ -473,29 +468,23 @@ public abstract class LivingEntityMixin extends Entity implements BlockWarpEntit
     }
 
     @Unique
+    private static boolean mv$isHorizontalPose(LivingEntity entity, Pose pose) {
+        return entity instanceof Player && (pose == Pose.SWIMMING || pose == Pose.FALL_FLYING || pose == Pose.SPIN_ATTACK);
+    }
+
+    @Unique
     public float mv$getEyeHeightScale() {
-        LivingEntity entity = (LivingEntity) (Object) this;
-        AttributeMap attributemap = entity.getAttributes();
-        return attributemap == null ? 1.0F : this.mv$sanitizeScales((float) attributemap.getValue(AttributesRegistry.EYE_HEIGHT_SCALE));
+        return ResizeState.getEyeHeight((LivingEntity) (Object) this, 1.0F);
     }
 
     @Unique
     public float mv$getHeightScale() {
-        LivingEntity entity = (LivingEntity) (Object) this;
-        AttributeMap attributemap = entity.getAttributes();
-        return attributemap == null ? 1.0F : this.mv$sanitizeScales((float) attributemap.getValue(AttributesRegistry.HEIGHT_SCALE));
+        return ResizeState.getHeight((LivingEntity) (Object) this, 1.0F);
     }
 
     @Unique
     public float mv$getWidthScale() {
-        LivingEntity entity = (LivingEntity) (Object) this;
-        AttributeMap attributemap = entity.getAttributes();
-        return attributemap == null ? 1.0F : this.mv$sanitizeScales((float) attributemap.getValue(AttributesRegistry.WIDTH_SCALE));
-    }
-
-    @Unique
-    public float mv$sanitizeScales(float scale) {
-        return scale;
+        return ResizeState.getWidth((LivingEntity) (Object) this, 1.0F);
     }
 
     @Unique

@@ -7,9 +7,14 @@ import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
+import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.ResizableEntity;
+import com.wenxin2.marioverse.utils.ResizeState;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -48,7 +53,6 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -78,17 +82,35 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
+public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, TraceableEntity {
     private static final EntityDataAccessor<CompoundTag> FROZEN_DATA =
             SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final int THAW_WARNING_TICKS = 40;
+    private static final float MAX_MINI_CARRY_SIZE = 1.25F;
+    private static final float MIN_CRACK_STAGE = 3.0F;
+    private static final int MAX_PICKAXE_HITS = 10;
+    private static final float PICKAXE_HITS_PER_AREA = 1.0F;
+    private static final int MIN_PICKAXE_HITS = 2;
+    private static final float CUBE_PADDING = 1.55F;
+    private static final double HOLD_GAP = 0.05;
+    private static final double THROW_SPEED = 0.8;
+    private static final float PLAYER_WIDTH_PADDING = 2.55F;
+    private static final float TALL_HEIGHT_RATIO = 3.0F;
+    private static final float TALL_WIDTH_MULTIPLIER = 2.0F;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public Vec3 slidingMovement = new Vec3(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
     @Nullable private Entity cachedOwner;
     @Nullable private UUID ownerUUID;
     private CompoundTag frozenEntityData;
     private Entity displayEntity;
-    private boolean dimensionsInitialized = false;
+    @Nullable private Vec2 appliedSize;
     private boolean leftOwner;
+    private int holdTicks;
+    private boolean shatterOnLanding;
+    private boolean thrown;
     private float previousFallDistance = 0;
 
     public IceCubeEntity(EntityType<? extends IceCubeEntity> type, Level world) {
@@ -121,6 +143,9 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(FROZEN_DATA, new CompoundTag());
+        builder.define(DATA_HELD_SLOT, -1);
+        builder.define(DATA_HOLDER_ID, -1);
+        builder.define(DATA_CRACKS, 0);
     }
 
     @Override
@@ -130,7 +155,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             CompoundTag tag = this.entityData.get(FROZEN_DATA);
             if (!tag.isEmpty()) {
                 this.frozenEntityData = tag.copy();
-                this.refreshDimensions();
+                this.updateSize();
             }
         }
     }
@@ -145,11 +170,13 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             tag.putUUID("OwnerUUID", this.ownerUUID);
         if (this.leftOwner)
             tag.putBoolean("LeftOwner", true);
+        tag.putInt("Cracks", this.getCracks());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         this.leftOwner = tag.getBoolean("LeftOwner");
+        this.setCracks(tag.getInt("Cracks"));
 
         if (tag.contains("FrozenData", Tag.TAG_COMPOUND))
             this.entityData.set(FROZEN_DATA, tag.getCompound("FrozenData"));
@@ -160,6 +187,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             this.ownerUUID = tag.getUUID("OwnerUUID");
             this.cachedOwner = null;
         }
+        this.updateSize();
         this.reapplyPosition();
     }
 
@@ -179,6 +207,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public void tick() {
+        if (this.isHeld()) {
+            super.tick();
+            this.tickHolding();
+            return;
+        }
+
         List<Entity> entitiesOnTop = this.getEntitiesOnTop();
         Vec3 previousPosition = this.position();
         Vec3 previousVelocity = this.getDeltaMovement();
@@ -195,8 +229,11 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                 this.setEntityFrozenDuration(this.getEntityFrozenDuration() - 1);
         }
 
-        if (this.getEntityFrozenDuration() == 0)
+        if (this.getEntityFrozenDuration() == 0 || (this.shatterOnLanding && this.onGround()))
             this.shatterIceCube(this, false, false, false);
+
+        if (world.isClientSide)
+            this.spawnThawDrips();
 
         if (!this.onGround() && this.getTicksInAir() > 0)
             this.setTicksInAir(this.getTicksInAir() - 1);
@@ -204,11 +241,14 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
         if (this.getDeltaMovement().horizontalDistance() > 0.1 || movement.horizontalDistance() > 0.1)
             this.spawnSnowParticles();
 
-        if (this.getFrozenEntityData() != null && !this.dimensionsInitialized) {
-            float height = this.getFrozenEntityData().getFloat("Height") * 1.55F;
-            float width = this.getFrozenEntityData().getFloat("Width") * 1.55F;
-            this.setSize(width, height);
-            this.dimensionsInitialized = true;
+        this.updateSize();
+
+        if (this.thrown) {
+            this.resetFallDistance();
+            this.previousFallDistance = 0;
+
+            if (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005)
+                this.thrown = false;
         }
 
         if (!this.isOnSolidGround() && this.fallDistance > this.previousFallDistance)
@@ -244,7 +284,13 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
         ItemStack itemstack = player.getItemInHand(hand);
         if (itemstack.is(Items.NAME_TAG))
             return InteractionResult.PASS;
-        else return super.mobInteract(player, hand);
+
+        if (hand == InteractionHand.MAIN_HAND && this.canBePickedUpBy(player)) {
+            if (!this.level().isClientSide)
+                this.startHolding(player);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Nullable
@@ -278,12 +324,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
         if (this.level().isClientSide || this.isRemoved()) {
             return true;
-        } else if (this.isInvulnerableTo(source)) {
+        } else if (this.isInvulnerableTo(source) || (this.isHeld() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))) {
             return false;
         } else if (source.getDirectEntity() instanceof BouncingIceBallProjectile && this.getType().is(TagRegistry.ICE_BALL_IMMUNE)) {
             return false;
         } else if (source.getEntity() instanceof LivingEntity entity && entity.getMainHandItem().is(ItemTags.PICKAXES)) {
-            this.shatterIceCube(this, false, false, false);
+            this.hitWithPickaxe();
             return true;
         } else if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.shatterIceCube(null, false, false, false);
@@ -332,12 +378,18 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public boolean canBeCollidedWith() {
-        return true;
+        return !this.isHeld();
     }
 
     @Override
     public boolean isPushable() {
-        return true;
+        return !this.isHeld();
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (!this.isHeld())
+            super.travel(travelVector);
     }
 
     @Override
@@ -454,7 +506,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     @Override
     public boolean isPickable() {
-        return true;
+        return !this.isHeld();
     }
 
     @Override
@@ -492,13 +544,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     @NotNull
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        if (this.getFrozenEntityData() != null) {
-            float height = this.getFrozenEntityData().getFloat("Height") * 1.55F;
-            float width = this.getFrozenEntityData().getFloat("Width") * 1.55F;
-
-            return EntityDimensions.fixed(width, height);
-        }
-        return super.getDefaultDimensions(pose);
+        Vec2 size = this.getCubeSize(1.0F);
+        return EntityDimensions.scalable(size.x, size.y);
     }
 
     public void setOwner(@Nullable Entity entity) {
@@ -562,7 +609,6 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     public void setFrozenEntity(Entity entity, int ticksFrozen) {
         if (entity != null) {
-            float scale = 1.0F;
             float eyeHeightScale = 1.0F;
             float heightScale = 1.0F;
             float widthScale = 1.0F;
@@ -575,18 +621,9 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             this.frozenEntityData.putUUID("UUID", entity.getUUID());
 
             if (entity instanceof LivingEntity livingEntity) {
-                AttributeInstance scaleAttribute = livingEntity.getAttribute(Attributes.SCALE);
-                AttributeInstance eyeHeightScaleAttribute = livingEntity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE);
-                AttributeInstance heightScaleAttribute = livingEntity.getAttribute(AttributesRegistry.HEIGHT_SCALE);
-                AttributeInstance widthScaleAttribute = livingEntity.getAttribute(AttributesRegistry.WIDTH_SCALE);
-                if (scaleAttribute != null)
-                    scale = (float) scaleAttribute.getValue();
-                if (eyeHeightScaleAttribute != null)
-                    eyeHeightScale = (float) eyeHeightScaleAttribute.getValue();
-                if (heightScaleAttribute != null)
-                    heightScale = (float) heightScaleAttribute.getValue();
-                if (widthScaleAttribute != null)
-                    widthScale = (float) widthScaleAttribute.getValue();
+                eyeHeightScale = ResizeState.getEyeHeight(livingEntity, 1.0F);
+                heightScale = ResizeState.getHeight(livingEntity, 1.0F);
+                widthScale = ResizeState.getWidth(livingEntity, 1.0F);
 
                 this.copyAllAttributes(livingEntity);
                 this.setYBodyRot(livingEntity.yBodyRot);
@@ -610,40 +647,21 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                 this.getFrozenEntityData().putDouble("OffsetX", entity.getX() - frozenBoxCenter.x);
                 this.getFrozenEntityData().putDouble("OffsetY", entity.getY() - frozenBox.minY);
                 this.getFrozenEntityData().putDouble("OffsetZ", entity.getZ() - frozenBoxCenter.z);
-                this.getFrozenEntityData().putFloat("Scale", scale);
                 this.getFrozenEntityData().putFloat("EyeHeightScale", eyeHeightScale);
                 this.getFrozenEntityData().putFloat("HeightScale", heightScale);
                 this.getFrozenEntityData().putFloat("WidthScale", widthScale);
                 this.entityData.set(FROZEN_DATA, frozenEntityData);
             }
 
-            this.setHeight(frozenHeight);
-            this.setWidth(frozenWidth);
-            this.setEyeHeightScale(eyeHeightScale);
-            this.setHeightScale(heightScale);
-            this.setWidthScale(widthScale);
-            this.setScale(scale);
-
             if (entity instanceof KoopaTroopaEntity koopa)
                 koopa.hide(koopa.isHiding());
 
-            this.setSize(frozenWidth * scale * widthScale * 1.55F, frozenHeight * scale * heightScale * 1.55F);
             if (!(entity instanceof Player))
                 entity.discard();
 
-            this.refreshDimensions();
+            this.updateSize();
             this.setEntityFrozenDuration(ticksFrozen);
         }
-    }
-
-    @Nullable
-    public Entity getPlayer(Level world) {
-        CompoundTag tag = this.entityData.get(FROZEN_DATA);
-        if (tag.isEmpty()) {
-            for (Player player : world.players())
-                return player;
-        }
-        return null;
     }
 
     @Nullable
@@ -662,22 +680,10 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                     entity.hurtTime = 0;
                     entity.yBodyRot = this.getYBodyRot();
 
-                    if (tag.contains("Scale")) {
-                        float scale = tag.getFloat("Scale");
-                        entity.setBoundingBox(entity.getBoundingBox().inflate(scale - 1.0));
-                        entity.getPersistentData().putFloat("Scale", scale);
-                    }
-
-                    if (tag.contains("HeightScale")) {
-                        float scale = tag.getFloat("HeightScale");
-                        entity.setBoundingBox(entity.getBoundingBox().inflate(scale - 1.0));
-                        entity.getPersistentData().putFloat("HeightScale", scale);
-                    }
-
-                    if (tag.contains("WidthScale")) {
-                        float scale = tag.getFloat("WidthScale");
-                        entity.setBoundingBox(entity.getBoundingBox().inflate(scale - 1.0));
-                        entity.getPersistentData().putFloat("WidthScale", scale);
+                    if (tag.contains("EyeHeightScale") && tag.contains("HeightScale") && tag.contains("WidthScale")) {
+                        ((ResizableEntity) entity).mv$getResizeState().hold(tag.getFloat("EyeHeightScale"),
+                                tag.getFloat("HeightScale"), tag.getFloat("WidthScale"));
+                        entity.refreshDimensions();
                     }
                 }
             }
@@ -820,7 +826,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
                         || this.getDeltaMovement().horizontalDistance() <= -0.2)) {
                     this.shatterIceCube(this, false, true, false);
                     otherIceCube.shatterIceCube(this, false, true, false);
-                } else if (entity instanceof LivingEntity livingEntity
+                } else if (entity instanceof LivingEntity livingEntity && (entity != this.getOwner() || this.leftOwner)
                         && (this.getDeltaMovement().horizontalDistance() >= 0.5
                         || this.getDeltaMovement().horizontalDistance() <= -0.5)
                     && !livingEntity.getType().is(TagRegistry.ICE_CUBE_COLLISION_CANNOT_DAMAGE)) {
@@ -871,15 +877,26 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     }
 
     private void carryEntitiesOnTop(List<Entity> entities, Vec3 movement) {
+        Set<Entity> carried = new HashSet<>();
+        carried.add(this);
+        this.carryEntitiesOnTop(entities, movement, carried);
+    }
+
+    private void carryEntitiesOnTop(List<Entity> entities, Vec3 movement, Set<Entity> carried) {
         if (movement.lengthSqr() < 1.0E-7)
             return;
 
         for (Entity entity : entities) {
             boolean controlledLocally = entity instanceof Player player ? player.isLocalPlayer() : !this.level().isClientSide;
-            if (controlledLocally && !entity.isRemoved()) {
+            if (controlledLocally && !entity.isRemoved() && carried.add(entity)) {
+                List<Entity> stacked = entity instanceof IceCubeEntity iceCube ? iceCube.getEntitiesOnTop() : List.of();
+                Vec3 previousPosition = entity.position();
                 boolean wasOnGround = entity.onGround();
                 entity.move(MoverType.SHULKER, movement);
                 entity.setOnGround(wasOnGround || entity.onGround());
+
+                if (entity instanceof IceCubeEntity iceCube)
+                    iceCube.carryEntitiesOnTop(stacked, entity.position().subtract(previousPosition), carried);
             }
         }
     }
@@ -924,8 +941,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             if (state.getRenderShape() != RenderShape.INVISIBLE) {
                 Vec3 vec3 = this.getDeltaMovement();
                 BlockPos pos = this.blockPosition();
-                double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getSize().x;
-                double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getSize().x;
+                double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
+                double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
                 if (pos.getX() != posLegacy.getX())
                     x = Mth.clamp(x, posLegacy.getX(), posLegacy.getX() + 1.0);
 
@@ -942,12 +959,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     }
 
     private void spawnShatterParticles(ServerLevel serverWorld, Entity entity, ParticleOptions particle) {
-        float height = this.getHeight() * this.getScale() * this.getHeightScale() * 1.55F;
-        float width = this.getWidth() * this.getScale() * this.getWidthScale() * 1.55F;
-
-        if (entity.getBbHeight() >= entity.getBbWidth() * 3)
-            width *= 2.0F;
-
+        float height = this.getBbHeight() * CUBE_PADDING;
+        float width = this.getBbWidth() * CUBE_PADDING;
         float scaleFactor = height * width * 1.2F;
         int numParticles = (int) (scaleFactor * 10);
 
@@ -962,19 +975,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     public void setFrozenEntityData(CompoundTag tag) {
         this.frozenEntityData = tag.getCompound("FrozenEntityData");
-        this.dimensionsInitialized = false;
     }
 
-    public Vec2 getSize() {
-        return new Vec2(this.getWidth(), this.getHeight());
-    }
-
-    public void setSize(float width, float height) {
-        this.setHeight(height);
-        this.setWidth(width);
-        this.refreshDimensions();
-        this.setBoundingBox(new AABB(this.getX() - width / 2, this.getY(), this.getZ() - width / 2,
-                this.getX() + width / 2, this.getY() + height , this.getZ() + width / 2));
+    public void setSize(Vec2 size) {
+        this.setWidth(size.x);
+        this.setHeight(size.y);
+        this.updateSize();
     }
 
     public float getHeight() {
@@ -991,37 +997,6 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
 
     public void setWidth(float width) {
         this.setData(DataAttachmentRegistry.WIDTH, width);
-    }
-
-    public void setScale(float scale) {
-        this.setData(DataAttachmentRegistry.SCALE, scale);
-    }
-
-    public float getEyeHeightScale() {
-        AttributeMap attributeMap = this.getAttributes();
-        return attributeMap == null ? 1.0F : this.sanitizeScale((float) attributeMap.getValue(AttributesRegistry.EYE_HEIGHT_SCALE));
-    }
-
-    public void setEyeHeightScale(float eyeHeightScale) {
-        this.setData(DataAttachmentRegistry.EYE_HEIGHT_SCALE, eyeHeightScale);
-    }
-
-    public float getHeightScale() {
-        AttributeMap attributeMap = this.getAttributes();
-        return attributeMap == null ? 1.0F : this.sanitizeScale((float) attributeMap.getValue(AttributesRegistry.HEIGHT_SCALE));
-    }
-
-    public void setHeightScale(float heightScale) {
-        this.setData(DataAttachmentRegistry.HEIGHT_SCALE, heightScale);
-    }
-
-    public float getWidthScale() {
-        AttributeMap attributeMap = this.getAttributes();
-        return attributeMap == null ? 1.0F : this.sanitizeScale((float) attributeMap.getValue(AttributesRegistry.WIDTH_SCALE));
-    }
-
-    public void setWidthScale(float widthScale) {
-        this.setData(DataAttachmentRegistry.WIDTH_SCALE, widthScale);
     }
 
     public int getEntityFrozenDuration() {
@@ -1073,8 +1048,15 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
     }
 
     private void copyAllAttributes(LivingEntity entity) {
-        for (Holder<Attribute> attribute : BuiltInRegistries.ATTRIBUTE.holders().toList())
-            this.copyAttributeWithModifiers(entity, attribute);
+        for (Holder<Attribute> attribute : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
+            if (!IceCubeEntity.isScaleAttribute(attribute.value()))
+                this.copyAttributeWithModifiers(entity, attribute);
+        }
+    }
+
+    private static boolean isScaleAttribute(Attribute attribute) {
+        return attribute == Attributes.SCALE.value() || attribute == AttributesRegistry.EYE_HEIGHT_SCALE.value()
+                || attribute == AttributesRegistry.HEIGHT_SCALE.value() || attribute == AttributesRegistry.WIDTH_SCALE.value();
     }
 
     private void copyAttributeWithModifiers(LivingEntity entity, Holder<Attribute> attribute) {
@@ -1086,6 +1068,110 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             for (AttributeModifier modifier : fromAttr.getModifiers())
                 toAttr.addPermanentModifier(modifier);
         }
+    }
+
+    @Override
+    public int getHolderId() {
+        return this.entityData.get(DATA_HOLDER_ID);
+    }
+
+    @Override
+    public int getHeldSlot() {
+        return this.entityData.get(DATA_HELD_SLOT);
+    }
+
+    @Override
+    public int getHoldTicks() {
+        return this.holdTicks;
+    }
+
+    @Override
+    public boolean canEnterClearPipes() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeHeldWhileMini() {
+        return this.getBbWidth() <= MAX_MINI_CARRY_SIZE && this.getBbHeight() <= MAX_MINI_CARRY_SIZE;
+    }
+
+    @Override
+    public boolean isHeldOverhead() {
+        return true;
+    }
+
+    @Override
+    public Vec3 getHoldPosition(Entity holder, float partialTick) {
+        return holder.getPosition(partialTick).add(0.0, holder.getBbHeight() + HOLD_GAP, 0.0);
+    }
+
+    @Override
+    public void startHolding(LivingEntity holder) {
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+        Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+
+        this.setDeltaMovement(Vec3.ZERO);
+        this.slidingMovement = Vec3.ZERO;
+        this.setSliding(false);
+        this.holdTicks = 0;
+        this.entityData.set(DATA_HOLDER_ID, holder.getId());
+        this.entityData.set(DATA_HELD_SLOT, holder instanceof Player player ? player.getInventory().selected : -1);
+        this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        this.level().playSound(null, holder.blockPosition(), SoundEvents.ITEM_PICKUP, holder.getSoundSource(), 1.0F, pitch);
+    }
+
+    @Override
+    public void releaseHold() {
+        LivingEntity holder = this.getHolder();
+
+        this.entityData.set(DATA_HOLDER_ID, -1);
+        this.entityData.set(DATA_HELD_SLOT, -1);
+        this.holdTicks = 0;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.slidingMovement = Vec3.ZERO;
+        this.setTicksInAir(0);
+        this.resetFallDistance();
+        this.previousFallDistance = 0;
+
+        if (holder != null) {
+            Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+            this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        }
+    }
+
+    @Override
+    public void throwFrom(LivingEntity thrower) {
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+
+        if (this.isHeld())
+            this.releaseHold();
+
+        Vec3 direction = Vec3.directionFromRotation(0.0F, HoldableEntity.getHolderYaw(thrower, 1.0F)).scale(THROW_SPEED);
+
+        this.setDeltaMovement(direction.x, 0.2, direction.z);
+        this.slidingMovement = new Vec3(direction.x, 0.0, direction.z);
+        this.setSliding(true);
+        this.thrown = true;
+        this.setOwner(thrower);
+        this.leftOwner = false;
+        this.hasImpulse = true;
+        this.level().playSound(null, thrower.blockPosition(), SoundRegistry.KOOPA_SHELL_THROWN.get(), SoundSource.PLAYERS, 1.0F, pitch);
+    }
+
+    @Override
+    public boolean placeAt(LivingEntity placer, BlockPos pos) {
+        Vec3 placePos = HoldableEntity.getPlacePosition(this, placer, pos);
+
+        if (placePos == null)
+            return false;
+
+        float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
+
+        this.releaseHold();
+        this.setSliding(false);
+        this.setPos(placePos.x, placePos.y, placePos.z);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.0F, pitch);
+        return true;
     }
 
     public void moveToFrozenEntity(Entity entity) {
@@ -1101,14 +1187,48 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
         return new Vec3(tag.getDouble("OffsetX"), tag.getDouble("OffsetY"), tag.getDouble("OffsetZ"));
     }
 
-    public float getFrozenWidth(Entity frozenEntity) {
-        CompoundTag tag = this.getFrozenEntityData();
-        return tag != null && tag.contains("Width") ? tag.getFloat("Width") : frozenEntity.getBbWidth();
-    }
-
     public float getFrozenHeight(Entity frozenEntity) {
         CompoundTag tag = this.getFrozenEntityData();
         return tag != null && tag.contains("Height") ? tag.getFloat("Height") : frozenEntity.getBbHeight();
+    }
+
+    public Vec2 getCubeSize(float partialTick) {
+        CompoundTag tag = this.getFrozenEntityData();
+        if (tag != null && tag.contains("Width") && tag.contains("Height"))
+            return IceCubeEntity.getMobCubeSize(tag.getFloat("Width"), tag.getFloat("Height"));
+        if (this.getFirstPassenger() instanceof Player player)
+            return IceCubeEntity.getPlayerCubeSize(player, partialTick);
+
+        return new Vec2(this.hasData(DataAttachmentRegistry.WIDTH) ? this.getWidth() : 1.0F,
+                this.hasData(DataAttachmentRegistry.HEIGHT) ? this.getHeight() : 1.0F);
+    }
+
+    public static Vec2 getPlayerCubeSize(Player player, float partialTick) {
+        EntityDimensions dimensions = player.getDimensions(Pose.STANDING);
+        float height = dimensions.height() * ResizeState.getHeight(player, partialTick) / ResizeState.getHeight(player, 1.0F);
+        float width = dimensions.width() * ResizeState.getWidth(player, partialTick) / ResizeState.getWidth(player, 1.0F);
+        return new Vec2(width * PLAYER_WIDTH_PADDING, height * CUBE_PADDING);
+    }
+
+    private static Vec2 getMobCubeSize(float frozenWidth, float frozenHeight) {
+        float width = frozenWidth * CUBE_PADDING;
+        if (frozenHeight >= frozenWidth * TALL_HEIGHT_RATIO)
+            width *= TALL_WIDTH_MULTIPLIER;
+        return new Vec2(width, frozenHeight * CUBE_PADDING);
+    }
+
+    private void updateSize() {
+        Vec2 size = this.getCubeSize(1.0F);
+
+        if (!this.level().isClientSide && (this.getWidth() != size.x || this.getHeight() != size.y)) {
+            this.setWidth(size.x);
+            this.setHeight(size.y);
+        }
+
+        if (this.appliedSize == null || !this.appliedSize.equals(size)) {
+            this.appliedSize = size;
+            this.refreshDimensions();
+        }
     }
 
     public void applyFrozenRotation(Entity frozenEntity) {
@@ -1132,5 +1252,164 @@ public class IceCubeEntity extends Mob implements GeoEntity, TraceableEntity {
             livingEntity.yHeadRot = headRot;
             livingEntity.yHeadRotO = headRot;
         }
+    }
+
+    private boolean canBePickedUpBy(Player player) {
+        return player.getMainHandItem().isEmpty() && !this.isHeld() && !this.hasPassenger(player)
+                && !this.isSliding() && this.isStill() && this.getBbWidth() <= ConfigRegistry.ICE_CUBE_MAX_CARRY_WIDTH.get()
+                && this.isFrozenEntityCarryable() && this.canBeHeldBy(player)
+                && player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && HoldableEntity.getHeldEntity(player) == null;
+    }
+
+    private void tickHolding() {
+        LivingEntity holder = this.getHolder();
+
+        if (holder == null || holder.isRemoved()) {
+            if (!this.level().isClientSide)
+                this.releaseHold();
+            return;
+        }
+
+        Vec3 holdPos = this.getHoldPosition(holder, 1.0F);
+
+        if (!this.level().isClientSide && !this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(holdPos))) {
+            this.dropFromHold();
+            return;
+        }
+
+        this.holdTicks++;
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        this.resetFallDistance();
+
+        if (!this.level().isClientSide && this.shouldReleaseHold(holder))
+            this.releaseHold();
+    }
+
+    private void dropFromHold() {
+        Vec3 dropPos = this.position();
+
+        this.releaseHold();
+        this.setPos(dropPos.x, dropPos.y, dropPos.z);
+        this.shatterOnLanding = true;
+    }
+
+    private boolean isFrozenEntityCarryable() {
+        CompoundTag tag = this.getFrozenEntityData();
+
+        if (tag == null || !tag.contains("id"))
+            return true;
+        return EntityType.byString(tag.getString("id")).map(type -> !type.is(TagRegistry.ICE_CUBE_CANNOT_BE_CARRIED)).orElse(true);
+    }
+
+    public int getCracks() {
+        return this.entityData.get(DATA_CRACKS);
+    }
+
+    public void setCracks(int cracks) {
+        this.entityData.set(DATA_CRACKS, cracks);
+    }
+
+    public int getRequiredPickaxeHits() {
+        Vec2 size = this.getCubeSize(1.0F);
+        return Mth.clamp(MIN_PICKAXE_HITS + Math.round(size.x * size.y * PICKAXE_HITS_PER_AREA), MIN_PICKAXE_HITS, MAX_PICKAXE_HITS);
+    }
+
+    public int getCrackStage() {
+        int cracks = this.getCracks();
+
+        if (cracks <= 0)
+            return -1;
+        float progress = Math.min(1.0F, (float) cracks / Math.max(1, this.getRequiredPickaxeHits() - 1));
+        return Math.round(Mth.lerp(progress, MIN_CRACK_STAGE, 9.0F));
+    }
+
+    public float getThawShake(float partialTick) {
+        int duration = this.getEntityFrozenDuration();
+
+        if (duration <= 0 || duration > THAW_WARNING_TICKS || this.isHeld())
+            return 0.0F;
+
+        float progress = Mth.clamp(1.0F - (duration - partialTick) / THAW_WARNING_TICKS, 0.0F, 1.0F);
+        float time = this.tickCount + partialTick;
+        return Mth.sin(time * (1.2F + progress * 1.8F)) * (0.02F + progress * 0.05F);
+    }
+
+    public void playFreezeEffects() {
+        if (!(this.level() instanceof ServerLevel serverLevel))
+            return;
+
+        Vec2 size = this.getCubeSize(1.0F);
+        float pitch = 0.9F + this.random.nextFloat() * 0.2F;
+        double radius = size.x * 0.5;
+        double middleY = this.getY() + size.y * 0.5;
+        int starCount = Mth.clamp((int) (size.x * 8), 8, 32);
+        int puffCount = Mth.clamp((int) (size.x * size.y * 6), 6, 40);
+        int chipCount = Mth.clamp((int) (size.x * size.x * 4), 4, 24);
+
+        for (int i = 0; i < starCount; i++) {
+            double angle = Mth.TWO_PI * i / starCount;
+            double directionX = Math.cos(angle);
+            double directionZ = Math.sin(angle);
+
+            serverLevel.sendParticles(ParticleRegistry.ICE_STAR.get(), this.getX() + directionX * radius, middleY,
+                    this.getZ() + directionZ * radius, 0, directionX, 0.15, directionZ, 0.35);
+        }
+
+        for (int i = 0; i < puffCount; i++) {
+            double x = this.getX() + (this.random.nextDouble() - 0.5) * size.x;
+            double y = this.getY() + this.random.nextDouble() * size.y;
+            double z = this.getZ() + (this.random.nextDouble() - 0.5) * size.x;
+
+            serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 0, 0.0, 1.0, 0.0, 0.05 + this.random.nextDouble() * 0.05);
+        }
+
+        for (int i = 0; i < chipCount; i++) {
+            double offsetX = this.random.nextDouble() - 0.5;
+            double offsetZ = this.random.nextDouble() - 0.5;
+
+            serverLevel.sendParticles(ParticleRegistry.ICE_CUBE_SHATTER.get(), this.getX() + offsetX * size.x,
+                    this.getY() + size.y, this.getZ() + offsetZ * size.x, 0, offsetX, 0.6, offsetZ, 0.25);
+        }
+
+        this.level().playSound(null, this.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.NEUTRAL, 1.0F, pitch);
+    }
+
+    private void hitWithPickaxe() {
+        int cracks = this.getCracks() + 1;
+
+        if (cracks >= this.getRequiredPickaxeHits()) {
+            this.shatterIceCube(this, false, false, false);
+            return;
+        }
+
+        float pitch = 0.9F + this.random.nextFloat() * 0.2F;
+
+        this.setCracks(cracks);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.6F, pitch);
+
+        if (this.level() instanceof ServerLevel serverLevel)
+            ServerParticleUtils.spawnParticlesOnEntityRandomly(ParticleRegistry.ICE_CUBE_SHATTER.get(), serverLevel, this, 0.1, 6);
+    }
+
+    private void spawnThawDrips() {
+        int duration = this.getEntityFrozenDuration();
+
+        if (duration <= 0 || duration > THAW_WARNING_TICKS || this.isHeld())
+            return;
+
+        float progress = 1.0F - (float) duration / THAW_WARNING_TICKS;
+
+        if (this.random.nextFloat() > 0.15F + progress * 0.6F)
+            return;
+
+        AABB box = this.getBoundingBox();
+        boolean onXSide = this.random.nextBoolean();
+        boolean minSide = this.random.nextBoolean();
+        double x = onXSide ? (minSide ? box.minX : box.maxX) : Mth.lerp(this.random.nextDouble(), box.minX, box.maxX);
+        double z = onXSide ? Mth.lerp(this.random.nextDouble(), box.minZ, box.maxZ) : (minSide ? box.minZ : box.maxZ);
+        double y = Mth.lerp(this.random.nextDouble(), box.minY, box.maxY);
+
+        this.level().addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0, 0.0, 0.0);
     }
 }
