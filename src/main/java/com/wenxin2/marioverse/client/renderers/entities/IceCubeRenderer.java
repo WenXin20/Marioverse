@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.client.models.entities.IceCubeModel;
+import com.wenxin2.marioverse.client.renderers.IceCrackRenderType;
 import com.wenxin2.marioverse.entities.IceCubeEntity;
 import com.wenxin2.marioverse.utils.ResizeState;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,7 +25,7 @@ import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
-    private static final int CRACK_COLOR = 0xFFB8E6FF;
+    private static final int CRACK_COLOR = 0xB0B8E6FF;
     private final EntityRenderDispatcher entityRenderer;
     private boolean renderingCracks;
 
@@ -69,7 +70,7 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         int crackStage = entity.getCrackStage();
 
         if (crackStage >= 0 && !entity.isInvisible()) {
-            RenderType crackType = RenderType.entityTranslucent(ModelBakery.BREAKING_LOCATIONS.get(crackStage));
+            RenderType crackType = IceCrackRenderType.iceCracks(ModelBakery.BREAKING_LOCATIONS.get(crackStage));
             BakedGeoModel model = this.getGeoModel().getBakedModel(this.getGeoModel().getModelResource(entity));
 
             this.renderingCracks = true;

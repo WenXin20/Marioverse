@@ -1,7 +1,6 @@
 package com.wenxin2.marioverse.entities;
 
 import com.google.common.base.MoreObjects;
-import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.entities.projectiles.BouncingIceBallProjectile;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -318,11 +317,6 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     @Override
     public boolean hurt(DamageSource source, float damage) {
         Level world = this.level();
-        Marioverse.LOGGER.info("[IceCubeDebug] hurt side={} source={} attacker={} hand={} cracks={} required={} size={}x{} invulnerable={} held={}",
-                world.isClientSide ? "client" : "server", source.getMsgId(), source.getEntity(),
-                source.getEntity() instanceof LivingEntity living ? living.getMainHandItem() : null,
-                this.getCracks(), this.getRequiredPickaxeHits(), this.getBbWidth(), this.getBbHeight(),
-                this.isInvulnerableTo(source), this.isHeld());
         BlockPos posBelow = this.blockPosition().below();
         BlockState stateBelow = world.getBlockState(posBelow);
 
