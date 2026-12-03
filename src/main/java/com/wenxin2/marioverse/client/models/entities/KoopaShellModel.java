@@ -56,6 +56,10 @@ public class KoopaShellModel extends GeoModel<KoopaShellEntity> {
     public void setCustomAnimations(KoopaShellEntity animatable, long instanceId, AnimationState<KoopaShellEntity> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
         GeoBone head = this.getAnimationProcessor().getBone("bipedHead");
+        GeoBone shell = this.getAnimationProcessor().getBone("shell");
+
+        if (shell != null)
+            shell.setRotY(-animatable.shellSpin.getSpin(animationState.getPartialTick()));
 
         if (head != null) {
             EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);

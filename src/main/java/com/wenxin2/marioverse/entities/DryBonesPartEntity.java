@@ -76,6 +76,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(DryBonesPartEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(DryBonesPartEntity.class, EntityDataSerializers.INT);
     public static final RawAnimation SHAKE = RawAnimation.begin().thenLoop("move.shake");
+    public final ShellSpin shellSpin = new ShellSpin();
     private static final double SLIDE_SPEED = 0.7;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private UUID ownerUUID;
@@ -190,6 +191,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     public void tick() {
         super.tick();
         this.tickHolding();
+
+        if (this.level().isClientSide)
+            this.shellSpin.tick(this, this.isSliding());
+
         int deathDuration = this.getData(DataAttachmentRegistry.DEATH_DURATION);
         int reassembleDuration = this.getData(DataAttachmentRegistry.REASSEMBLE_DURATION);
 

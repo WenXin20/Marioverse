@@ -81,6 +81,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     public static final RawAnimation FLIP = RawAnimation.begin().thenPlayAndHold("misc.flip");
     public static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     public static final RawAnimation SPIN = RawAnimation.begin().thenLoop("move.spin");
+    public final ShellSpin shellSpin = new ShellSpin();
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -185,6 +186,9 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     public void tick() {
         super.tick();
         this.tickHolding();
+
+        if (this.level().isClientSide)
+            this.shellSpin.tick(this, this.isSliding());
 
         if (this.isSliding())
             this.spawnTrailParticles();

@@ -54,7 +54,7 @@ public class DryBonesPartModel extends GeoModel<DryBonesPartEntity> {
         super.setCustomAnimations(animatable, instanceId, animationState);
         GeoBone root = this.getAnimationProcessor().getBone("root");
 
-        if (root != null && animatable.isSliding())
-            root.setRotY((animatable.tickCount + animationState.getPartialTick()) * 0.9F);
+        if (root != null)
+            root.setRotY(-animatable.shellSpin.getSpin(animationState.getPartialTick()));
     }
 }
