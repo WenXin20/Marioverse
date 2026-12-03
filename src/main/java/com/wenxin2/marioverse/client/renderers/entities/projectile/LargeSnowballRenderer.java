@@ -45,7 +45,7 @@ public class LargeSnowballRenderer extends GeoEntityRenderer<LargeSnowballProjec
                     : Mth.lerp(partialTick, animatable.prevVisualYaw, animatable.visualYaw);
 
             root.setRotY(yaw);
-            root.setRotX(-animatable.roll);
+            root.setRotX(-Mth.lerp(partialTick, animatable.prevRoll, animatable.roll));
             root.setRotZ(0.0F);
         });
 

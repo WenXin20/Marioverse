@@ -71,9 +71,14 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.FLOAT);
     private static final float GROWTH_PER_SPEED = 0.02F;
     private static final float DAMAGE_PER_SIZE = 0.5F;
+    private static final float MAX_ROLL_SPEED = 1.2F;
+    private static final float AIR_ROLL_DRAG = 0.98F;
+    private static final float SETTLE_SPEED = 0.2F;
+    private static final float TURN_SPEED = 0.35F;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int holdTicks;
     public float prevVisualYaw;
+    public float prevRoll;
     public float roll;
     public float rollVelocity;
     public float visualYaw;
@@ -173,6 +178,9 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
     @Override
     public void tick() {
+        this.prevVisualYaw = this.visualYaw;
+        this.prevRoll = this.roll;
+
         if (this.isHeld()) {
             this.tickHolding();
             return;
@@ -190,10 +198,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         this.stompSnowball();
         this.collideWithEntity();
         this.onHitFluid(world, this.blockPosition());
-        this.prevVisualYaw = this.visualYaw;
-
-        float targetYaw = (float) Math.atan2(motion.x, motion.z);
-        this.visualYaw = Mth.lerp(0.25F, this.visualYaw, targetYaw);
+        this.updateVisualYaw(motion);
 
         if (this.getDeltaMovement().horizontalDistance() > 0.01) {
             for (int i = 0; i < 1; i++) {
@@ -235,21 +240,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             }
         }
 
-        if (this.getDeltaMovement().horizontalDistance() > 0.15) {
-            float radius = 0.25F;
-            float maxRollSpeed = 0.2F;
-            this.rollVelocity = Mth.clamp(horizontalSpeed / radius, 0.0F, maxRollSpeed);
-        } else {
-            this.rollVelocity *= 0.95F;
-
-            if (Math.abs(this.rollVelocity) < 0.01F) {
-                float target = Math.round(this.roll / Mth.HALF_PI) * Mth.HALF_PI;
-                this.roll = Mth.approach(this.roll, target, 0.05F);
-                this.rollVelocity = 0.0F;
-                return;
-            }
-        }
-        this.roll += this.rollVelocity;
+        this.updateRoll();
     }
 
     @Override
@@ -608,8 +599,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         this.holdTicks++;
         this.setDeltaMovement(Vec3.ZERO);
         this.setPos(holdPos.x, holdPos.y, holdPos.z);
-        this.prevVisualYaw = -HoldableEntity.getHolderYaw(holder, 1.0F) * Mth.DEG_TO_RAD;
-        this.visualYaw = this.prevVisualYaw;
+        this.visualYaw = -HoldableEntity.getHolderYaw(holder, 1.0F) * Mth.DEG_TO_RAD;
+        this.prevVisualYaw = this.visualYaw;
 
         if (!this.level().isClientSide && this.shouldReleaseHold(holder))
             this.releaseHold();
@@ -716,4 +707,30 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         }
     }
 
+    private void updateVisualYaw(Vec3 motion) {
+        if (motion.horizontalDistanceSqr() < 1.0E-4)
+            return;
+
+        float targetYaw = (float) Math.atan2(motion.x, motion.z);
+        float difference = Mth.wrapDegrees((targetYaw - this.visualYaw) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        this.visualYaw += difference * TURN_SPEED;
+    }
+
+    private void updateRoll() {
+        float radius = this.getBbHeight() * 0.5F;
+        Vec3 travelled = this.position().subtract(this.xo, this.yo, this.zo);
+        float distance = (float) travelled.horizontalDistance();
+
+        if (this.onGround() && distance > 0.005F)
+            this.rollVelocity = Math.min(distance / radius, MAX_ROLL_SPEED);
+        else if (!this.onGround())
+            this.rollVelocity *= AIR_ROLL_DRAG;
+        else {
+            float target = Math.round(this.roll / Mth.HALF_PI) * Mth.HALF_PI;
+            this.rollVelocity = 0.0F;
+            this.roll += (target - this.roll) * SETTLE_SPEED;
+            return;
+        }
+        this.roll += this.rollVelocity;
+    }
 }
