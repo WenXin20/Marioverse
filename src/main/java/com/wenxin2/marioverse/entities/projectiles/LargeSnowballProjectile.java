@@ -77,6 +77,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final float MAX_ROLL_SPEED = 1.2F;
     private static final float AIR_ROLL_DRAG = 0.98F;
     private static final float SETTLE_SPEED = 0.2F;
+    private static final float ROLL_SMOOTHING = 0.35F;
+    private static final float ROLL_SLOWDOWN = 0.8F;
     private static final float TURN_SPEED = 0.35F;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int holdTicks;
@@ -714,7 +716,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     }
 
     private void updateVisualYaw(Vec3 motion) {
-        if (motion.horizontalDistanceSqr() < 1.0E-4)
+        if (motion.horizontalDistanceSqr() < 0.0025)
             return;
 
         float targetYaw = (float) Math.atan2(motion.x, motion.z);
@@ -727,10 +729,12 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         Vec3 travelled = this.position().subtract(this.xo, this.yo, this.zo);
         float distance = (float) travelled.horizontalDistance();
 
-        if (this.onGround() && distance > 0.005F)
-            this.rollVelocity = Math.min(distance / radius, MAX_ROLL_SPEED);
-        else if (!this.onGround())
+        if (this.isSliding() && distance > 0.005F)
+            this.rollVelocity = Mth.lerp(ROLL_SMOOTHING, this.rollVelocity, Math.min(distance / radius, MAX_ROLL_SPEED));
+        else if (!this.isSliding())
             this.rollVelocity *= AIR_ROLL_DRAG;
+        else if (this.rollVelocity > 0.02F)
+            this.rollVelocity *= ROLL_SLOWDOWN;
         else {
             float target = Math.round(this.roll / Mth.HALF_PI) * Mth.HALF_PI;
             this.rollVelocity = 0.0F;

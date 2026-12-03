@@ -4,11 +4,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 public class ShellSpin {
-    private static final float SPIN_PER_BLOCK = 1.1F;
-    private static final float MAX_SPIN_SPEED = 0.9F;
-    private static final float MIN_SPIN_SPEED = 0.35F;
-    private static final float SPIN_UP = 0.12F;
-    private static final float STOP_DISTANCE = 9.0F;
+    private static final float SPIN_PER_BLOCK = 2.0F;
+    private static final float MAX_SPIN_SPEED = 1.4F;
+    private static final float MIN_SPIN_SPEED = 0.7F;
+    private static final float SPIN_UP = 0.25F;
+    private static final float STOP_DISTANCE = 6.0F;
     private static final float SETTLE_SPEED = 0.12F;
     private float prevSpin;
     private float spin;
