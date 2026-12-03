@@ -87,6 +87,10 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
             SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final int THAW_WARNING_TICKS = 40;
+    private static final int MAX_PICKAXE_HITS = 10;
+    private static final float PICKAXE_HITS_PER_AREA = 1.5F;
     private static final float CUBE_PADDING = 1.55F;
     private static final double HOLD_GAP = 0.05;
     private static final double THROW_SPEED = 0.8;
@@ -138,6 +142,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         builder.define(FROZEN_DATA, new CompoundTag());
         builder.define(DATA_HELD_SLOT, -1);
         builder.define(DATA_HOLDER_ID, -1);
+        builder.define(DATA_CRACKS, 0);
     }
 
     @Override
@@ -162,11 +167,13 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
             tag.putUUID("OwnerUUID", this.ownerUUID);
         if (this.leftOwner)
             tag.putBoolean("LeftOwner", true);
+        tag.putInt("Cracks", this.getCracks());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         this.leftOwner = tag.getBoolean("LeftOwner");
+        this.setCracks(tag.getInt("Cracks"));
 
         if (tag.contains("FrozenData", Tag.TAG_COMPOUND))
             this.entityData.set(FROZEN_DATA, tag.getCompound("FrozenData"));
@@ -221,6 +228,9 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
         if (this.getEntityFrozenDuration() == 0 || (this.shatterOnLanding && this.onGround()))
             this.shatterIceCube(this, false, false, false);
+
+        if (world.isClientSide)
+            this.spawnThawDrips();
 
         if (!this.onGround() && this.getTicksInAir() > 0)
             this.setTicksInAir(this.getTicksInAir() - 1);
@@ -316,7 +326,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         } else if (source.getDirectEntity() instanceof BouncingIceBallProjectile && this.getType().is(TagRegistry.ICE_BALL_IMMUNE)) {
             return false;
         } else if (source.getEntity() instanceof LivingEntity entity && entity.getMainHandItem().is(ItemTags.PICKAXES)) {
-            this.shatterIceCube(this, false, false, false);
+            this.hitWithPickaxe();
             return true;
         } else if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.shatterIceCube(null, false, false, false);
@@ -1282,5 +1292,115 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         if (tag == null || !tag.contains("id"))
             return true;
         return EntityType.byString(tag.getString("id")).map(type -> !type.is(TagRegistry.ICE_CUBE_CANNOT_BE_CARRIED)).orElse(true);
+    }
+
+    public int getCracks() {
+        return this.entityData.get(DATA_CRACKS);
+    }
+
+    public void setCracks(int cracks) {
+        this.entityData.set(DATA_CRACKS, cracks);
+    }
+
+    public int getRequiredPickaxeHits() {
+        Vec2 size = this.getCubeSize(1.0F);
+        return Mth.clamp(Math.round(size.x * size.y * PICKAXE_HITS_PER_AREA), 1, MAX_PICKAXE_HITS);
+    }
+
+    public int getCrackStage() {
+        int cracks = this.getCracks();
+
+        if (cracks <= 0)
+            return -1;
+        return Math.min(9, cracks * 10 / this.getRequiredPickaxeHits());
+    }
+
+    public float getThawShake(float partialTick) {
+        int duration = this.getEntityFrozenDuration();
+
+        if (duration <= 0 || duration > THAW_WARNING_TICKS || this.isHeld())
+            return 0.0F;
+
+        float progress = Mth.clamp(1.0F - (duration - partialTick) / THAW_WARNING_TICKS, 0.0F, 1.0F);
+        float time = this.tickCount + partialTick;
+        return Mth.sin(time * (1.2F + progress * 1.8F)) * (0.02F + progress * 0.05F);
+    }
+
+    public void playFreezeEffects() {
+        if (!(this.level() instanceof ServerLevel serverLevel))
+            return;
+
+        Vec2 size = this.getCubeSize(1.0F);
+        float pitch = 0.9F + this.random.nextFloat() * 0.2F;
+        double radius = size.x * 0.5;
+        double middleY = this.getY() + size.y * 0.5;
+        int starCount = Mth.clamp((int) (size.x * 8), 8, 32);
+        int puffCount = Mth.clamp((int) (size.x * size.y * 6), 6, 40);
+        int chipCount = Mth.clamp((int) (size.x * size.x * 4), 4, 24);
+
+        for (int i = 0; i < starCount; i++) {
+            double angle = Mth.TWO_PI * i / starCount;
+            double directionX = Math.cos(angle);
+            double directionZ = Math.sin(angle);
+
+            serverLevel.sendParticles(ParticleRegistry.ICE_STAR.get(), this.getX() + directionX * radius, middleY,
+                    this.getZ() + directionZ * radius, 0, directionX, 0.15, directionZ, 0.35);
+        }
+
+        for (int i = 0; i < puffCount; i++) {
+            double x = this.getX() + (this.random.nextDouble() - 0.5) * size.x;
+            double y = this.getY() + this.random.nextDouble() * size.y;
+            double z = this.getZ() + (this.random.nextDouble() - 0.5) * size.x;
+
+            serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 0, 0.0, 1.0, 0.0, 0.05 + this.random.nextDouble() * 0.05);
+        }
+
+        for (int i = 0; i < chipCount; i++) {
+            double offsetX = this.random.nextDouble() - 0.5;
+            double offsetZ = this.random.nextDouble() - 0.5;
+
+            serverLevel.sendParticles(ParticleRegistry.ICE_CUBE_SHATTER.get(), this.getX() + offsetX * size.x,
+                    this.getY() + size.y, this.getZ() + offsetZ * size.x, 0, offsetX, 0.6, offsetZ, 0.25);
+        }
+
+        this.level().playSound(null, this.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.NEUTRAL, 1.0F, pitch);
+    }
+
+    private void hitWithPickaxe() {
+        int cracks = this.getCracks() + 1;
+
+        if (cracks >= this.getRequiredPickaxeHits()) {
+            this.shatterIceCube(this, false, false, false);
+            return;
+        }
+
+        float pitch = 0.9F + this.random.nextFloat() * 0.2F;
+
+        this.setCracks(cracks);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_HIT, SoundSource.NEUTRAL, 1.0F, pitch);
+
+        if (this.level() instanceof ServerLevel serverLevel)
+            ServerParticleUtils.spawnParticlesOnEntityRandomly(ParticleRegistry.ICE_CUBE_SHATTER.get(), serverLevel, this, 0.1, 6);
+    }
+
+    private void spawnThawDrips() {
+        int duration = this.getEntityFrozenDuration();
+
+        if (duration <= 0 || duration > THAW_WARNING_TICKS || this.isHeld())
+            return;
+
+        float progress = 1.0F - (float) duration / THAW_WARNING_TICKS;
+
+        if (this.random.nextFloat() > 0.15F + progress * 0.6F)
+            return;
+
+        AABB box = this.getBoundingBox();
+        boolean onXSide = this.random.nextBoolean();
+        boolean minSide = this.random.nextBoolean();
+        double x = onXSide ? (minSide ? box.minX : box.maxX) : Mth.lerp(this.random.nextDouble(), box.minX, box.maxX);
+        double z = onXSide ? Mth.lerp(this.random.nextDouble(), box.minZ, box.maxZ) : (minSide ? box.minZ : box.maxZ);
+        double y = Mth.lerp(this.random.nextDouble(), box.minY, box.maxY);
+
+        this.level().addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0, 0.0, 0.0);
     }
 }

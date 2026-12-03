@@ -304,6 +304,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                     iceCube.setOwner(this.getOwner());
                     player.level().addFreshEntity(iceCube);
                     player.startRiding(iceCube, false);
+                    iceCube.playFreezeEffects();
                 }
             }
             level.playSound(null, this.blockPosition(), SoundRegistry.ICE_BALL_FROZE_ENEMY.get(),
@@ -357,6 +358,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                     iceCube.moveToFrozenEntity(livingEntity);
                     iceCube.setOwner(this.getOwner());
                     livingEntity.level().addFreshEntity(iceCube);
+                    iceCube.playFreezeEffects();
                 }
             }
             level.playSound(null, this.blockPosition(), SoundRegistry.ICE_BALL_FROZE_ENEMY.get(),
@@ -394,6 +396,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                     iceCube.moveToFrozenEntity(piranhaPlant);
                     iceCube.setOwner(this.getOwner());
                     piranhaPlant.level().addFreshEntity(iceCube);
+                    iceCube.playFreezeEffects();
                 }
             }
             level.playSound(null, this.blockPosition(), SoundRegistry.ICE_BALL_FROZE_ENEMY.get(),
@@ -482,6 +485,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
 
             iceCube.moveTo(x, y, z, yRot, xRot);
             segment.level().addFreshEntity(iceCube);
+            iceCube.playFreezeEffects();
             y += iceCube.getBbHeight();
         }
     }

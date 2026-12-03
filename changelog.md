@@ -39,7 +39,9 @@
 - Added the ability for Splunkin Carved Pumpkins & Splunkin O'Lanterns to make Snow & Iron Golems
   - Added the block tag `golem_heads` for easy configuration
 - Improved koopa shell bouncing
+- Improved shell and large snowball animations
 - Improved pathfinding through warp blocks & paintings
+- Improved ice cubes
 - Fixed linking 2x2 clear pipes
 - Fixed structure files using old warp pipe states
 - Fixed costumes having a missing texture with modded trim materials 

@@ -7,20 +7,26 @@ import com.wenxin2.marioverse.client.models.entities.IceCubeModel;
 import com.wenxin2.marioverse.entities.IceCubeEntity;
 import com.wenxin2.marioverse.utils.ResizeState;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
+    private static final int CRACK_COLOR = 0xFFB8E6FF;
     private final EntityRenderDispatcher entityRenderer;
+    private boolean renderingCracks;
 
     public IceCubeRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new IceCubeModel());
@@ -38,6 +44,7 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         if (holder != null)
             HeldEntityRendering.applyHoldTransform(poseStack, entity, holder, partialTicks);
 
+        poseStack.translate(entity.getThawShake(partialTicks), 0.0F, 0.0F);
         this.withScale(size.x, size.y);
 
         if (frozenEntity != null) {
@@ -58,6 +65,18 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+
+        int crackStage = entity.getCrackStage();
+
+        if (crackStage >= 0 && !entity.isInvisible()) {
+            RenderType crackType = RenderType.entityTranslucent(ModelBakery.BREAKING_LOCATIONS.get(crackStage));
+            BakedGeoModel model = this.getGeoModel().getBakedModel(this.getGeoModel().getModelResource(entity));
+
+            this.renderingCracks = true;
+            this.reRender(model, poseStack, buffer, entity, crackType, buffer.getBuffer(crackType), partialTicks,
+                    packedLight, OverlayTexture.NO_OVERLAY, CRACK_COLOR);
+            this.renderingCracks = false;
+        }
         poseStack.popPose();
     }
 
@@ -87,17 +106,17 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         int tilesZ = IceCubeRenderer.getTileCount(sizeZ * this.scaleWidth);
 
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(max.x, max.y, min.z), new Vector3f(-sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
-                tilesX, tilesY, 0, 0, -1, packedLight, packedOverlay, colour);
+                tilesX, tilesY, 0, 0, -1, this.renderingCracks, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
-                tilesX, tilesY, 0, 0, 1, packedLight, packedOverlay, colour);
+                tilesX, tilesY, 0, 0, 1, this.renderingCracks, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(max.x, max.y, max.z), new Vector3f(0, 0, -sizeZ), new Vector3f(0, -sizeY, 0),
-                tilesZ, tilesY, 1, 0, 0, packedLight, packedOverlay, colour);
+                tilesZ, tilesY, 1, 0, 0, this.renderingCracks, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(0, 0, sizeZ), new Vector3f(0, -sizeY, 0),
-                tilesZ, tilesY, -1, 0, 0, packedLight, packedOverlay, colour);
+                tilesZ, tilesY, -1, 0, 0, this.renderingCracks, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, sizeZ),
-                tilesX, tilesZ, 0, 1, 0, packedLight, packedOverlay, colour);
+                tilesX, tilesZ, 0, 1, 0, this.renderingCracks, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, min.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, -sizeZ),
-                tilesX, tilesZ, 0, -1, 0, packedLight, packedOverlay, colour);
+                tilesX, tilesZ, 0, -1, 0, this.renderingCracks, packedLight, packedOverlay, colour);
     }
 
     public static void renderEntityInIceCube(float entityYaw, PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity frozenEntity,
@@ -118,7 +137,7 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
 
     private static void renderPiecedFace(PoseStack.Pose pose, VertexConsumer buffer, Vector3f origin, Vector3f uAxis, Vector3f vAxis,
                                          int tilesU, int tilesV, float normalX, float normalY, float normalZ,
-                                         int packedLight, int packedOverlay, int colour) {
+                                         boolean cracks, int packedLight, int packedOverlay, int colour) {
         int piecesU = tilesU * 2;
         int piecesV = tilesV * 2;
 
@@ -129,9 +148,9 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
                 boolean borderU = i == 0 || i == piecesU - 1;
                 boolean borderV = j == 0 || j == piecesV - 1;
                 int section = borderU ? (borderV ? 0 : 2) : (borderV ? 3 : 1);
-                float minU = section * 0.2F + quadrantU * 0.1F;
+                float minU = cracks ? quadrantU * 0.5F : section * 0.2F + quadrantU * 0.1F;
                 float minV = quadrantV * 0.5F;
-                float maxU = minU + 0.1F;
+                float maxU = minU + (cracks ? 0.5F : 0.1F);
                 float maxV = minV + 0.5F;
                 float startU = (float) i / piecesU;
                 float endU = (float) (i + 1) / piecesU;
