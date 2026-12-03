@@ -24,8 +24,25 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 public class CostumeArmRenderer {
-    public static void renderArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
-                                 AbstractClientPlayer player, HumanoidArm side) {
+    private static boolean renderingArm;
+
+    public static boolean renderArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                                    AbstractClientPlayer player, HumanoidArm side) {
+        if (CostumeArmRenderer.renderingArm)
+            return false;
+
+        CostumeArmRenderer.renderingArm = true;
+
+        try {
+            CostumeArmRenderer.renderArmWithCostume(poseStack, bufferSource, packedLight, player, side);
+        } finally {
+            CostumeArmRenderer.renderingArm = false;
+        }
+        return true;
+    }
+
+    private static void renderArmWithCostume(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                                             AbstractClientPlayer player, HumanoidArm side) {
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 
