@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wenxin2.marioverse.client.models.entities.projectiles.LargeSnowballModel;
 import com.wenxin2.marioverse.client.renderers.entities.HeldEntityRendering;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -39,7 +40,9 @@ public class LargeSnowballRenderer extends GeoEntityRenderer<LargeSnowballProjec
                           @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender,
                           float partialTick, int packedLight, int packedOverlay, int colour) {
         this.model.getBone("root").ifPresent(root -> {
-            float yaw = Mth.lerp(partialTick, animatable.prevVisualYaw, animatable.visualYaw);
+            LivingEntity holder = animatable.getHolder();
+            float yaw = holder != null ? -HoldableEntity.getHolderYaw(holder, partialTick) * Mth.DEG_TO_RAD
+                    : Mth.lerp(partialTick, animatable.prevVisualYaw, animatable.visualYaw);
 
             root.setRotY(yaw);
             root.setRotX(-animatable.roll);

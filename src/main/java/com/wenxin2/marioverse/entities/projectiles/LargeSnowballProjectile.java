@@ -608,6 +608,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         this.holdTicks++;
         this.setDeltaMovement(Vec3.ZERO);
         this.setPos(holdPos.x, holdPos.y, holdPos.z);
+        this.prevVisualYaw = -HoldableEntity.getHolderYaw(holder, 1.0F) * Mth.DEG_TO_RAD;
+        this.visualYaw = this.prevVisualYaw;
 
         if (!this.level().isClientSide && this.shouldReleaseHold(holder))
             this.releaseHold();
