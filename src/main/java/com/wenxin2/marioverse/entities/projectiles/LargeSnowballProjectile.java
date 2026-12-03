@@ -70,6 +70,9 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.FLOAT);
     private static final float GROWTH_PER_SPEED = 0.02F;
+    private static final float SNOW_RADIUS_PER_SIZE = 2.0F;
+    private static final float SNOW_LAYERS_PER_SIZE = 4.0F;
+    private static final int SNOW_SEARCH_HEIGHT = 2;
     private static final float DAMAGE_PER_SIZE = 0.5F;
     private static final float MAX_ROLL_SPEED = 1.2F;
     private static final float AIR_ROLL_DRAG = 0.98F;
@@ -293,25 +296,28 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         BlockPos posRelative = hitPos;
         if (direction != null)
             posRelative = hitPos.relative(direction);
-        BlockState state = level.getBlockState(posRelative);
-        BlockState stateAbove = level.getBlockState(posRelative.above());
-        BlockState stateBelow = level.getBlockState(posRelative.below());
         float pitch = 0.9F + level.random.nextFloat() * 0.2F;
+        float size = this.getSize();
+        int radius = Math.round((size - 1.0F) * SNOW_RADIUS_PER_SIZE);
+        int centerLayers = 1 + Math.round((size - 1.0F) * SNOW_LAYERS_PER_SIZE);
 
         if (level instanceof ServerLevel serverLevel)
-            ServerParticleUtils.spawnParticleRingOnEntity(ParticleTypes.SNOWFLAKE, serverLevel, this, this.getBbWidth() / 2, 0.0, 15);
+            ServerParticleUtils.spawnParticleRingOnEntity(ParticleTypes.SNOWFLAKE, serverLevel, this, this.getBbWidth() / 2, 0.0,
+                    Math.round(15 * size));
         level.playSound(null, this.blockPosition(), SoundEvents.SNOW_BREAK, SoundSource.AMBIENT, 1.0F, pitch);
         level.gameEvent(this.getOwner(), GameEvent.PROJECTILE_LAND, hitPos);
 
-        if (state.getBlock() instanceof SnowLayerBlock && state.getValue(SnowLayerBlock.LAYERS) != 8) {
-            int i = state.getValue(SnowLayerBlock.LAYERS);
-            level.setBlock(posRelative, state.setValue(SnowLayerBlock.LAYERS, Math.min(8, i + 1)), 3);
-        } else if (state.getBlock() instanceof SnowLayerBlock && stateAbove.getBlock() instanceof SnowLayerBlock
-                && state.getValue(SnowLayerBlock.LAYERS) == 8) {
-            int i = state.getValue(SnowLayerBlock.LAYERS);
-            level.setBlock(posRelative.above(), state.setValue(SnowLayerBlock.LAYERS, Math.min(8, i + 1)), 3);
-        } else if (state.canBeReplaced() && stateBelow.isSolid())
-            level.setBlock(posRelative, Blocks.SNOW.defaultBlockState(), 3);
+        for (int x = -radius; x <= radius && !level.isClientSide; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                double distance = Math.sqrt(x * x + z * z);
+
+                if (distance > radius + 0.5)
+                    continue;
+
+                int layers = Math.max(1, Math.round(centerLayers * (1.0F - (float) distance / (radius + 1.0F))));
+                LargeSnowballProjectile.addSnowLayers(level, posRelative.offset(x, 0, z), layers);
+            }
+        }
 
         this.remove(RemovalReason.DISCARDED); // Despawn on side hit
     }
@@ -732,5 +738,38 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             return;
         }
         this.roll += this.rollVelocity;
+    }
+
+    private static void addSnowLayers(Level level, BlockPos column, int layers) {
+        BlockPos pos = LargeSnowballProjectile.findSnowSurface(level, column);
+
+        while (pos != null && layers > 0) {
+            BlockState state = level.getBlockState(pos);
+            int existing = state.getBlock() instanceof SnowLayerBlock ? state.getValue(SnowLayerBlock.LAYERS) : 0;
+            int total = Math.min(SnowLayerBlock.MAX_HEIGHT, existing + layers);
+
+            level.setBlock(pos, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, total), 3);
+            layers -= total - existing;
+            pos = pos.above();
+
+            if (layers > 0 && !level.getBlockState(pos).canBeReplaced())
+                return;
+        }
+    }
+
+    @Nullable
+    private static BlockPos findSnowSurface(Level level, BlockPos column) {
+        for (int offset = SNOW_SEARCH_HEIGHT; offset >= -SNOW_SEARCH_HEIGHT; offset--) {
+            BlockPos pos = column.above(offset);
+            BlockState state = level.getBlockState(pos);
+
+            if (state.getBlock() instanceof SnowLayerBlock && state.getValue(SnowLayerBlock.LAYERS) < SnowLayerBlock.MAX_HEIGHT)
+                return pos;
+            if (state.getBlock() instanceof SnowLayerBlock)
+                continue;
+            if (state.canBeReplaced() && state.getFluidState().isEmpty() && Blocks.SNOW.defaultBlockState().canSurvive(level, pos))
+                return pos;
+        }
+        return null;
     }
 }
