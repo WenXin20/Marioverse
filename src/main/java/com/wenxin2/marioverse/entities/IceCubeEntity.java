@@ -90,6 +90,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final int THAW_WARNING_TICKS = 40;
     private static final float MAX_MINI_CARRY_SIZE = 1.25F;
+    private static final float MIN_CRACK_STAGE = 3.0F;
     private static final int MAX_PICKAXE_HITS = 10;
     private static final float PICKAXE_HITS_PER_AREA = 1.0F;
     private static final int MIN_PICKAXE_HITS = 2;
@@ -1319,7 +1320,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
         if (cracks <= 0)
             return -1;
-        return Math.min(9, cracks * 10 / this.getRequiredPickaxeHits());
+        float progress = Math.min(1.0F, (float) cracks / Math.max(1, this.getRequiredPickaxeHits() - 1));
+        return Math.round(Mth.lerp(progress, MIN_CRACK_STAGE, 9.0F));
     }
 
     public float getThawShake(float partialTick) {

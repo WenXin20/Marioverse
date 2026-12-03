@@ -346,6 +346,9 @@ public class TickEventHandlers {
                         return;
                     if (!(collidedEntity instanceof LivingEntity collidedLivingEntity))
                         continue;
+                    if (collidedEntity instanceof HoldableEntity holdable
+                            && (holdable.isHeld() || holdable.isThrownBy(attackingEntity)))
+                        continue;
                     if (attackingEntity.getData(DataAttachmentRegistry.ATTACK_COOLDOWN) > 0)
                         return;
                     if (attackingEntity.isSpectator() || !collidedEntity.isAlive()

@@ -470,6 +470,11 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     }
 
     @Override
+    public boolean isThrownBy(Entity thrower) {
+        return this.throwerUUID != null && this.throwerUUID.equals(thrower.getUUID());
+    }
+
+    @Override
     public boolean placeAt(LivingEntity placer, BlockPos pos) {
         Vec3 placePos = HoldableEntity.getPlacePosition(this, placer, pos);
 

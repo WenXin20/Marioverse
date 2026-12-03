@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -47,6 +48,10 @@ public interface HoldableEntity {
 
     default boolean canBeHeldBy(LivingEntity holder) {
         return !holder.getData(DataAttachmentRegistry.HAS_MINI_MUSHROOM) || this.canBeHeldWhileMini();
+    }
+
+    default boolean isThrownBy(Entity thrower) {
+        return this instanceof TraceableEntity traceable && traceable.getOwner() == thrower;
     }
 
     default boolean isHeld() {
@@ -93,7 +98,7 @@ public interface HoldableEntity {
         boolean isAutomobile = rootVehicle.getType() == CompatRegistry.AUTOMOBILE.get()
                 || rootVehicle.getType() == CompatRegistry.AUTOMOBILITY_HITBOX.get();
         double minSpeed = 1.25;
-        double spawnDistance = 1.0;
+        double spawnDistance = Math.max(1.0, thrower.getBbWidth() * 0.5 + thrown.getBbWidth() * 0.5 + 0.25);
         Vec3 look = thrower.getLookAngle();
         double horizontalSpeed = Math.sqrt(rootVehicle.getDeltaMovement().horizontalDistanceSqr());
 
