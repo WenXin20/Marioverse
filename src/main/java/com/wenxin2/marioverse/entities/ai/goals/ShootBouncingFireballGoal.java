@@ -109,7 +109,7 @@ public class ShootBouncingFireballGoal extends Goal {
         BouncingFireballProjectile fireball = new BouncingFireballProjectile(EntityRegistry.BOUNCING_FIREBALL.get(), level);
 
         fireball.setOwner(this.livingEntity);
-        fireball.setPos(this.livingEntity.getX(), this.livingEntity.getEyeY() - 0.5, this.livingEntity.getZ());
+        fireball.setPos(this.livingEntity.getX(), this.livingEntity.getEyeY() - Math.min(0.5, this.livingEntity.getEyeHeight() * 0.3), this.livingEntity.getZ());
         fireball.shootFromRotation(this.livingEntity, this.livingEntity.getXRot(), this.livingEntity.getYRot(), 0.0F, 1.2F, 1.0F);
         level.playSound(null, this.livingEntity.blockPosition(), SoundRegistry.FIREBALL_THROWN.get(),
                 SoundSource.HOSTILE, 1.0F, pitch);

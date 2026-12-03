@@ -54,6 +54,7 @@
 - Fixed shrinking not having a smooth animation
 - Fixed pokeys not obtaining power ups correctly
 - Fixed pokeys not freezing correctly
+- Fixed ice balls & fireballs spawning in the ground when small
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

@@ -108,7 +108,7 @@ public class ShootBouncingIceBallGoal extends Goal {
         BouncingIceBallProjectile iceBall = new BouncingIceBallProjectile(EntityRegistry.BOUNCING_ICE_BALL.get(), level);
 
         iceBall.setOwner(this.livingEntity);
-        iceBall.setPos(this.livingEntity.getX(), this.livingEntity.getEyeY() - 0.5, this.livingEntity.getZ());
+        iceBall.setPos(this.livingEntity.getX(), this.livingEntity.getEyeY() - Math.min(0.5, this.livingEntity.getEyeHeight() * 0.3), this.livingEntity.getZ());
         iceBall.shootFromRotation(this.livingEntity, this.livingEntity.getXRot(), this.livingEntity.getYRot(), 0.0F, 1.2F, 1.0F);
         level.playSound(null, this.livingEntity.blockPosition(), SoundRegistry.ICE_BALL_THROWN.get(),
                 SoundSource.HOSTILE, 1.0F, pitch);
