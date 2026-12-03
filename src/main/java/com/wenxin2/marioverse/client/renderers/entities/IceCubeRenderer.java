@@ -73,10 +73,15 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
             RenderType crackType = IceCrackRenderType.iceCracks(ModelBakery.BREAKING_LOCATIONS.get(crackStage));
             BakedGeoModel model = this.getGeoModel().getBakedModel(this.getGeoModel().getModelResource(entity));
 
+            poseStack.pushPose();
+            poseStack.scale(size.x, size.y, size.x);
+
             this.renderingCracks = true;
             this.reRender(model, poseStack, buffer, entity, crackType, buffer.getBuffer(crackType), partialTicks,
                     packedLight, OverlayTexture.NO_OVERLAY, CRACK_COLOR);
             this.renderingCracks = false;
+
+            poseStack.popPose();
         }
         poseStack.popPose();
     }
@@ -102,22 +107,42 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
         float sizeX = max.x - min.x;
         float sizeY = max.y - min.y;
         float sizeZ = max.z - min.z;
+        if (this.renderingCracks) {
+            float worldX = sizeX * this.scaleWidth;
+            float worldY = sizeY * this.scaleHeight;
+            float worldZ = sizeZ * this.scaleWidth;
+
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(max.x, max.y, min.z), new Vector3f(-sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
+                    worldX, worldY, 0, 0, -1, packedLight, packedOverlay, colour);
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(min.x, max.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
+                    worldX, worldY, 0, 0, 1, packedLight, packedOverlay, colour);
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(max.x, max.y, max.z), new Vector3f(0, 0, -sizeZ), new Vector3f(0, -sizeY, 0),
+                    worldZ, worldY, 1, 0, 0, packedLight, packedOverlay, colour);
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(0, 0, sizeZ), new Vector3f(0, -sizeY, 0),
+                    worldZ, worldY, -1, 0, 0, packedLight, packedOverlay, colour);
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, sizeZ),
+                    worldX, worldZ, 0, 1, 0, packedLight, packedOverlay, colour);
+            IceCubeRenderer.renderCrackFace(pose, buffer, new Vector3f(min.x, min.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, -sizeZ),
+                    worldX, worldZ, 0, -1, 0, packedLight, packedOverlay, colour);
+            return;
+        }
+
         int tilesX = IceCubeRenderer.getTileCount(sizeX * this.scaleWidth);
         int tilesY = IceCubeRenderer.getTileCount(sizeY * this.scaleHeight);
         int tilesZ = IceCubeRenderer.getTileCount(sizeZ * this.scaleWidth);
 
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(max.x, max.y, min.z), new Vector3f(-sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
-                tilesX, tilesY, 0, 0, -1, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesX, tilesY, 0, 0, -1, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, -sizeY, 0),
-                tilesX, tilesY, 0, 0, 1, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesX, tilesY, 0, 0, 1, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(max.x, max.y, max.z), new Vector3f(0, 0, -sizeZ), new Vector3f(0, -sizeY, 0),
-                tilesZ, tilesY, 1, 0, 0, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesZ, tilesY, 1, 0, 0, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(0, 0, sizeZ), new Vector3f(0, -sizeY, 0),
-                tilesZ, tilesY, -1, 0, 0, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesZ, tilesY, -1, 0, 0, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, max.y, min.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, sizeZ),
-                tilesX, tilesZ, 0, 1, 0, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesX, tilesZ, 0, 1, 0, packedLight, packedOverlay, colour);
         IceCubeRenderer.renderPiecedFace(pose, buffer, new Vector3f(min.x, min.y, max.z), new Vector3f(sizeX, 0, 0), new Vector3f(0, 0, -sizeZ),
-                tilesX, tilesZ, 0, -1, 0, this.renderingCracks, packedLight, packedOverlay, colour);
+                tilesX, tilesZ, 0, -1, 0, packedLight, packedOverlay, colour);
     }
 
     public static void renderEntityInIceCube(float entityYaw, PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity frozenEntity,
@@ -138,7 +163,7 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
 
     private static void renderPiecedFace(PoseStack.Pose pose, VertexConsumer buffer, Vector3f origin, Vector3f uAxis, Vector3f vAxis,
                                          int tilesU, int tilesV, float normalX, float normalY, float normalZ,
-                                         boolean cracks, int packedLight, int packedOverlay, int colour) {
+                                         int packedLight, int packedOverlay, int colour) {
         int piecesU = tilesU * 2;
         int piecesV = tilesV * 2;
 
@@ -149,9 +174,9 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
                 boolean borderU = i == 0 || i == piecesU - 1;
                 boolean borderV = j == 0 || j == piecesV - 1;
                 int section = borderU ? (borderV ? 0 : 2) : (borderV ? 3 : 1);
-                float minU = cracks ? quadrantU * 0.5F : section * 0.2F + quadrantU * 0.1F;
+                float minU = section * 0.2F + quadrantU * 0.1F;
                 float minV = quadrantV * 0.5F;
-                float maxU = minU + (cracks ? 0.5F : 0.1F);
+                float maxU = minU + 0.1F;
                 float maxV = minV + 0.5F;
                 float startU = (float) i / piecesU;
                 float endU = (float) (i + 1) / piecesU;
@@ -165,6 +190,34 @@ public class IceCubeRenderer extends GeoEntityRenderer<IceCubeEntity> {
                 IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, endU, endV, maxU, maxV,
                         normalX, normalY, normalZ, packedLight, packedOverlay, colour);
                 IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, endU, startV, maxU, minV,
+                        normalX, normalY, normalZ, packedLight, packedOverlay, colour);
+            }
+        }
+    }
+
+    private static void renderCrackFace(PoseStack.Pose pose, VertexConsumer buffer, Vector3f origin, Vector3f uAxis, Vector3f vAxis,
+                                        float worldU, float worldV, float normalX, float normalY, float normalZ,
+                                        int packedLight, int packedOverlay, int colour) {
+        if (worldU <= 0.0F || worldV <= 0.0F)
+            return;
+
+        for (float u = 0.0F; u < worldU - 1.0E-4F; u = Math.min(worldU, (float) Math.floor(u) + 1.0F)) {
+            float nextU = Math.min(worldU, (float) Math.floor(u) + 1.0F);
+            float minU = u - (float) Math.floor(u);
+            float maxU = minU + (nextU - u);
+
+            for (float v = 0.0F; v < worldV - 1.0E-4F; v = Math.min(worldV, (float) Math.floor(v) + 1.0F)) {
+                float nextV = Math.min(worldV, (float) Math.floor(v) + 1.0F);
+                float minV = v - (float) Math.floor(v);
+                float maxV = minV + (nextV - v);
+
+                IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, u / worldU, v / worldV, minU, minV,
+                        normalX, normalY, normalZ, packedLight, packedOverlay, colour);
+                IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, u / worldU, nextV / worldV, minU, maxV,
+                        normalX, normalY, normalZ, packedLight, packedOverlay, colour);
+                IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, nextU / worldU, nextV / worldV, maxU, maxV,
+                        normalX, normalY, normalZ, packedLight, packedOverlay, colour);
+                IceCubeRenderer.addPiecedVertex(pose, buffer, origin, uAxis, vAxis, nextU / worldU, v / worldV, maxU, minV,
                         normalX, normalY, normalZ, packedLight, packedOverlay, colour);
             }
         }
