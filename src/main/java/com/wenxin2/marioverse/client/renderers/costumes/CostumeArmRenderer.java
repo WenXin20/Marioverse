@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.client.renderers.costumes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wenxin2.marioverse.client.renderers.EntityEffectBufferSource;
+import com.wenxin2.marioverse.client.renderers.SuperStarGlowRenderer;
 import com.wenxin2.marioverse.items.BaseCostumeItem;
 import com.wenxin2.marioverse.utils.ResizeState;
 import java.util.ArrayList;
@@ -26,12 +27,18 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 public class CostumeArmRenderer {
-    private static final float SHOULDER_X = 5.0F / 16.0F;
-    private static final float SHOULDER_Y = 2.0F / 16.0F;
+    private static final float ARM_X = 5.0F / 16.0F;
+    private static final float HAND_Y = 12.0F / 16.0F;
+    private static final float SCALE_DAMPING = 0.4F;
     private static boolean renderingArm;
 
     public static boolean renderArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                                     AbstractClientPlayer player, HumanoidArm side) {
+        return CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, side, Float.MAX_VALUE);
+    }
+
+    public static boolean renderArm(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                                    AbstractClientPlayer player, HumanoidArm side, float maxScale) {
         if (CostumeArmRenderer.renderingArm)
             return false;
 
@@ -40,14 +47,16 @@ public class CostumeArmRenderer {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         MultiBufferSource effectSource = EntityEffectBufferSource.wrap(player, bufferSource, partialTick);
 
-        float shoulderX = side == HumanoidArm.RIGHT ? -SHOULDER_X : SHOULDER_X;
-        float widthScale = ResizeState.getWidth(player, partialTick);
-        float heightScale = ResizeState.getHeight(player, partialTick);
+        boolean capturingGlow = EntityEffectBufferSource.hasSuperStarEffect(player) && SuperStarGlowRenderer.beginHandCapture();
+
+        float armX = side == HumanoidArm.RIGHT ? -ARM_X : ARM_X;
+        float widthScale = Math.min(maxScale, (float) Math.pow(ResizeState.getWidth(player, partialTick), SCALE_DAMPING));
+        float heightScale = Math.min(maxScale, (float) Math.pow(ResizeState.getHeight(player, partialTick), SCALE_DAMPING));
 
         poseStack.pushPose();
-        poseStack.translate(shoulderX, SHOULDER_Y, 0.0F);
+        poseStack.translate(armX, HAND_Y, 0.0F);
         poseStack.scale(widthScale, heightScale, widthScale);
-        poseStack.translate(-shoulderX, -SHOULDER_Y, 0.0F);
+        poseStack.translate(-armX, -HAND_Y, 0.0F);
 
         try {
             CostumeArmRenderer.renderArmWithCostume(poseStack, effectSource, packedLight, player, side, partialTick);
@@ -57,6 +66,8 @@ public class CostumeArmRenderer {
 
             if (effectSource instanceof EntityEffectBufferSource effectBuffer)
                 effectBuffer.flush(player, poseStack);
+            if (capturingGlow)
+                SuperStarGlowRenderer.endHandCapture(partialTick);
         }
         return true;
     }
