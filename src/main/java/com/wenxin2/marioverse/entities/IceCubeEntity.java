@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.entities;
 
 import com.google.common.base.MoreObjects;
+import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.entities.projectiles.BouncingIceBallProjectile;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -90,7 +91,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final int THAW_WARNING_TICKS = 40;
     private static final int MAX_PICKAXE_HITS = 10;
-    private static final float PICKAXE_HITS_PER_AREA = 1.5F;
+    private static final float PICKAXE_HITS_PER_AREA = 1.0F;
+    private static final int MIN_PICKAXE_HITS = 2;
     private static final float CUBE_PADDING = 1.55F;
     private static final double HOLD_GAP = 0.05;
     private static final double THROW_SPEED = 0.8;
@@ -316,6 +318,11 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     @Override
     public boolean hurt(DamageSource source, float damage) {
         Level world = this.level();
+        Marioverse.LOGGER.info("[IceCubeDebug] hurt side={} source={} attacker={} hand={} cracks={} required={} size={}x{} invulnerable={} held={}",
+                world.isClientSide ? "client" : "server", source.getMsgId(), source.getEntity(),
+                source.getEntity() instanceof LivingEntity living ? living.getMainHandItem() : null,
+                this.getCracks(), this.getRequiredPickaxeHits(), this.getBbWidth(), this.getBbHeight(),
+                this.isInvulnerableTo(source), this.isHeld());
         BlockPos posBelow = this.blockPosition().below();
         BlockState stateBelow = world.getBlockState(posBelow);
 
@@ -1304,7 +1311,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
     public int getRequiredPickaxeHits() {
         Vec2 size = this.getCubeSize(1.0F);
-        return Mth.clamp(Math.round(size.x * size.y * PICKAXE_HITS_PER_AREA), 1, MAX_PICKAXE_HITS);
+        return Mth.clamp(MIN_PICKAXE_HITS + Math.round(size.x * size.y * PICKAXE_HITS_PER_AREA), MIN_PICKAXE_HITS, MAX_PICKAXE_HITS);
     }
 
     public int getCrackStage() {
@@ -1377,7 +1384,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         float pitch = 0.9F + this.random.nextFloat() * 0.2F;
 
         this.setCracks(cracks);
-        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_HIT, SoundSource.NEUTRAL, 1.0F, pitch);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.6F, pitch);
 
         if (this.level() instanceof ServerLevel serverLevel)
             ServerParticleUtils.spawnParticlesOnEntityRandomly(ParticleRegistry.ICE_CUBE_SHATTER.get(), serverLevel, this, 0.1, 6);
