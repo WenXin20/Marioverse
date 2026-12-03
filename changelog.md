@@ -58,7 +58,7 @@
 - Fixed keybinds added by mods closing guis
 - Fixed incorrect scaling when crouching/swimming
 - Fixed shrinking not having a smooth animation
-- Fixed pokeys not obtaining power ups correctly
+- Fixed pokeys not obtaining power ups correctly if enabled by tags or configs
 - Fixed pokeys not freezing correctly
 - Fixed ice balls & fireballs spawning in the ground when small
 
