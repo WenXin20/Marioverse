@@ -97,9 +97,20 @@ public class CostumeArmRenderer {
             if (!(armorModel instanceof GeoArmorRenderer<?> armorRenderer))
                 continue;
 
+            List<ModelPart> rendererParts = List.of(armorModel.head, armorModel.hat, armorModel.body, armorModel.rightArm,
+                    armorModel.leftArm, armorModel.rightLeg, armorModel.leftLeg);
+            boolean[] rendererVisibility = new boolean[rendererParts.size()];
+
+            for (int i = 0; i < rendererParts.size(); i++)
+                rendererVisibility[i] = rendererParts.get(i).visible;
+
             armorRenderer.prepForRender(player, stack, EquipmentSlot.CHEST, model, bufferSource, partialTick, 0.0F, 0.0F, 0.0F, 0.0F);
             armorRenderer.applyBoneVisibilityByPart(EquipmentSlot.CHEST, arm, model);
+            (side == HumanoidArm.RIGHT ? armorModel.rightArm : armorModel.leftArm).visible = true;
             armorRenderer.renderToBuffer(poseStack, null, packedLight, OverlayTexture.NO_OVERLAY, Color.WHITE.argbInt());
+
+            for (int i = 0; i < rendererParts.size(); i++)
+                rendererParts.get(i).visible = rendererVisibility[i];
         }
 
         model.setAllVisible(true);
