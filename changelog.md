@@ -9,14 +9,18 @@
     - Flags blow in the direction of wind & react to the wind speed
   - Configurable
 - Revamped the Warp Pipe gui
-  - Added tabs for Warp Pipe, Waterworks, & Payments
-  - An item or xp price can now be set per pipe for the player to charge others.
-  - Added a checkbox for water spouts to require a water source at an opposite entrance of a connected pipe
-  - Added a checkbox to require connected pipes to teleport
-  - Added a checkbox to enable automation of payments with hoppers/pipes
-  - Collect payments from the payments tab, or void any payments
-  - Only the pipe owner can change the price and collect payments
-  - Added a button to transfer the owner, or add/remove additional owners
+  - Added a Warp Pipe tab
+    - Close Pipe & Rename Pipe buttons
+    - A checkbox to require connected pipes to warp
+    - An item or xp price can now be set per pipe for the player to charge.
+  - Added a Waterworks tab
+    - Water Spouts and Underwater Bubbles buttons and sliders
+    - Added a checkbox for water spouts to require a water source at an opposite entrance of a connected pipe
+  - Added a Payments tab
+    - Added a button to transfer the owner, or add/remove additional owners
+    - Collect payments from the payments tab, or void any payments
+    - Added a checkbox to enable automation of payments with hoppers/pipes
+    - Only the pipe owner can change the price and collect payments
   - Added configs to override the above
   - If both payments tab and warp prices are disabled in the config, the old gui is used
 - Added the ability to pickup and throw ice cubes up to 3 blocks wide. Configurable
