@@ -212,7 +212,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         final int y = (this.height - this.imageHeight) / 2;
         graphics.blit(WARP_PIPE_GUI, x, y, 0, 0, this.imageWidth, this.imageHeight, GUI_TEXTURE_SIZE, GUI_TEXTURE_SIZE);
 
-        if (this.menu.getMenuType() == WarpPipeMenu.WARP_PIPE_TAB) {
+        if (this.menu.getMenuType() == WarpPipeMenu.WARP_PIPE_TAB && !this.menu.isClassicLayout()) {
             graphics.blitSprite(GENERIC_SLOT, x + WarpPipeMenu.PRICE_SLOT_X - 1, y + WarpPipeMenu.PRICE_SLOT_Y - 1, 18, 18);
             graphics.blitSprite(TEXT_FIELD, x + 37, y + 51, 18, 12);
             graphics.blitSprite(XP_PRICE_ICON, x + 156, y + 51, 12, 12);
@@ -268,24 +268,29 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                 () -> !this.isLocked(ConfigRegistry.CREATIVE_CLOSE_PIPES.get(), ConfigRegistry.WAX_DISABLES_CLOSING.get()),
                 button -> this.closeButtonOnPress(), Component.translatable("menu.marioverse.warp_pipe.close_button.narrate")));
 
-        this.waterSpoutButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 18, 24, 24,
+        final boolean isClassicLayout = this.menu.isClassicLayout();
+        final int waterworksButtonX = isClassicLayout ? 34 : 7;
+        final int waterworksSliderX = isClassicLayout ? 61 : 37;
+        final int waterworksSliderWidth = isClassicLayout ? 90 : 114;
+
+        this.waterSpoutButton = this.addRenderableWidget(new StateImageButton(x + waterworksButtonX, y + 18, 24, 24,
                 () -> this.menu.hasWaterSpout() ? WATER_SPOUT_ON_SPRITES : WATER_SPOUT_OFF_SPRITES,
                 () -> !this.isLocked(ConfigRegistry.CREATIVE_WATER_SPOUT.get(), ConfigRegistry.WAX_DISABLES_WATER_SPOUTS.get()),
                 button -> this.waterSpoutButtonOnPress(), Component.translatable("menu.marioverse.warp_pipe.water_spout_button.narrate")));
 
         this.lastSpoutHeight = this.menu.getSpoutHeight();
         final Component height = Component.translatable("menu.marioverse.warp_pipe.water_spout_slider.height");
-        this.waterSpoutSlider = this.addRenderableWidget(new WaterSpoutSlider(x + 37, y + 21, 114, 18,
+        this.waterSpoutSlider = this.addRenderableWidget(new WaterSpoutSlider(x + waterworksSliderX, y + 21, waterworksSliderWidth, 18,
                 height, Component.literal(""), 0D, 16D, this.lastSpoutHeight, 1D, 0, true, this.menu::isWaxed));
 
-        this.bubblesButton = this.addRenderableWidget(new StateImageButton(x + 7, y + 45, 24, 24,
+        this.bubblesButton = this.addRenderableWidget(new StateImageButton(x + waterworksButtonX, y + 45, 24, 24,
                 () -> this.menu.hasBubbles() ? BUBBLES_ON_SPRITES : BUBBLES_OFF_SPRITES,
                 () -> !this.isLocked(ConfigRegistry.CREATIVE_BUBBLES.get(), ConfigRegistry.WAX_DISABLES_BUBBLES.get()),
                 button -> this.bubblesButtonOnPress(), Component.translatable("menu.marioverse.warp_pipe.bubbles_button.narrate")));
 
         this.lastBubblesDistance = this.menu.getBubblesDistance();
         final Component distance = Component.translatable("menu.marioverse.warp_pipe.bubbles_slider.distance");
-        this.bubblesSlider = this.addRenderableWidget(new BubblesSlider(x + 37, y + 48, 114, 18,
+        this.bubblesSlider = this.addRenderableWidget(new BubblesSlider(x + waterworksSliderX, y + 48, waterworksSliderWidth, 18,
                 distance, Component.literal(""), 0D, 16D, this.lastBubblesDistance, 1D, 0, true, this.menu::isWaxed));
 
         this.waterSourceCheckbox = this.addRenderableWidget(new StateImageButton(x + 157, y + 26, 10, 8,
@@ -294,7 +299,7 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
                 button -> this.waterSourceCheckboxOnPress(), Component.translatable("menu.marioverse.warp_pipe.water_source_checkbox.tooltip")));
         this.waterSourceCheckbox.active = !this.isWaterSourceForced();
 
-        this.connectionCheckbox = this.addRenderableWidget(new StateImageButton(x + 157, y + 26, 10, 8,
+        this.connectionCheckbox = this.addRenderableWidget(new StateImageButton(x + 157, y + (isClassicLayout ? 53 : 26), 10, 8,
                 () -> this.menu.isWaxed() || this.isConnectionForced() ? CHECKBOX_FORCED_SPRITES : CHECKBOX_SPRITES,
                 () -> !this.menu.requiresConnection() && !this.isConnectionForced(),
                 button -> this.connectionCheckboxOnPress(), Component.translatable("menu.marioverse.warp_pipe.connection_checkbox.tooltip")));
@@ -881,6 +886,9 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
     }
 
     private void updateTabWidgets() {
+        boolean isClassicLayout = this.menu.isClassicLayout();
+        this.warpPipeTab.visible = !isClassicLayout;
+        this.waterworksTab.visible = !isClassicLayout;
         this.paymentsTab.visible = this.menu.canAccessPayments();
         int menuType = this.menu.getMenuType();
 
@@ -891,22 +899,23 @@ public class WarpPipeScreen extends AbstractContainerScreen<WarpPipeMenu> {
         if (menuType != this.lastMenuType) {
             this.lastMenuType = menuType;
             boolean isWarpPipeTab = menuType == WarpPipeMenu.WARP_PIPE_TAB;
-            boolean isWaterworksTab = menuType == WarpPipeMenu.WATERWORKS_TAB;
+            boolean isWaterworksShown = isClassicLayout || menuType == WarpPipeMenu.WATERWORKS_TAB;
+            boolean isPriceShown = isWarpPipeTab && !isClassicLayout;
 
             this.renameButton.visible = isWarpPipeTab;
             this.closeButton.visible = isWarpPipeTab;
             this.connectionCheckbox.visible = isWarpPipeTab;
-            this.itemPriceSlider.visible = isWarpPipeTab;
-            this.xpPriceSlider.visible = isWarpPipeTab;
-            this.xpPriceBox.setVisible(isWarpPipeTab);
+            this.itemPriceSlider.visible = isPriceShown;
+            this.xpPriceSlider.visible = isPriceShown;
+            this.xpPriceBox.setVisible(isPriceShown);
             if (!isWarpPipeTab)
                 this.renameBox.setVisible(false);
 
-            this.bubblesButton.visible = isWaterworksTab;
-            this.bubblesSlider.visible = isWaterworksTab;
-            this.waterSourceCheckbox.visible = isWaterworksTab;
-            this.waterSpoutButton.visible = isWaterworksTab;
-            this.waterSpoutSlider.visible = isWaterworksTab;
+            this.bubblesButton.visible = isWaterworksShown;
+            this.bubblesSlider.visible = isWaterworksShown;
+            this.waterSourceCheckbox.visible = isWaterworksShown;
+            this.waterSpoutButton.visible = isWaterworksShown;
+            this.waterSpoutSlider.visible = isWaterworksShown;
 
             this.allowAutomationCheckbox.visible = menuType == WarpPipeMenu.PAYMENTS_TAB;
             this.collectXpButton.visible = menuType == WarpPipeMenu.PAYMENTS_TAB;

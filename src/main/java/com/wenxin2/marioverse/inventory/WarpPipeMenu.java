@@ -104,7 +104,7 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
             @Override
             public boolean isActive() {
-                return WarpPipeMenu.this.getMenuType() == WARP_PIPE_TAB;
+                return WarpPipeMenu.this.getMenuType() == WARP_PIPE_TAB && !WarpPipeMenu.this.isClassicLayout();
             }
 
             @Override
@@ -244,6 +244,8 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
     public int getMenuType() {
         int menuType = this.data.get(10);
+        if (this.isClassicLayout())
+            return WARP_PIPE_TAB;
         return menuType == PAYMENTS_TAB && !this.canAccessPayments() ? WARP_PIPE_TAB : menuType;
     }
 
@@ -265,6 +267,10 @@ public class WarpPipeMenu extends AbstractContainerMenu {
 
     public boolean arePricesDisabled() {
         return this.data.get(13) == 1;
+    }
+
+    public boolean isClassicLayout() {
+        return this.data.get(11) == 1 && this.arePricesDisabled();
     }
 
     public int getMaxStashedLevel() {
