@@ -626,9 +626,9 @@ public class ClientEventHandlers {
 
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
-        event.setCanceled(true);
-        CostumeArmRenderer.renderArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
-                event.getPlayer(), event.getArm());
+        if (CostumeArmRenderer.renderArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(),
+                event.getPlayer(), event.getArm()))
+            event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -914,8 +914,8 @@ public class ClientEventHandlers {
 
         poseStack.pushPose();
         poseStack.translate(side * 0.42F, -0.5F, -0.4F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 5.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-10.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 2.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-20.0F));
         poseStack.translate(side * 0.3125F, -0.125F, 0.0F);
 
         CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm);
