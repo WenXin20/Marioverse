@@ -434,7 +434,7 @@ public class ConfigRegistry {
                         .comment("§9[Default: true]")
                         .define("flag_weather_reactions", true);
                 FLAG_WEATHER_MOD_COMPAT = BUILDER.translation("configuration.marioverse.flag_weather_mod_compat")
-                        .comment("Waving flags use the wind from ProtoManly's Weather, Weather2 or Simple Clouds.")
+                        .comment("Waving flags use the wind from Confluence, Create: Tailwind, Living Wind, ProtoManly's Weather, Simple Clouds, Weather2, or Windy.")
                         .comment("§cRequires \"React to Weather\"")
                         .comment("§9[Default: true]")
                         .define("flag_weather_mod_compat", true);
