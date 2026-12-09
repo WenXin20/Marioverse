@@ -1,3 +1,8 @@
+## Update 1.12.4
+- Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
+
+Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
+
 ## Update 1.12.3
 - Changed water spouts to face any direction
 - Improved the scaling system
@@ -61,8 +66,6 @@
 - Fixed pokeys not obtaining power ups correctly if enabled by tags or configs
 - Fixed pokeys not freezing correctly
 - Fixed ice balls & fireballs spawning in the ground when small
-
-Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
 ## Update 1.12.2
 - Added Dramatic Doors compat for warp doors, configurable
