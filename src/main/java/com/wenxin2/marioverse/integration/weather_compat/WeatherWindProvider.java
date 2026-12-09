@@ -19,15 +19,15 @@ public class WeatherWindProvider {
     private static final List<Source> SOURCES = List.of(
             new Source("pmweather", (level, pos) -> PMWeatherCompat.getWind(level, pos)),
             new Source("weather2", (level, pos) -> Weather2Compat.getWind(level, pos)),
-            new Source("simpleclouds", (level, pos) -> SimpleCloudsCompat.getWind(level, pos)));
+            new Source("livingwind", (level, pos) -> LivingWindCompat.getWind(level, pos)),
+            new Source("create_tailwind", (level, pos) -> CreateTailwindCompat.getWind(level, pos)),
+            new Source("simpleclouds", (level, pos) -> SimpleCloudsCompat.getWind(level, pos)),
+            new Source("confluence", (level, pos) -> ConfluenceCompat.getWind(level, pos)),
+            new Source("windy", (level, pos) -> WindyCompat.getWind(level, pos)));
 
     public static FlagWind getWind(Level level, BlockPos pos) {
-        double angle = level.getGameTime() * 0.0005 + Math.sin(level.getGameTime() * 0.0021) * 0.6;
-        double x = Math.cos(angle);
-        double z = Math.sin(angle);
-
         if (!ConfigRegistry.FLAG_WEATHER_REACTIONS.get())
-            return FlagWind.of(CLEAR_STRENGTH, CLEAR_WAVE_SPEED, x, z, false);
+            return WeatherWindProvider.getVanillaWind(level, CLEAR_STRENGTH);
 
         if (ConfigRegistry.FLAG_WEATHER_MOD_COMPAT.get()) {
             for (Source source : SOURCES) {
@@ -37,8 +37,12 @@ public class WeatherWindProvider {
             }
         }
 
-        float strength = WeatherWindProvider.getVanillaStrength(level);
-        return FlagWind.of(strength, WeatherWindProvider.getWaveSpeed(strength), x, z, false);
+        return WeatherWindProvider.getVanillaWind(level, WeatherWindProvider.getVanillaStrength(level));
+    }
+
+    public static FlagWind getVanillaWind(Level level, float strength) {
+        double angle = level.getGameTime() * 0.0005 + Math.sin(level.getGameTime() * 0.0021) * 0.6;
+        return FlagWind.of(strength, WeatherWindProvider.getWaveSpeed(strength), Math.cos(angle), Math.sin(angle), false);
     }
 
     public static float getVanillaStrength(Level level) {
