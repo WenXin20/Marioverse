@@ -7,12 +7,14 @@ import com.wenxin2.marioverse.data.ArrowColorShapelessRecipe;
 import com.wenxin2.marioverse.data.ArrowSignUpgradeRecipe;
 import com.wenxin2.marioverse.data.HexColorShapedRecipe;
 import com.wenxin2.marioverse.data.HexColorShapelessRecipe;
+import com.wenxin2.marioverse.data.PlasticBucketDyeRecipe;
 import com.wenxin2.marioverse.data.WarpDoorRecipe;
 import com.wenxin2.marioverse.integration.jei_compat.ArrowColorShapedRecipeExtension;
 import com.wenxin2.marioverse.integration.jei_compat.ArrowColorShapelessRecipeExtension;
 import com.wenxin2.marioverse.integration.jei_compat.ArrowSignUpgradeRecipeExtension;
 import com.wenxin2.marioverse.integration.jei_compat.HexColorShapedRecipeExtension;
 import com.wenxin2.marioverse.integration.jei_compat.HexColorShapelessRecipeExtension;
+import com.wenxin2.marioverse.integration.jei_compat.PlasticBucketDyeRecipeExtension;
 import com.wenxin2.marioverse.integration.jei_compat.WarpDoorCraftingExtension;
 import mezz.jei.api.IModPlugin;
 import java.util.List;
@@ -48,6 +50,8 @@ public class JEICompat implements IModPlugin {
                 new ArrowColorShapelessRecipeExtension(registration.getJeiHelpers().getGuiHelper()));
         registration.getCraftingCategory().addExtension(ArrowSignUpgradeRecipe.class,
                 new ArrowSignUpgradeRecipeExtension(registration.getJeiHelpers().getGuiHelper()));
+        registration.getCraftingCategory().addExtension(PlasticBucketDyeRecipe.class,
+                new PlasticBucketDyeRecipeExtension(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override

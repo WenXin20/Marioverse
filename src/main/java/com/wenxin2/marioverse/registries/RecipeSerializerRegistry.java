@@ -8,15 +8,18 @@ import com.wenxin2.marioverse.data.HexColorShapedRecipe;
 import com.wenxin2.marioverse.data.HexColorShapelessRecipe;
 import com.wenxin2.marioverse.data.WarpDoorRecipe;
 import com.wenxin2.marioverse.data.KeepDamageShapelessRecipe;
+import com.wenxin2.marioverse.data.PlasticBucketDyeRecipe;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 
 public class RecipeSerializerRegistry {
     public static final Supplier<RecipeSerializer<WarpDoorRecipe>> WARP_DOOR;
     public static final Supplier<RecipeSerializer<WarpDoorRecipe>> WARP_TRAPDOOR;
     public static final Supplier<RecipeSerializer<KeepDamageShapelessRecipe>> KEEP_DAMAGE_SHAPELESS;
+    public static final Supplier<RecipeSerializer<PlasticBucketDyeRecipe>> PLASTIC_BUCKET_DYE;
     public static final Supplier<RecipeSerializer<HexColorShapedRecipe>> HEX_COLOR_SHAPED;
     public static final Supplier<RecipeType<HexColorShapedRecipe>> HEX_COLOR_SHAPED_TYPE;
     public static final Supplier<RecipeSerializer<HexColorShapelessRecipe>> HEX_COLOR_SHAPELESS;
@@ -60,6 +63,8 @@ public class RecipeSerializerRegistry {
                 () -> new WarpDoorRecipe.Serializer(WarpDoorRecipe.Kind.TRAPDOOR));
         KEEP_DAMAGE_SHAPELESS = Marioverse.RECIPE_SERIALIZERS
                 .register("keep_damage_shapeless", KeepDamageShapelessRecipe.Serializer::new);
+        PLASTIC_BUCKET_DYE = Marioverse.RECIPE_SERIALIZERS.register("plastic_bucket_dye",
+                () -> new SimpleCraftingRecipeSerializer<>(PlasticBucketDyeRecipe::new));
     }
 
     public static void init() {

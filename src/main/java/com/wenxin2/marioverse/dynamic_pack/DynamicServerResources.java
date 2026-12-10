@@ -121,7 +121,6 @@ public final class DynamicServerResources implements PackResources {
     private static final Set<TagKey<Item>> PLASTIC_BUCKET_ITEM_TAGS = Set.of(
             ItemTags.ARMOR_ENCHANTABLE,
             ItemTags.DURABILITY_ENCHANTABLE,
-            ItemTags.DYEABLE,
             ItemTags.EQUIPPABLE_ENCHANTABLE,
             ItemTags.TRIMMABLE_ARMOR,
             ItemTags.VANISHING_ENCHANTABLE,

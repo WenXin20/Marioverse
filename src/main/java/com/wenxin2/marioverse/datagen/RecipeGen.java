@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.datagen;
 
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.data.BlockFamilyExtended;
+import com.wenxin2.marioverse.data.PlasticBucketDyeRecipe;
 import com.wenxin2.marioverse.data.RecipeUtils;
 import com.wenxin2.marioverse.registries.BlockFamilyRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -17,6 +18,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -51,6 +53,8 @@ public class RecipeGen extends RecipeUtils {
                 .sorted(Comparator.comparing(family -> BuiltInRegistries.BLOCK.getKey(family.getBaseBlock()).toString())));
         RecipeGen.waxRecipes(output, FeatureFlagSet.of(FeatureFlags.VANILLA));
         RecipeGen.smithingTrims().forEach(item -> trimSmithing(output, item.template(), item.id()));
+        SpecialRecipeBuilder.special(PlasticBucketDyeRecipe::new)
+                .save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "plastic_bucket_dye"));
 
         campfireCookingRecipe(600, 0.35F, ItemRegistry.COOKED_CHEEP_CHEEP, RecipeCategory.FOOD,
                 TagRegistry.CHEEP_CHEEP_ITEMS, output);

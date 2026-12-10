@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-26T08:00:45.7738814	Recipes
+// 1.21.1	2026-12-10T11:02:32.3012538	Recipes
 2bf7ec4a931f32b3e07a82f7c1d9c6c0f50a818c data/marioverse/advancement/recipes/building_blocks/acacia_log_bridge.json
 6d1e764faebfd5f094a6f7ae599591def04214fe data/marioverse/advancement/recipes/building_blocks/acacia_log_bridge_stairs.json
 af5813b2e7064951e5f3f6bb343593fa179944ba data/marioverse/advancement/recipes/building_blocks/acacia_picket_fence.json
@@ -4616,6 +4616,7 @@ f81b09643ddf5a525119dbfec1b140ab37c05dcc data/marioverse/recipe/pink_rhombus_par
 7d163ff33593680cc105e4448ab4859aa3ad2ac4 data/marioverse/recipe/pink_rhombus_parkour_block_stonecutting.json
 29e50fab0d7d6ae01c638378998a438145fc6500 data/marioverse/recipe/pink_warp_pipe.json
 7f5957f4fabe759c18d8900e696de409150c9812 data/marioverse/recipe/pink_warp_pipe_from_dye.json
+cb53d7d1d5893ddd44a7c8b24e33fe3832f09a19 data/marioverse/recipe/plastic_bucket_dye.json
 ccb3fcb9f776bb16cf06a686b68fc23cfe52f5a3 data/marioverse/recipe/plastic_quicksand_bucket.json
 648786e47e5acee56c37d97a31cd5b9784ce406e data/marioverse/recipe/plastic_red_quicksand_bucket.json
 ba597fd61e8da4b726e63586ae263f3913c93499 data/marioverse/recipe/polished_amethyst.json

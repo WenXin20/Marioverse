@@ -273,12 +273,6 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(ItemRegistry.HEELS.get())
                 .add(ItemRegistry.PANTS.get())
                 .add(ItemRegistry.PLASTIC_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_LAVA_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_MILK_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get())
-                .add(ItemRegistry.PLASTIC_WATER_BUCKET.get())
                 .add(ItemRegistry.SHIRT.get())
                 .add(ItemRegistry.SHOES.get());
 
