@@ -274,6 +274,11 @@ public class FemaleCostumeRenderer extends DyeableGeoArmorRenderer<FemaleCostume
     }
 
     @Override
+    public Color getRenderColor(FemaleCostumeItem animatable, float partialTick, int packedLight) {
+        return Color.ofOpaque(this.getDyeColor());
+    }
+
+    @Override
     public int getDyeColor() {
         ItemStack stack = this.currentStack;
         DyedItemColor dyedColor = stack.get(DataComponents.DYED_COLOR);

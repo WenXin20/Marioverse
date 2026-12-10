@@ -67,6 +67,12 @@ public class SolidBucketGeometry implements IUnbakedGeometry<SolidBucketGeometry
                     new SimpleModelState(modelState.getRotation().compose(COVER_TRANSFORM), modelState.isUvLocked()))));
         }
 
+        if (context.hasMaterial("overlay")) {
+            TextureAtlasSprite overlaySprite = spriteGetter.apply(context.getMaterial("overlay"));
+            modelBuilder.addQuads(renderTypes, UnbakedGeometryHelper.bakeElements(
+                    UnbakedGeometryHelper.createUnbakedItemElements(3, overlaySprite), material -> overlaySprite, modelState));
+        }
+
         modelBuilder.setParticle(blockSprite);
         return modelBuilder.build();
     }

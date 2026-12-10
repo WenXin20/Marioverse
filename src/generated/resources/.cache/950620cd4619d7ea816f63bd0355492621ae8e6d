@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-26T08:00:45.6469699	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-09T22:18:02.0708354	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -76,6 +76,7 @@ dbb70dd49de04356cbf59de35c41bb88d587c97e data/marioverse/tags/entity_type/has_no
 46f461d1de6e33ad08dd3e29a968fb47d1d48ce4 data/marioverse/tags/entity_type/hefty_goomba_can_attack.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/marioverse/tags/entity_type/ice_ball_can_instakill.json
 9be1b1a7b32d3cbdc78c32a786b05b182a873909 data/marioverse/tags/entity_type/ice_ball_immune.json
+dbb70dd49de04356cbf59de35c41bb88d587c97e data/marioverse/tags/entity_type/ice_cube_cannot_be_carried.json
 659f755db95cec7ee3f93718a8d2c79e50583b3e data/marioverse/tags/entity_type/ice_cube_collision_cannot_damage.json
 25ec92619da5fccd5d1387124c63ee3bc1ffeb5c data/marioverse/tags/entity_type/ice_cube_shatters_instantly.json
 cb6692d9de98bf9616e20fb054a316698ef09b6c data/marioverse/tags/entity_type/ice_cube_shatter_cannot_damage.json

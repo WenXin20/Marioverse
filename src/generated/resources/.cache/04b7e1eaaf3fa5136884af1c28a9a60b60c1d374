@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-26T08:00:45.7623493	Tags for minecraft:item mod id marioverse
+// 1.21.1	2026-12-09T22:18:02.1975843	Tags for minecraft:item mod id marioverse
 265baa7f3dced2121fb0848548ff79774c0e5919 data/curios/tags/item/charm.json
 12a385e27b83b786abd681ad79468c23b4ea7928 data/curios/tags/item/costume_hat.json
 c8e114ebbf480c6baaa69e6383e61efc5d7a484d data/curios/tags/item/costume_pants.json
@@ -198,7 +198,7 @@ eb3f7ca15f032d0d19418282e01f56a49a060528 data/minecraft/tags/item/cat_food.json
 5f8e2f228e3a17259c41a80fcab82c7710137516 data/minecraft/tags/item/chest_armor.json
 0e45bc29e684dcd2a8bebf4b395b50844d242282 data/minecraft/tags/item/chest_boats.json
 889e1b9140d43e93df0bda1319566f3b3d348374 data/minecraft/tags/item/decorated_pot_sherds.json
-9bfbb4d85a1100341f4bddfed36c9208fecf6a11 data/minecraft/tags/item/dyeable.json
+7f63a32813c5effb92bb8cdb2ae87874a89df204 data/minecraft/tags/item/dyeable.json
 3b2cc789569a2fbeff3132e544f4940b018962b9 data/minecraft/tags/item/enchantable/armor.json
 f379e5d5070a5e38c8de893c113a655d8f0f94e2 data/minecraft/tags/item/enchantable/durability.json
 af77bfd2ae65dba62c14aa0e8c42a2ee5291d2a3 data/minecraft/tags/item/enchantable/equippable.json

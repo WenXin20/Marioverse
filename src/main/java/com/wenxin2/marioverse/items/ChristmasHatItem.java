@@ -22,6 +22,7 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class ChristmasHatItem extends BaseCostumeItem implements GeoItem {
+    public static final int DEFAULT_DYE_COLOR = 0xFFED0011;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public ChristmasHatItem(Ingredient repairIngredient, Holder<ArmorMaterial> armorMaterial, Type armorType,

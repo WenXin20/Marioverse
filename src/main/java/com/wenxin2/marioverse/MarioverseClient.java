@@ -65,6 +65,8 @@ import com.wenxin2.marioverse.client.renderers.entities.projectile.BouncingIceBa
 import com.wenxin2.marioverse.client.renderers.entities.projectile.LargeSnowballRenderer;
 import com.wenxin2.marioverse.dynamic_pack.DynamicClientResources;
 import com.wenxin2.marioverse.event_handlers.RegistryEventHandlers;
+import com.wenxin2.marioverse.items.ChristmasHatItem;
+import com.wenxin2.marioverse.items.PlasticBucketItem;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -286,49 +288,74 @@ public class MarioverseClient {
         }, BlockRegistry.SNOWY_HEDGE.get());
 
         event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
             if (tintIndex == 1)
                 return 0xFF3F76E4;
             return -1;
         }, ItemRegistry.PLASTIC_WATER_BUCKET.get());
 
-        if (!RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.isEmpty())
-            event.register(new DynamicFluidContainerModel.Colors(),
-                    RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.values().toArray(Item[]::new));
+        if (!RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.isEmpty()) {
+            DynamicFluidContainerModel.Colors fluidColors = new DynamicFluidContainerModel.Colors();
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 0)
+                    return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+                return fluidColors.getColor(stack, tintIndex);
+            }, RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.values().toArray(Item[]::new));
+        }
+
+        if (!RegistryEventHandlers.PLASTIC_SOLID_BUCKETS.isEmpty())
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 0 || tintIndex == 2)
+                    return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+                return -1;
+            }, RegistryEventHandlers.PLASTIC_SOLID_BUCKETS.values().toArray(Item[]::new));
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xED0011);
+                return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+            return -1;
+        }, ItemRegistry.PLASTIC_BUCKET.get(),
+                ItemRegistry.PLASTIC_LAVA_BUCKET.get(),
+                ItemRegistry.PLASTIC_MILK_BUCKET.get(),
+                ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get(),
+                ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get(),
+                ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get());
+
+        event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, ChristmasHatItem.DEFAULT_DYE_COLOR);
             return -1;
         }, ItemRegistry.CHRISTMAS_HAT.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xF6343A);
+                return DyedItemColor.getOrDefault(stack, 0xFFF6343A);
             return -1;
         }, ItemRegistry.HAT.get(),
         ItemRegistry.SHIRT.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0x325EFF);
+                return DyedItemColor.getOrDefault(stack, 0xFF325EFF);
             return -1;
         }, ItemRegistry.PANTS.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xA94535);
+                return DyedItemColor.getOrDefault(stack, 0xFFA94535);
             return -1;
         }, ItemRegistry.SHOES.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xFF647D);
+                return DyedItemColor.getOrDefault(stack, 0xFFFF647D);
             return -1;
         }, ItemRegistry.CROWN.get());
 
         event.register((stack, tintIndex) -> {
                     if (tintIndex == 0)
-                        return DyedItemColor.getOrDefault(stack, 0xFFC1D7);
+                        return DyedItemColor.getOrDefault(stack, 0xFFFFC1D7);
                     return -1;
                 }, ItemRegistry.BODICE.get(),
                 ItemRegistry.DRESS.get(),

@@ -76,6 +76,7 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class PlasticBucketItem extends BaseCostumeItem implements GeoItem {
+    public static final int DEFAULT_DYE_COLOR = 0xFFFF2000;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     int tooltipLineAmt;
 

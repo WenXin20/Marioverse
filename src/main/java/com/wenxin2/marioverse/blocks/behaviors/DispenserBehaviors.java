@@ -68,7 +68,9 @@ public class DispenserBehaviors {
 
                 if (dispensibleContainerItem.emptyContents(null, level, pos, null, stack)) {
                     dispensibleContainerItem.checkExtraContent(null, level, stack, pos);
-                    return this.consumeWithRemainder(blockSource, stack, new ItemStack(ItemRegistry.PLASTIC_BUCKET.get()));
+                    ItemStack newStack = new ItemStack(ItemRegistry.PLASTIC_BUCKET.get());
+                    newStack.applyComponents(stack.getComponents());
+                    return this.consumeWithRemainder(blockSource, stack, newStack);
                 } else return this.defaultDispenseItemBehavior.dispense(blockSource, stack);
             }
         };

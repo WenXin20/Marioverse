@@ -215,6 +215,7 @@ public final class DynamicClientResources implements PackResources {
             textures.addProperty("base", "marioverse:item/plastic_water_bucket");
             textures.addProperty("fluid", PlasticBucketItem.requiresFireProof(entry.getKey())
                     ? "marioverse:item/mask/plastic_bucket_lava_fluid" : "marioverse:item/mask/plastic_bucket_fluid");
+            textures.addProperty("cover", "marioverse:item/plastic_water_bucket_overlay");
             json.add("textures", textures);
 
             resources.put(modelId, json.toString().getBytes(StandardCharsets.UTF_8));
@@ -235,6 +236,7 @@ public final class DynamicClientResources implements PackResources {
             textures.addProperty("base", "marioverse:item/plastic_bucket");
             textures.addProperty("solid", "marioverse:item/mask/plastic_bucket_solid");
             textures.addProperty("cover", "marioverse:item/mask/plastic_bucket_solid_cover");
+            textures.addProperty("overlay", "marioverse:item/plastic_bucket_overlay");
             json.add("textures", textures);
 
             resources.put(modelId, json.toString().getBytes(StandardCharsets.UTF_8));
