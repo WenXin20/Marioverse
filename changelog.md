@@ -1,5 +1,6 @@
 ## Update 1.12.4
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
+- Fixed hats rendering below the player skin hat layer
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
