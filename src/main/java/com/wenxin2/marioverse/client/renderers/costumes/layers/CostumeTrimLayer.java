@@ -46,7 +46,7 @@ public class CostumeTrimLayer<T extends Item & GeoAnimatable> extends GeoRenderL
                 .getAtlas(Sheets.ARMOR_TRIMS_SHEET)
                 .getSprite(renderer.getCurrentSlot() == EquipmentSlot.LEGS
                         ? trim.innerTexture(material) : trim.outerTexture(material));
-        RenderType type = stack.is(ItemRegistry.CROWN)
+        RenderType type = stack.is(ItemRegistry.CROWN) || stack.is(ItemRegistry.SCARF)
                 ? RenderType.entityDecal(sprite.atlasLocation())
                 : Sheets.armorTrimsSheet(trim.pattern().value().decal());
 
