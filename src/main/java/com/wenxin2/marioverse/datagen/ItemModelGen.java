@@ -109,6 +109,7 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicTwoLayerItem(ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get());
         this.basicTwoLayerItem(ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get());
         this.basicTwoLayerItem(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get());
+        this.basicTwoLayerItem(ItemRegistry.SCARF.get());
 
         this.twoLayerItem(BlockRegistry.PINK_ROSE_HEDGE.asItem(), "_rose");
         this.twoLayerItem(BlockRegistry.RED_ROSE_HEDGE.asItem(), "_rose");

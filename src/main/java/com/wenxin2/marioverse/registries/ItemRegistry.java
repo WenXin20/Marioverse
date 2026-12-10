@@ -26,6 +26,7 @@ import com.wenxin2.marioverse.items.PiranhaPlantPodItem;
 import com.wenxin2.marioverse.items.PlasticBucketItem;
 import com.wenxin2.marioverse.items.PlasticMilkBucketItem;
 import com.wenxin2.marioverse.items.PokeySpawnEggItem;
+import com.wenxin2.marioverse.items.ScarfItem;
 import com.wenxin2.marioverse.items.SnowPokeySpawnEggItem;
 import com.wenxin2.marioverse.items.SnowyHedgeItem;
 import com.wenxin2.marioverse.items.SolidPlasticBucketItem;
@@ -175,6 +176,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> RED_KOOPA_SHOES;
     public static final DeferredItem<Item> RED_KOOPA_TROOPA_SPAWN_EGG;
     public static final DeferredItem<Item> RED_QUICKSAND_BUCKET;
+    public static final DeferredItem<Item> SCARF;
     public static final DeferredItem<Item> SHIRT;
     public static final DeferredItem<Item> SHOES;
     public static final DeferredItem<Item> SNOW_POKEY_SPAWN_EGG;
@@ -489,6 +491,10 @@ public class ItemRegistry {
                 () -> new ChristmasHatItem(Ingredient.of(ItemTags.WOOL), ArmorMaterials.LEATHER, ArmorItem.Type.HELMET,
                         3, new Item.Properties().stacksTo(1)
                         .durability(ArmorItem.Type.HELMET.getDurability(8))));
+        SCARF = registerItem("scarf",
+                () -> new ScarfItem(Ingredient.of(ItemTags.WOOL), ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE,
+                        4, new Item.Properties().stacksTo(1)
+                        .durability(ArmorItem.Type.CHESTPLATE.getDurability(8))));
         GOLDEN_KOOPA_SHOES = registerItem("golden_koopa_shoes",
                 () -> new KoopaShoesItem(Ingredient.of(Tags.Items.INGOTS_GOLD), ArmorMaterials.GOLD, ArmorItem.Type.BOOTS,
                         2, new Item.Properties().stacksTo(1)

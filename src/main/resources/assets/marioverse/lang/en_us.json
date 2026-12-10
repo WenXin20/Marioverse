@@ -1944,6 +1944,8 @@
 
   "item.marioverse.christmas_hat": "Christmas Hat",
 
+  "item.marioverse.scarf": "Scarf",
+
   "item.marioverse.golden_koopa_shoes": "Golden Koopa Shoes",
   "item.marioverse.green_koopa_shoes": "Green Koopa Shoes",
   "item.marioverse.red_koopa_shoes": "Red Koopa Shoes",
@@ -2172,6 +2174,12 @@
   "item.marioverse.red_koopa_shoes.tooltip": "§e§o[Shift for §9ℹ§e§o]",
   "item.marioverse.red_koopa_shoes.tooltip.line1": "§9Ability:",
   "item.marioverse.red_koopa_shoes.tooltip.line2": " §7• Trimmable",
+
+  "item.marioverse.scarf.tooltip": "§e§o[Shift for §9ℹ§e§o]",
+  "item.marioverse.scarf.tooltip.line1": "§9Ability:",
+  "item.marioverse.scarf.tooltip.line2": " §7• Prevents freezing",
+  "item.marioverse.scarf.tooltip.line3": " §7• Dyeable",
+  "item.marioverse.scarf.tooltip.line4": " §7• Trimmable",
 
   "item.marioverse.super_mushroom.tooltip": "§e§o[Shift for §9ℹ§e§o]",
   "item.marioverse.super_mushroom.tooltip.line1": "§9Instructions:",

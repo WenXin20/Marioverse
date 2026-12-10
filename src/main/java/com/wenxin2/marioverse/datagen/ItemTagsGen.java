@@ -273,6 +273,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(ItemRegistry.HEELS.get())
                 .add(ItemRegistry.PANTS.get())
                 .add(ItemRegistry.PLASTIC_BUCKET.get())
+                .add(ItemRegistry.SCARF.get())
                 .add(ItemRegistry.SHIRT.get())
                 .add(ItemRegistry.SHOES.get());
 
@@ -329,7 +330,8 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
                 .addTag(TagRegistry.POWER_UP_COSTUMES)
-                .add(ItemRegistry.CHRISTMAS_HAT.get());
+                .add(ItemRegistry.CHRISTMAS_HAT.get())
+                .add(ItemRegistry.SCARF.get());
 
         tag(ItemTags.HANGING_SIGNS)
                 .add(ItemRegistry.ACACIA_ARROW_SIGN.get())
@@ -426,6 +428,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get())
                 .add(ItemRegistry.PLASTIC_WATER_BUCKET.get())
                 .add(ItemRegistry.RED_KOOPA_SHOES.get())
+                .add(ItemRegistry.SCARF.get())
                 .add(ItemRegistry.SHIRT.get())
                 .add(ItemRegistry.SHOES.get())
                 .add(ItemRegistry.WHITE_KOOPA_SHOES.get());
@@ -458,7 +461,9 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(ItemTags.HEAD_ARMOR).addTag(TagRegistry.HATS);
 
-        tag(ItemTags.CHEST_ARMOR).addTag(TagRegistry.SHIRTS);
+        tag(ItemTags.CHEST_ARMOR)
+                .addTag(TagRegistry.SHIRTS)
+                .add(ItemRegistry.SCARF.get());
 
         tag(ItemTags.LEG_ARMOR).addTag(TagRegistry.PANTS);
 
@@ -485,6 +490,9 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(Tags.Items.MELEE_WEAPON_TOOLS)
                 .add(ItemRegistry.CREATIVE_WRENCH.get())
                 .add(ItemRegistry.WRENCH.get());
+
+        tag(TagRegistry.NECKLACE_CURIO)
+                .add(ItemRegistry.SCARF.get());
 
         tag(Tags.Items.TOOLS_WRENCH)
                 .add(ItemRegistry.CREATIVE_WRENCH.get())

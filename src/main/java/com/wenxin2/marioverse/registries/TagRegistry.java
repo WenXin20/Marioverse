@@ -307,6 +307,7 @@ public class TagRegistry {
     public static final TagKey<Item> MUSHROOM_TRAMPOLINE_BLOCK_ITEMS =itemTags("mushroom_trampoline_blocks");
     public static final TagKey<Item> MUSHROOT_LOG_ITEMS = itemTags("mushroot_logs");
     public static final TagKey<Item> MUSHROOT_PLANK_ITEMS = itemTags("mushroot_planks");
+    public static final TagKey<Item> NECKLACE_CURIO = itemTags("curios", "necklace");
     public static final TagKey<Item> PANTS = itemTags("pants");
     public static final TagKey<Item> PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks");
     public static final TagKey<Item> NORMAL_PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks/normal");

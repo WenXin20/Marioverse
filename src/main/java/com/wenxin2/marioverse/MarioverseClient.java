@@ -67,6 +67,7 @@ import com.wenxin2.marioverse.dynamic_pack.DynamicClientResources;
 import com.wenxin2.marioverse.event_handlers.RegistryEventHandlers;
 import com.wenxin2.marioverse.items.ChristmasHatItem;
 import com.wenxin2.marioverse.items.PlasticBucketItem;
+import com.wenxin2.marioverse.items.ScarfItem;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -136,6 +137,7 @@ public class MarioverseClient {
         CuriosRendererRegistry.register(ItemRegistry.PLASTIC_BUCKET.get(), () -> new CostumeCurioRenderer(EquipmentSlot.HEAD));
 
         CuriosRendererRegistry.register(ItemRegistry.BODICE.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
+        CuriosRendererRegistry.register(ItemRegistry.SCARF.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
         CuriosRendererRegistry.register(ItemRegistry.SHIRT.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
 
         CuriosRendererRegistry.register(ItemRegistry.DRESS.get(), () -> new CostumeCurioRenderer(EquipmentSlot.LEGS));
@@ -327,6 +329,12 @@ public class MarioverseClient {
                 return DyedItemColor.getOrDefault(stack, ChristmasHatItem.DEFAULT_DYE_COLOR);
             return -1;
         }, ItemRegistry.CHRISTMAS_HAT.get());
+
+        event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, ScarfItem.DEFAULT_DYE_COLOR);
+            return -1;
+        }, ItemRegistry.SCARF.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-09T23:02:44.4180003	Item Models: marioverse
+// 1.21.1	2026-12-10T15:44:56.5291037	Item Models: marioverse
 8bd87ae7519cde96400637a2aeaf3080bb83cbc4 assets/marioverse/models/item/acacia_arrow_sign.json
 96bc850d49ace0d977d0027c8480c77f881abfa6 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_black.json
 ee66d8a0ceddd7dd8d6a34a951464f31fd089ec4 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_blue.json
@@ -3186,6 +3186,7 @@ c3158602d72a3e95292ad8e268efd627bf4c4ace assets/marioverse/models/item/red_on_of
 4a0a4e848187f29bee695a7f0281543b3c169b63 assets/marioverse/models/item/red_quicksand_bucket.json
 e81e0d5df67ab5671f2079342bb09b95fa7c1a6e assets/marioverse/models/item/red_rose_hedge.json
 2ccb14a62f3844e06202168d407cec1138810f94 assets/marioverse/models/item/red_super_mushroom.json
+921d785b8ee4422919c8920df09c465d4006bee7 assets/marioverse/models/item/scarf.json
 3ac277b4c403be73fdedefecd1102ab266915846 assets/marioverse/models/item/scarlet_mega_mushroom_trampoline.json
 ff12271573596346ddf9290d6e447919267187bc assets/marioverse/models/item/scarlet_mushroom_trampoline.json
 0ccf0f4051be73c4f81f3a164c37c2fbd140b682 assets/marioverse/models/item/shirt.json

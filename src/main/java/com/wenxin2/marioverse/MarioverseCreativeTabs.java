@@ -148,7 +148,7 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.PRINCESS_ARMOR_TRIM_SMITHING_TEMPLATE);
 
             add(event, ItemRegistry.CHRISTMAS_HAT);
-
+            add(event, ItemRegistry.SCARF);
             add(event, ItemRegistry.HAT);
             add(event, ItemRegistry.SHIRT);
             add(event, ItemRegistry.PANTS);
@@ -1696,7 +1696,8 @@ public class MarioverseCreativeTabs {
 
                 addAfter(event, ItemRegistry.HEELS, ItemRegistry.PLASTIC_BUCKET);
                 addAfter(event, ItemRegistry.PLASTIC_BUCKET, ItemRegistry.CHRISTMAS_HAT);
-                addAfter(event, ItemRegistry.CHRISTMAS_HAT, ItemRegistry.GREEN_KOOPA_SHOES);
+                addAfter(event, ItemRegistry.CHRISTMAS_HAT, ItemRegistry.SCARF);
+                addAfter(event, ItemRegistry.SCARF, ItemRegistry.GREEN_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.GREEN_KOOPA_SHOES, ItemRegistry.RED_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.RED_KOOPA_SHOES, ItemRegistry.GOLDEN_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.GOLDEN_KOOPA_SHOES, ItemRegistry.WHITE_KOOPA_SHOES);

@@ -1,9 +1,10 @@
-// 1.21.1	2026-12-09T22:18:02.1975843	Tags for minecraft:item mod id marioverse
+// 1.21.1	2026-12-10T15:44:56.6540449	Tags for minecraft:item mod id marioverse
 265baa7f3dced2121fb0848548ff79774c0e5919 data/curios/tags/item/charm.json
 12a385e27b83b786abd681ad79468c23b4ea7928 data/curios/tags/item/costume_hat.json
 c8e114ebbf480c6baaa69e6383e61efc5d7a484d data/curios/tags/item/costume_pants.json
 5f8e2f228e3a17259c41a80fcab82c7710137516 data/curios/tags/item/costume_shirt.json
 120d08efd84b6eaba74e091dfc73b7e03ed69a02 data/curios/tags/item/costume_shoes.json
+88a5309d3a4240f789f533dadcbd488c8c773fd5 data/curios/tags/item/necklace.json
 35de035941203b4243a091bd1caf176db23cd17e data/c/tags/item/animal_foods.json
 c0f4685b342c133937969cb5a2c80e7ee93e1ce0 data/c/tags/item/buckets.json
 1d9f59c8c89ea3b59ff39d20864ab894d79e0b18 data/c/tags/item/buckets/empty.json
@@ -195,10 +196,10 @@ fc42228502853219464d3d466a213c2abbe3f50e data/marioverse/tags/item/window_panes/
 fc42228502853219464d3d466a213c2abbe3f50e data/marioverse/tags/item/window_panes/wooden.json
 1ed26a31c22435e7a45c3e9e37a6b7769904b98f data/minecraft/tags/item/boats.json
 eb3f7ca15f032d0d19418282e01f56a49a060528 data/minecraft/tags/item/cat_food.json
-5f8e2f228e3a17259c41a80fcab82c7710137516 data/minecraft/tags/item/chest_armor.json
+9a8a161b136e1dcca34e8e08fefb6b213efd17d1 data/minecraft/tags/item/chest_armor.json
 0e45bc29e684dcd2a8bebf4b395b50844d242282 data/minecraft/tags/item/chest_boats.json
 889e1b9140d43e93df0bda1319566f3b3d348374 data/minecraft/tags/item/decorated_pot_sherds.json
-7f63a32813c5effb92bb8cdb2ae87874a89df204 data/minecraft/tags/item/dyeable.json
+3ec4c81ac7fda30214ae15978c285b287c85a60a data/minecraft/tags/item/dyeable.json
 3b2cc789569a2fbeff3132e544f4940b018962b9 data/minecraft/tags/item/enchantable/armor.json
 f379e5d5070a5e38c8de893c113a655d8f0f94e2 data/minecraft/tags/item/enchantable/durability.json
 af77bfd2ae65dba62c14aa0e8c42a2ee5291d2a3 data/minecraft/tags/item/enchantable/equippable.json
@@ -210,7 +211,7 @@ af77bfd2ae65dba62c14aa0e8c42a2ee5291d2a3 data/minecraft/tags/item/enchantable/va
 b28d2334ac91b76d29f622d51412d34b0f4f498a data/minecraft/tags/item/fishes.json
 14742b562ea2fa76e68930652cec7e858856c12e data/minecraft/tags/item/flowers.json
 120d08efd84b6eaba74e091dfc73b7e03ed69a02 data/minecraft/tags/item/foot_armor.json
-4c456d4bf757fc541935bc1bea2a292bf5b9d495 data/minecraft/tags/item/freeze_immune_wearables.json
+b72c7f9e9810d809cb79160aec0a08f0b307a43f data/minecraft/tags/item/freeze_immune_wearables.json
 847792325318ee5f9cd867326a7f2b89cd6ef73f data/minecraft/tags/item/hanging_signs.json
 12a385e27b83b786abd681ad79468c23b4ea7928 data/minecraft/tags/item/head_armor.json
 ede6c84e66ed40d9d5807ec9fa5605a6c9419655 data/minecraft/tags/item/leaves.json
@@ -228,7 +229,7 @@ a41419142f109a683c5639f5bab74427d0ae5d3e data/minecraft/tags/item/slabs.json
 b6336bc82cf22695226e6eab4000ec57b3ea0cf2 data/minecraft/tags/item/stone_buttons.json
 26f4588a9e3d3614ea06381ea6e03c57def3c95a data/minecraft/tags/item/stone_crafting_materials.json
 26f4588a9e3d3614ea06381ea6e03c57def3c95a data/minecraft/tags/item/stone_tool_materials.json
-e78a0f81e403d02640fe1c169672ab5983e44778 data/minecraft/tags/item/trimmable_armor.json
+97c8ff1f07d7df3ceba38767507d8e873c0b06e7 data/minecraft/tags/item/trimmable_armor.json
 df17fbdce9a0384cbb7b56e5d419d6094b844928 data/minecraft/tags/item/trim_templates.json
 5f27b87f10c1c28db42d13052289007fb4e98d81 data/minecraft/tags/item/walls.json
 74491dda4282f7f2d96d10b16501df4d44ba3d7c data/minecraft/tags/item/wooden_fences.json
