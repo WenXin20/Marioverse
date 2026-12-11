@@ -1,21 +1,26 @@
 package com.wenxin2.marioverse.blocks;
 
 import com.mojang.serialization.MapCodec;
+import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -31,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class SnowmanBlock extends Block implements SimpleWaterloggedBlock {
+public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<SnowmanBlock> CODEC = BlockBehaviour.simpleCodec(SnowmanBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<TripleBlockStates> PART = BlockStatePropertyRegistry.TRIPLE_PART;
@@ -90,6 +95,12 @@ public class SnowmanBlock extends Block implements SimpleWaterloggedBlock {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SnowmanBlockEntity(pos, state);
+    }
+
     @NotNull
     @Override
     public FluidState getFluidState(BlockState state) {
@@ -114,6 +125,14 @@ public class SnowmanBlock extends Block implements SimpleWaterloggedBlock {
                 || !state.canSurvive(levelAccessor, pos))
             return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
         return super.updateShape(state, direction, neighborState, levelAccessor, pos, neighborPos);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && state.getValue(PART) == TripleBlockStates.BOTTOM
+                && level.getBlockEntity(pos) instanceof SnowmanBlockEntity snowmanBE)
+            snowmanBE.dropContents(level, pos);
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @NotNull
@@ -144,6 +163,23 @@ public class SnowmanBlock extends Block implements SimpleWaterloggedBlock {
             case MIDDLE -> 1;
             case BOTTOM -> 0;
         };
+    }
+
+    @Nullable
+    public static SnowmanBlockEntity getBottomBlockEntity(Level level, BlockPos pos, BlockState state) {
+        return level.getBlockEntity(SnowmanBlock.getBottomPos(state, pos)) instanceof SnowmanBlockEntity snowmanBE ? snowmanBE : null;
+    }
+
+    public static void updateParts(Level level, BlockPos pos, BlockState state, Consumer<SnowmanBlockEntity> change) {
+        BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
+        int height = state.getValue(TALL) ? 3 : 2;
+
+        for (int i = 0; i < height; i++) {
+            if (level.getBlockEntity(bottomPos.above(i)) instanceof SnowmanBlockEntity snowmanBE) {
+                change.accept(snowmanBE);
+                snowmanBE.markUpdated();
+            }
+        }
     }
 
     private static boolean isConnected(BlockState state, Direction direction, BlockState neighborState) {

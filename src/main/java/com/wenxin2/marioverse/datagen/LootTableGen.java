@@ -13,6 +13,7 @@ import com.wenxin2.marioverse.blocks.LargeWallArrowSignBlock;
 import com.wenxin2.marioverse.blocks.MegaMushroomBlock;
 import com.wenxin2.marioverse.blocks.PipeBubblesBlock;
 import com.wenxin2.marioverse.blocks.PottedPiranhaPlantBlock;
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.StarCoinBlock;
 import com.wenxin2.marioverse.blocks.SuperMushroomBlock;
 import com.wenxin2.marioverse.blocks.SuperMushroomCapBlock;
@@ -64,6 +65,7 @@ import net.minecraft.world.level.storage.loot.functions.LimitCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
@@ -137,6 +139,8 @@ public class LootTableGen extends LootTableProvider {
                     else if (block instanceof PipeBubblesBlock || block instanceof BlockSpawnerBlock
                             || block instanceof DeathBlock)
                         this.add(block, this.createNoLootDrop());
+                    else if (block instanceof SnowmanBlock)
+                        this.add(block, this.createSnowmanDrop(block));
                     else if (block instanceof StarCoinBlock)
                         this.add(block, this.createStarCoinDrop(block));
                     else if (block instanceof WarpPipeBlock)
@@ -426,6 +430,16 @@ public class LootTableGen extends LootTableProvider {
                             .setRolls(ConstantValue.exactly(1.0F))
                             .add(LootItem.lootTableItem(BlockRegistry.SNOWY_HEDGE.get())
                                     .apply(CopyBlockState.copyState(block).copy(HedgeBlock.SNOWY)))));
+        }
+
+        protected LootTable.Builder createSnowmanDrop(Block block) {
+            return LootTable.lootTable()
+                    .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                            .add(this.applyExplosionDecay(block, LootItem.lootTableItem(Items.SNOWBALL)
+                                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))))
+                    .withPool(this.applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                            .add(LootItem.lootTableItem(ItemRegistry.LARGE_SNOWBALL.get())
+                                    .when(LootItemRandomChanceCondition.randomChance(0.15F)))));
         }
 
         protected LootTable.Builder createStarCoinDrop(Block block) {

@@ -10,6 +10,7 @@ import com.wenxin2.marioverse.blocks.entities.CoinBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.GoalPoleBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.PottedPiranhaPlantBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.QuestionBlockEntity;
+import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.StarCoinBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.WarpDoorBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.WarpPipeBlockEntity;
@@ -32,6 +33,7 @@ public class BlockEntityRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuestionBlockEntity>> INVISIBLE_QUESTION_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PottedPiranhaPlantBlockEntity>> POTTED_PIRANHA_PLANT_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuestionBlockEntity>> QUESTION_BLOCK_ENTITY;
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SnowmanBlockEntity>> SNOWMAN_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuestionBlockEntity>> STORAGE_BRICKS_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StarCoinBlockEntity>> STAR_COIN_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WarpDoorBlockEntity>> WARP_DOOR_BLOCK_ENTITY;
@@ -121,6 +123,10 @@ public class BlockEntityRegistry {
         POTTED_PIRANHA_PLANT_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("potted_piranha_plant",
                 () -> BlockEntityType.Builder.of(PottedPiranhaPlantBlockEntity::new,
                                 BlockRegistry.POTTED_PIRANHA_PLANT.get()).build(null));
+
+        SNOWMAN_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("snowman",
+                () -> BlockEntityType.Builder.of(SnowmanBlockEntity::new,
+                        BlockRegistry.SNOWMAN.get()).build(null));
 
         STAR_COIN_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("star_coin",
                 () -> BlockEntityType.Builder.of(StarCoinBlockEntity::new,
