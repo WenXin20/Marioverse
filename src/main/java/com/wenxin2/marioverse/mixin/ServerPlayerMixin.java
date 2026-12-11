@@ -37,9 +37,9 @@ public class ServerPlayerMixin implements BlockWarpPlayerHandler, EntityWarpPlay
         if (state.getBlock() instanceof CheckpointFlagBlock) {
             Vec3 spawnPos;
 
-            if (state.getValue(CheckpointFlagBlock.PART) == TripleBlockStates.TOP)
+            if (state.getValue(CheckpointFlagBlock.TRIPLE_PART) == TripleBlockStates.TOP)
                 spawnPos = Vec3.atBottomCenterOf(pos.below(2));
-            else if (state.getValue(CheckpointFlagBlock.PART) == TripleBlockStates.MIDDLE)
+            else if (state.getValue(CheckpointFlagBlock.TRIPLE_PART) == TripleBlockStates.MIDDLE)
                 spawnPos = Vec3.atBottomCenterOf(pos.below());
             else spawnPos = Vec3.atBottomCenterOf(pos);
 

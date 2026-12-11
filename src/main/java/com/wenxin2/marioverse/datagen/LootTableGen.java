@@ -312,7 +312,7 @@ public class LootTableGen extends LootTableProvider {
                                             .include(DataComponents.CONTAINER_LOOT)))
                             .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                                     .setProperties(StatePropertiesPredicate.Builder.properties()
-                                            .hasProperty(CheckpointFlagBlock.PART, TripleBlockStates.BOTTOM))))
+                                            .hasProperty(CheckpointFlagBlock.TRIPLE_PART, TripleBlockStates.BOTTOM))))
             );
         }
 

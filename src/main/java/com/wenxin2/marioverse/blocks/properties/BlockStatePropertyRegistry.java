@@ -5,6 +5,7 @@ import com.wenxin2.marioverse.blocks.states.ColumnBlockStates;
 import com.wenxin2.marioverse.blocks.states.ConnectionBlockStates;
 import com.wenxin2.marioverse.blocks.states.HalfBlockStates;
 import com.wenxin2.marioverse.blocks.states.SideBlockStates;
+import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -13,6 +14,7 @@ public class BlockStatePropertyRegistry {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty BOARD = BooleanProperty.create("board");
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
+    public static final BooleanProperty CLAIMED = BooleanProperty.create("claimed");
     public static final BooleanProperty DISGUISED = BooleanProperty.create("disguised");
     public static final BooleanProperty END = BooleanProperty.create("end");
     public static final BooleanProperty FLOWERS = BooleanProperty.create("flowers");
@@ -32,6 +34,8 @@ public class BlockStatePropertyRegistry {
             .create("half", HalfBlockStates.class);
     public static final EnumProperty<ConnectionBlockStates> NEGATIVE = EnumProperty
             .create("negative", ConnectionBlockStates.class);
+    public static final EnumProperty<TripleBlockStates> TRIPLE_PART = EnumProperty
+            .create("part", TripleBlockStates.class);
     public static final EnumProperty<ConnectionBlockStates> POSITIVE = EnumProperty
             .create("positive", ConnectionBlockStates.class);
     public static final EnumProperty<SideBlockStates> SIDE = EnumProperty
