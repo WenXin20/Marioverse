@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.registries;
 import com.wenxin2.marioverse.blocks.CoarseShroomsoilBlock;
 import com.wenxin2.marioverse.blocks.LogBridgeStairBlock;
 import com.wenxin2.marioverse.blocks.ScrewBlock;
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.WeatheringCopperScrewBlock;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.Marioverse;
@@ -857,6 +858,7 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> SMASHABLE_WAXED_OXIDIZED_CUT_COPPER;
     public static final DeferredBlock<Block> SMASHABLE_WAXED_WEATHERED_CUT_COPPER;
     public static final DeferredBlock<Block> SMASHABLE_WEATHERED_CUT_COPPER;
+    public static final DeferredBlock<Block> SNOWMAN;
     public static final DeferredBlock<Block> SNOWY_HEDGE;
     public static final DeferredBlock<Block> SPIKE_PANEL;
     public static final DeferredBlock<Block> SPLUNKIN_CARVED_PUMPKIN;
@@ -1133,6 +1135,13 @@ public class BlockRegistry {
         SPLUNKIN_O_LANTERN = registerBlock("splunkin_o_lantern",
                 () -> new SplunkinCarvedPumpkinBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.JACK_O_LANTERN)
                         .lightLevel(state -> state.getValue(SplunkinCarvedPumpkinBlock.CRACKED) ? 15 : 10)));
+
+
+        SNOWMAN = registerNoItemBlock("snowman",
+                () -> new SnowmanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW)
+                        .sound(SoundType.SNOW).strength(0.2F).noOcclusion()
+                        .isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
+                        .pushReaction(PushReaction.DESTROY)));
 
 
         ON_OFF_SWITCH = registerBlock("on_off_switch",

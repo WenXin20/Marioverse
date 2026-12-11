@@ -22,6 +22,7 @@ public class BlockStatePropertyRegistry {
     public static final BooleanProperty POST = BooleanProperty.create("post");
     public static final BooleanProperty TALL = BooleanProperty.create("tall");
     public static final BooleanProperty TOP = BooleanProperty.create("top");
+
     public static final EnumProperty<ConnectionBlockStates> ABOVE = EnumProperty
             .create("above", ConnectionBlockStates.class);
     public static final EnumProperty<ArrowDirection> ARROW_DIRECTION = EnumProperty
@@ -34,12 +35,13 @@ public class BlockStatePropertyRegistry {
             .create("half", HalfBlockStates.class);
     public static final EnumProperty<ConnectionBlockStates> NEGATIVE = EnumProperty
             .create("negative", ConnectionBlockStates.class);
-    public static final EnumProperty<TripleBlockStates> TRIPLE_PART = EnumProperty
-            .create("part", TripleBlockStates.class);
     public static final EnumProperty<ConnectionBlockStates> POSITIVE = EnumProperty
             .create("positive", ConnectionBlockStates.class);
     public static final EnumProperty<SideBlockStates> SIDE = EnumProperty
             .create("side", SideBlockStates.class);
+    public static final EnumProperty<TripleBlockStates> TRIPLE_PART = EnumProperty
+            .create("part", TripleBlockStates.class);
+
     public static final IntegerProperty FLOWER_AMOUNT = IntegerProperty.create("flower_amount", 1, 3);
     public static final IntegerProperty HEIGHT_8 = IntegerProperty.create("height", 0, 8);
 }

@@ -345,6 +345,7 @@ public class BlockStateGen extends BlockStateProvider {
         this.emptyModel(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get(), modLoc("item/" + name(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get())));
         this.emptyModel(BlockRegistry.COIN.get(), blockTexture(BlockRegistry.COIN.get()));
         this.emptyModel(BlockRegistry.STAR_COIN.get(), blockTexture(BlockRegistry.STAR_COIN.get()));
+        this.emptyModel(BlockRegistry.SNOWMAN.get(), modLoc("block/large_snowball"));
         this.goalPoleModel(BlockRegistry.CLASSIC_GOAL_POLE.get(), name(BlockRegistry.CLASSIC_GOAL_POLE.get()), blockTexture(BlockRegistry.CLASSIC_GOAL_POLE.get()));
         this.hedgeModel(BlockRegistry.HEDGE.get());
         this.hedgeModel(BlockRegistry.SNOWY_HEDGE.get());
