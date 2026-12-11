@@ -986,6 +986,27 @@ public class RecipeUtils extends RecipeProvider {
         builder.save(output);
     }
 
+    public void scarfRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                            Object colorItem, Object string, boolean uniqueFileName, RecipeOutput output) {
+        HexColorRecipeBuilder builder = HexColorRecipeBuilder
+                .shaped(category, outputItem, outputAmt)
+                .pattern(" C ")
+                .pattern("S S")
+                .group(Marioverse.MOD_ID + ":" + groupName);
+
+        defineColorIngredient(builder, 'C', colorItem);
+        defineIngredient(builder, 'S', string);
+
+        builder.unlockedBy(getUnlockName(colorItem), unlockCriterion(colorItem));
+        builder.unlockedBy(getUnlockName(string), unlockCriterion(string));
+
+        if (uniqueFileName && colorItem instanceof ItemLike itemLike)
+            builder.save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, getConversionRecipeName(outputItem, itemLike)));
+        else if (uniqueFileName && colorItem instanceof TagKey<?> tag)
+            builder.save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, getConversionRecipeTagName(outputItem, tag)));
+        else builder.save(output);
+    }
+
     public void screwRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
                             Object ingot, Object nugget, boolean uniqueFileName, RecipeOutput output) {
         ShapedRecipeBuilder builder = ShapedRecipeBuilder

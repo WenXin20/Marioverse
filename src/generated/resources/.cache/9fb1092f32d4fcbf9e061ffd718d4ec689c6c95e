@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-10T11:02:32.3012538	Recipes
+// 1.21.1	2026-12-10T16:42:22.2722033	Recipes
 2bf7ec4a931f32b3e07a82f7c1d9c6c0f50a818c data/marioverse/advancement/recipes/building_blocks/acacia_log_bridge.json
 6d1e764faebfd5f094a6f7ae599591def04214fe data/marioverse/advancement/recipes/building_blocks/acacia_log_bridge_stairs.json
 af5813b2e7064951e5f3f6bb343593fa179944ba data/marioverse/advancement/recipes/building_blocks/acacia_picket_fence.json
@@ -2563,6 +2563,7 @@ de1015dec94fe2d146c0a037e8b3764d6550246a data/marioverse/advancement/recipes/com
 3bf471ac24f80de5043682b04b836ba1ac9fbfcc data/marioverse/advancement/recipes/combat/pants.json
 f1eac133276fa36af9faeb4c69a2eb2bf25169e1 data/marioverse/advancement/recipes/combat/peach_ability_block.json
 ba468fbc9ebcd1895667c1c2a1555b80ecce10dd data/marioverse/advancement/recipes/combat/rosalina_ability_block.json
+9aeaa4d5bdfb7a1bfddc05668c38ea12e38681c3 data/marioverse/advancement/recipes/combat/scarf.json
 654c986fcb1f2d5ed20d9bb9134d0d96516d4497 data/marioverse/advancement/recipes/combat/shirt.json
 46e223be857b478e3f7f4cbbfea213b49efd5243 data/marioverse/advancement/recipes/combat/shoes.json
 99396000ce8f668644880cba224741c5d9ab0a37 data/marioverse/advancement/recipes/combat/steve_ability_block.json
@@ -5287,6 +5288,7 @@ f7bea98f53924769755f00df7dee0cd8b7c67496 data/marioverse/recipe/sandstone_bridge
 cc6eac884ff7a4e1bdebe33cff504697d74e62b5 data/marioverse/recipe/sandstone_bridge_from_sandstone_stonecutting.json
 7684c4c097b445c3cf9331134dd8ea9ff44954b7 data/marioverse/recipe/sandstone_bridge_stonecutting.json
 90a5a8a699b518d6e0420a61eeac5f577af681f9 data/marioverse/recipe/sandstone_question_block.json
+846d6c264a6d6822cf5a26f7b712ac795f306665 data/marioverse/recipe/scarf.json
 f7c9c4496a3f360a103155f3c7f63415284cc5e6 data/marioverse/recipe/shirt.json
 cd24a5b6fdb69a5e6e08057cadc322762c808b07 data/marioverse/recipe/shoes.json
 df4c1b3acd130c50abf94b99293e7bb4af67ab1f data/marioverse/recipe/smashable_blackstone_bricks_from_blackstone_stonecutting.json

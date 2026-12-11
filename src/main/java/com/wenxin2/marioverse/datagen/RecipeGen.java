@@ -93,6 +93,7 @@ public class RecipeGen extends RecipeUtils {
         hatRecipe(1, "hats", ItemRegistry.HAT, RecipeCategory.COMBAT, ItemTags.WOOL, Items.WHITE_WOOL, false, output);
         heelsRecipe(1, "shoes", ItemRegistry.HEELS, RecipeCategory.COMBAT, ItemTags.WOOL, false, output);
         pantsRecipe(1, "pants", ItemRegistry.PANTS, RecipeCategory.COMBAT, ItemTags.WOOL, Items.BLUE_WOOL, false, output);
+        scarfRecipe(1, "scarves", ItemRegistry.SCARF, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.STRINGS, false, output);
         shirtRecipe(1, "shirts", ItemRegistry.SHIRT, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.INGOTS_GOLD, Items.BLUE_WOOL, false, output);
         shoesRecipe(1, "shoes", ItemRegistry.SHOES, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.LEATHERS, false, output);
 

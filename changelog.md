@@ -1,9 +1,9 @@
 ## Update 1.12.4
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
 - Added the scarf
+  - Worn in the curios necklace slot or in the chestplate slot
   - Dyeable & trimmable
   - Prevents freezing
-  - Worn in the curios necklace slot or in the chestplate slot
 - Changed plastic buckets to be dyeable
 - Fixed hats rendering below the player skin hat layer
 

@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.client.renderers.costumes.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.wenxin2.marioverse.client.renderers.ArmorDecalRenderType;
 import com.wenxin2.marioverse.client.renderers.costumes.CostumeRendererAccess;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import net.minecraft.client.Minecraft;
@@ -47,7 +48,7 @@ public class CostumeTrimLayer<T extends Item & GeoAnimatable> extends GeoRenderL
                 .getSprite(renderer.getCurrentSlot() == EquipmentSlot.LEGS
                         ? trim.innerTexture(material) : trim.outerTexture(material));
         RenderType type = stack.is(ItemRegistry.CROWN) || stack.is(ItemRegistry.SCARF)
-                ? RenderType.entityDecal(sprite.atlasLocation())
+                ? ArmorDecalRenderType.armorDecal(sprite.atlasLocation())
                 : Sheets.armorTrimsSheet(trim.pattern().value().decal());
 
         VertexConsumer consumer = sprite.wrap(bufferSource.getBuffer(type));

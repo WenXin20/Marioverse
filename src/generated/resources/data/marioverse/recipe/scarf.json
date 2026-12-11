@@ -1,0 +1,18 @@
+{
+  "type": "marioverse:hex_color_shaped",
+  "category": "equipment",
+  "group": "marioverse:scarves",
+  "key": {
+    "C": {
+      "color_tag": "minecraft:wool"
+    },
+    "S": {
+      "tag": "c:strings"
+    }
+  },
+  "pattern": [
+    " C ",
+    "S S"
+  ],
+  "result": "marioverse:scarf"
+}
