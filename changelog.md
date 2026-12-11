@@ -6,6 +6,7 @@
   - Prevents freezing
 - Changed plastic buckets to be dyeable
 - Fixed hats rendering below the player skin hat layer
+- Fixed costumes sometimes rendering too small on the arm on first login
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

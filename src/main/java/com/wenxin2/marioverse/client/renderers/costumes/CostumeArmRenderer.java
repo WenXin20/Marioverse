@@ -80,6 +80,7 @@ public class CostumeArmRenderer {
         if (side == HumanoidArm.RIGHT)
             renderer.renderRightHand(poseStack, bufferSource, packedLight, player);
         else renderer.renderLeftHand(poseStack, bufferSource, packedLight, player);
+        model.young = player.isBaby();
 
         List<ItemStack> costumes = CostumeArmRenderer.getChestCostumes(player);
 
