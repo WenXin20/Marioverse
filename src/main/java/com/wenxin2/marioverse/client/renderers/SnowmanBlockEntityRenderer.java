@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.client.renderers.blocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
+import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import java.util.HashMap;
@@ -51,16 +52,17 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
         snowman.yBodyRotO = yaw;
         snowman.yHeadRot = yaw;
         snowman.yHeadRotO = yaw;
-        snowman.setFace(blockEntity.hasFace());
+        snowman.setFace(blockEntity.getFace());
         snowman.setNose(blockEntity.getNose());
-        snowman.setLeftArm(blockEntity.hasLeftArm());
-        snowman.setRightArm(blockEntity.hasRightArm());
+        snowman.setLeftArm(blockEntity.getLeftArm());
+        snowman.setRightArm(blockEntity.getRightArm());
         snowman.setButtons(blockEntity.getButtons());
         snowman.setItemSlot(EquipmentSlot.HEAD, blockEntity.getHeadItem());
         snowman.setItemSlot(EquipmentSlot.CHEST, blockEntity.getScarf());
 
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.0F, 0.5F);
+        poseStack.translate(0.5F,
+                (state.getValue(SnowmanBlock.PART) == TripleBlockStates.TOP ? -2.0F / 16.0F : 0.0F) - 0.01F, 0.5F);
         this.entityRenderer.getRenderer(snowman).render(snowman, yaw, partialTick, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }

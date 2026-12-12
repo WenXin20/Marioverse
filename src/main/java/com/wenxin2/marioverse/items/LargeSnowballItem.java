@@ -73,7 +73,8 @@ public class LargeSnowballItem extends Item implements ProjectileItem {
 
             if (!level.isClientSide) {
                 LargeSnowballProjectile snowball = new LargeSnowballProjectile(level, player);
-                snowball.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                snowball.setPos(pos.getX() + 0.5, context.getClickedFace() == Direction.UP
+                        ? context.getClickLocation().y() + 1.0E-4 : pos.getY(), pos.getZ() + 0.5);
                 level.addFreshEntity(snowball);
                 return InteractionResult.SUCCESS;
             }

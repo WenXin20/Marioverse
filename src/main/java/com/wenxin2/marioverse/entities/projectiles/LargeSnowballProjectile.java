@@ -133,6 +133,13 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             this.refreshDimensions();
     }
 
+    @Override
+    protected double getDefaultGravity() {
+        if (this.getDeltaMovement().y() <= 0.0 && !this.level().noCollision(this, this.getBoundingBox().move(0.0, -0.01, 0.0)))
+            return 0.0;
+        return super.getDefaultGravity();
+    }
+
     @NotNull
     @Override
     public EntityDimensions getDimensions(Pose pose) {
@@ -355,14 +362,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         } else if (hit.getDirection() == Direction.DOWN)
             this.discardEffects(level);
         else if (hit.getDirection() == Direction.UP) {
-            Vec3 correction = hit.getLocation().subtract(this.getX(), this.getY(), this.getZ());
-
-            this.setDeltaMovement(correction);
-            Vec3 back = correction.normalize().scale(0.05F);
-
-            this.setPosRaw(this.getX() - back.x, this.getY() - back.y, this.getZ() - back.z);
-
-            this.setDeltaMovement(horizontal.x, this.getDeltaMovement().y, horizontal.z);
+            this.setPos(this.getX(), hit.getLocation().y(), this.getZ());
+            this.setDeltaMovement(horizontal.x, 0.0, horizontal.z);
             this.setSliding(true);
             this.hasImpulse = true;
         }

@@ -1,18 +1,29 @@
 package com.wenxin2.marioverse.entities;
 
-import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
+import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
+import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -21,7 +32,9 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -33,13 +46,16 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SnowmanEntity extends PathfinderMob implements GeoEntity {
+public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDecoratable {
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     public static final RawAnimation WALK_INVERSE = RawAnimation.begin().thenLoop("move.walk_inverse");
-    private static final EntityDataAccessor<Boolean> DATA_FACE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> DATA_LEFT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> DATA_RIGHT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> DATA_BUTTONS = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> DATA_FACE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> DATA_LEFT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> DATA_RIGHT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final List<EntityDataAccessor<ItemStack>> DATA_BUTTONS = List.of(
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
     private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
@@ -52,31 +68,48 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_FACE, false);
-        builder.define(DATA_LEFT_ARM, false);
-        builder.define(DATA_RIGHT_ARM, false);
-        builder.define(DATA_BUTTONS, 0);
+        builder.define(DATA_FACE, ItemStack.EMPTY);
+        builder.define(DATA_LEFT_ARM, ItemStack.EMPTY);
+        builder.define(DATA_RIGHT_ARM, ItemStack.EMPTY);
+
+        for (EntityDataAccessor<ItemStack> accessor : DATA_BUTTONS)
+            builder.define(accessor, ItemStack.EMPTY);
         builder.define(DATA_NOSE, SnowmanNose.NONE.ordinal());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("Face", this.hasFace());
-        tag.putBoolean("LeftArm", this.hasLeftArm());
-        tag.putBoolean("RightArm", this.hasRightArm());
-        tag.putInt("Buttons", this.getButtons());
         tag.putString("Nose", this.getNose().getSerializedName());
+
+        if (this.hasFace())
+            tag.put("Face", this.getFace().save(this.registryAccess()));
+        if (this.hasLeftArm())
+            tag.put("LeftArm", this.getLeftArm().save(this.registryAccess()));
+        if (this.hasRightArm())
+            tag.put("RightArm", this.getRightArm().save(this.registryAccess()));
+
+        ListTag buttonList = new ListTag();
+
+        for (ItemStack button : this.getButtons())
+            buttonList.add(button.save(this.registryAccess()));
+        tag.put("Buttons", buttonList);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setFace(tag.getBoolean("Face"));
-        this.setLeftArm(tag.getBoolean("LeftArm"));
-        this.setRightArm(tag.getBoolean("RightArm"));
-        this.setButtons(tag.getInt("Buttons"));
         this.setNose(SnowmanNose.byName(tag.getString("Nose")));
+        this.setFace(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("Face")));
+        this.setLeftArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("LeftArm")));
+        this.setRightArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("RightArm")));
+
+        ListTag buttonList = tag.getList("Buttons", Tag.TAG_COMPOUND);
+        List<ItemStack> buttons = new ArrayList<>();
+
+        for (int i = 0; i < buttonList.size(); i++)
+            buttons.add(ItemStack.parseOptional(this.registryAccess(), buttonList.getCompound(i)));
+        this.setButtons(buttons);
     }
 
     @Override
@@ -143,36 +176,112 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
         return new ItemStack(ItemRegistry.SNOWMAN_SPAWN_EGG.get());
     }
 
-    public boolean hasFace() {
+    @Override
+    public int getArmorValue() {
+        SnowmanEntity head = this.getHeadSegment();
+        return head != null && head != this ? head.getArmorValue() : super.getArmorValue();
+    }
+
+    @Override
+    protected float getDamageAfterArmorAbsorb(DamageSource source, float damage) {
+        SnowmanEntity head = this.getHeadSegment();
+        return head != null && head != this ? head.getDamageAfterArmorAbsorb(source, damage) : super.getDamageAfterArmorAbsorb(source, damage);
+    }
+
+    @NotNull
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (SnowmanDecorations.isShears(stack)) {
+            if (!this.canBeSheared())
+                return super.mobInteract(player, hand);
+
+            if (!this.level().isClientSide) {
+                this.spawnAtLocation(this.shearNext(), this.getBbHeight() * 0.5F);
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                SnowmanDecorations.playSound(this.level(), this.position(), SoundEvents.SNOW_GOLEM_SHEAR, SoundSource.PLAYERS);
+                this.gameEvent(GameEvent.SHEAR, player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        if (stack.is(ItemRegistry.LARGE_SNOWBALL) && this.getBottomSegment() instanceof SnowmanBodyEntity body
+                && !(body instanceof SnowmanLargeBodyEntity)) {
+            if (!this.level().isClientSide && body.growTaller()) {
+                SnowmanDecorations.playSound(this.level(), body.position(), SoundEvents.SNOW_PLACE, SoundSource.NEUTRAL);
+                stack.consume(1, player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        if (SnowmanDecorations.isHandItem(stack)) {
+            SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+            InteractionHand bodyHand = body == null ? null : body.getFreeHand(this.getClickedSide(player));
+
+            if (bodyHand == null)
+                return super.mobInteract(player, hand);
+
+            if (!this.level().isClientSide) {
+                SnowmanDecorations.playSound(this.level(), body.position(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL);
+                body.setItemInHand(bodyHand, stack.copyWithCount(1));
+                body.setDropChance(LivingEntity.getSlotForHand(bodyHand), 2.0F);
+                stack.consume(1, player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        SnowmanEntity target = this.getDecorationTarget(stack);
+
+        if (target == null)
+            return super.mobInteract(player, hand);
+
+        if (!this.level().isClientSide) {
+            SnowmanDecorations.playDecorateSound(this.level(), target.position(), stack, SoundSource.NEUTRAL);
+            SnowmanDecorations.decorate(target, target.getSnowmanPart(), stack, false, this.getClickedSide(player));
+            stack.consume(1, player);
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide);
+    }
+
+    public ItemStack getFace() {
         return this.entityData.get(DATA_FACE);
     }
 
-    public void setFace(boolean hasFace) {
-        this.entityData.set(DATA_FACE, hasFace);
+    public void setFace(ItemStack stack) {
+        this.entityData.set(DATA_FACE, stack.copyWithCount(1));
     }
 
-    public boolean hasLeftArm() {
+    public ItemStack getLeftArm() {
         return this.entityData.get(DATA_LEFT_ARM);
     }
 
-    public void setLeftArm(boolean hasLeftArm) {
-        this.entityData.set(DATA_LEFT_ARM, hasLeftArm);
+    public void setLeftArm(ItemStack stack) {
+        this.entityData.set(DATA_LEFT_ARM, stack.copyWithCount(1));
     }
 
-    public boolean hasRightArm() {
+    public ItemStack getRightArm() {
         return this.entityData.get(DATA_RIGHT_ARM);
     }
 
-    public void setRightArm(boolean hasRightArm) {
-        this.entityData.set(DATA_RIGHT_ARM, hasRightArm);
+    public void setRightArm(ItemStack stack) {
+        this.entityData.set(DATA_RIGHT_ARM, stack.copyWithCount(1));
     }
 
-    public int getButtons() {
-        return this.entityData.get(DATA_BUTTONS);
+    public List<ItemStack> getButtons() {
+        List<ItemStack> buttons = new ArrayList<>();
+
+        for (EntityDataAccessor<ItemStack> accessor : DATA_BUTTONS)
+            if (!this.entityData.get(accessor).isEmpty())
+                buttons.add(this.entityData.get(accessor));
+        return buttons;
     }
 
-    public void setButtons(int buttons) {
-        this.entityData.set(DATA_BUTTONS, Mth.clamp(buttons, 0, SnowmanBlockEntity.MAX_BUTTONS));
+    public void setButtons(List<ItemStack> buttons) {
+        List<ItemStack> filtered = buttons.stream().filter(button -> !button.isEmpty()).toList();
+
+        for (int i = 0; i < DATA_BUTTONS.size(); i++)
+            this.entityData.set(DATA_BUTTONS.get(i), i < filtered.size() ? filtered.get(i).copyWithCount(1) : ItemStack.EMPTY);
     }
 
     public SnowmanNose getNose() {
@@ -181,6 +290,24 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
 
     public void setNose(SnowmanNose nose) {
         this.entityData.set(DATA_NOSE, nose.ordinal());
+    }
+
+    public ItemStack getHeadItem() {
+        return this.getItemBySlot(EquipmentSlot.HEAD);
+    }
+
+    public void setHeadItem(ItemStack stack) {
+        this.setItemSlot(EquipmentSlot.HEAD, stack.copyWithCount(1));
+        this.setDropChance(EquipmentSlot.HEAD, 2.0F);
+    }
+
+    public ItemStack getScarf() {
+        return this.getItemBySlot(EquipmentSlot.CHEST);
+    }
+
+    public void setScarf(ItemStack stack) {
+        this.setItemSlot(EquipmentSlot.CHEST, stack.copyWithCount(1));
+        this.setDropChance(EquipmentSlot.CHEST, 2.0F);
     }
 
     @Nullable
@@ -239,5 +366,64 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
 
         this.setCurrentAnimation(null);
         return PlayState.STOP;
+    }
+
+    public SnowmanPart getSnowmanPart() {
+        if (this instanceof SnowmanLargeBodyEntity)
+            return SnowmanPart.LARGE_BODY;
+        return this instanceof SnowmanBodyEntity ? SnowmanPart.BODY : SnowmanPart.HEAD;
+    }
+
+    @Nullable
+    public SnowmanEntity getSegment(SnowmanPart part) {
+        SnowmanEntity segment = this.getBottomSegment();
+
+        while (segment != null && segment.getSnowmanPart() != part)
+            segment = segment.getFirstPassenger() instanceof SnowmanEntity passenger ? passenger : null;
+        return segment;
+    }
+
+    @Nullable
+    public SnowmanEntity getDecorationTarget(ItemStack stack) {
+        SnowmanPart part = SnowmanDecorations.getTargetPart(stack, this.getSnowmanPart());
+        SnowmanEntity segment = part == null ? null : this.getSegment(part);
+
+        return segment != null && SnowmanDecorations.decorate(segment, part, stack, true, null) ? segment : null;
+    }
+
+    @Nullable
+    public InteractionHand getFreeHand(HumanoidArm side) {
+        for (HumanoidArm arm : new HumanoidArm[] {side, side.getOpposite()}) {
+            InteractionHand hand = arm == this.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+
+            if ((arm == HumanoidArm.LEFT ? this.hasLeftArm() : this.hasRightArm()) && this.getItemInHand(hand).isEmpty())
+                return hand;
+        }
+        return null;
+    }
+
+    public HumanoidArm getClickedSide(Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 hit = this.getBoundingBox().clip(eye, eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange())))
+                .orElse(this.position());
+
+        return SnowmanDecorations.getClickedSide(this.position(), this.yBodyRot, hit);
+    }
+
+    public boolean canBeSheared() {
+        return !this.getMainHandItem().isEmpty() || !this.getOffhandItem().isEmpty()
+                || SnowmanDecorations.canShear(this, this.getSnowmanPart());
+    }
+
+    public ItemStack shearNext() {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack held = this.getItemInHand(hand);
+
+            if (!held.isEmpty()) {
+                this.setItemInHand(hand, ItemStack.EMPTY);
+                return held;
+            }
+        }
+        return SnowmanDecorations.shear(this, this.getSnowmanPart());
     }
 }
