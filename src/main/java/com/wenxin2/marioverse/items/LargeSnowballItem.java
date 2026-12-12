@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.items;
 
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,6 +58,14 @@ public class LargeSnowballItem extends Item implements ProjectileItem {
         ItemStack stack = context.getItemInHand();
 
         if (player != null && player.isShiftKeyDown()) {
+            BlockState clickedState = level.getBlockState(context.getClickedPos());
+
+            if (clickedState.getBlock() instanceof SnowmanBlock) {
+                if (!level.isClientSide && SnowmanBlock.growSnowman(level, context.getClickedPos(), clickedState))
+                    stack.consume(1, player);
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
             player.awardStat(Stats.ITEM_USED.get(this));

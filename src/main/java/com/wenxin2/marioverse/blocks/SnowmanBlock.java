@@ -4,10 +4,14 @@ import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
+import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -28,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -180,6 +185,60 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 snowmanBE.markUpdated();
             }
         }
+    }
+
+
+    public static boolean buildSnowman(Level level, BlockPos pos, Direction facing) {
+        if (!SnowmanBlock.canPlacePart(level, pos) || !SnowmanBlock.canPlacePart(level, pos.above())
+                || !Block.canSupportCenter(level, pos.below(), Direction.UP))
+            return false;
+
+        SnowmanBlock.placeParts(level, pos, facing, false);
+        SnowmanBlock.playBuildEffects(level, pos.above());
+        return true;
+    }
+
+    public static boolean growSnowman(Level level, BlockPos pos, BlockState state) {
+        BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
+        SnowmanBlockEntity source = SnowmanBlock.getBottomBlockEntity(level, pos, state);
+
+        if (state.getValue(TALL) || source == null || !SnowmanBlock.canPlacePart(level, bottomPos.above(2)))
+            return false;
+
+        SnowmanBlock.placeParts(level, bottomPos, state.getValue(FACING), true);
+        SnowmanBlock.updateParts(level, bottomPos, level.getBlockState(bottomPos),
+                snowmanBE -> snowmanBE.copyFrom(source, level.registryAccess()));
+        SnowmanBlock.playBuildEffects(level, bottomPos.above(2));
+        return true;
+    }
+
+    private static boolean canPlacePart(Level level, BlockPos pos) {
+        return level.getBlockState(pos).canBeReplaced()
+                && level.isUnobstructed(BlockRegistry.SNOWMAN.get().defaultBlockState(), pos, CollisionContext.empty());
+    }
+
+    private static void placeParts(Level level, BlockPos bottomPos, Direction facing, boolean tall) {
+        List<TripleBlockStates> parts = tall
+                ? List.of(TripleBlockStates.BOTTOM, TripleBlockStates.MIDDLE, TripleBlockStates.TOP)
+                : List.of(TripleBlockStates.BOTTOM, TripleBlockStates.TOP);
+        BlockState snowman = BlockRegistry.SNOWMAN.get().defaultBlockState().setValue(FACING, facing).setValue(TALL, tall);
+
+        for (int i = 0; i < parts.size(); i++) {
+            BlockPos partPos = bottomPos.above(i);
+            level.setBlock(partPos, snowman.setValue(PART, parts.get(i))
+                            .setValue(WATERLOGGED, level.getFluidState(partPos).getType() == Fluids.WATER),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+
+        for (int i = 0; i < parts.size(); i++)
+            level.getBlockState(bottomPos.above(i)).updateNeighbourShapes(level, bottomPos.above(i), Block.UPDATE_ALL);
+    }
+
+    private static void playBuildEffects(Level level, BlockPos pos) {
+        float pitch = 0.9F + level.random.nextFloat() * 0.2F;
+
+        level.playSound(null, pos, SoundEvents.SNOW_PLACE, SoundSource.BLOCKS, 1.0F, pitch);
+        level.gameEvent(null, GameEvent.BLOCK_PLACE, pos);
     }
 
     private static boolean isConnected(BlockState state, Direction direction, BlockState neighborState) {

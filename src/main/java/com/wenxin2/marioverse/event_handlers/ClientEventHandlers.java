@@ -106,6 +106,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -658,12 +659,16 @@ public class ClientEventHandlers {
             return;
 
         if (!player.isShiftKeyDown()) {
-            PacketDistributor.sendToServer(new ThrowHeldShellPayload(false, BlockPos.ZERO));
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(false, BlockPos.ZERO, BlockPos.ZERO, -1));
+            player.swing(InteractionHand.MAIN_HAND);
+        } else if (Minecraft.getInstance().hitResult instanceof EntityHitResult entityHit) {
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(true, BlockPos.ZERO, BlockPos.ZERO,
+                    entityHit.getEntity().getId()));
             player.swing(InteractionHand.MAIN_HAND);
         } else if (Minecraft.getInstance().hitResult instanceof BlockHitResult blockHit
                 && blockHit.getType() == HitResult.Type.BLOCK) {
             PacketDistributor.sendToServer(new ThrowHeldShellPayload(true,
-                    blockHit.getBlockPos().relative(blockHit.getDirection())));
+                    blockHit.getBlockPos().relative(blockHit.getDirection()), blockHit.getBlockPos(), -1));
             player.swing(InteractionHand.MAIN_HAND);
         }
     }

@@ -42,6 +42,14 @@ public interface HoldableEntity {
         return false;
     }
 
+    default boolean stackOntoEntity(LivingEntity placer, Entity target) {
+        return false;
+    }
+
+    default boolean stackOntoBlock(LivingEntity placer, BlockPos pos) {
+        return false;
+    }
+    
     default boolean canBeHeldWhileMini() {
         return false;
     }

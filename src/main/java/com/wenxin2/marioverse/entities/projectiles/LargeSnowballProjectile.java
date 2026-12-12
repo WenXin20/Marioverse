@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.entities.projectiles;
 
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.part_entities.PiranhaPlantPart;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -472,6 +473,18 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         if (this.isHeld())
             return super.interact(player, hand);
 
+        ItemStack heldStack = player.getItemInHand(hand);
+
+        if (player.isShiftKeyDown() && heldStack.is(ItemRegistry.LARGE_SNOWBALL.get())
+                && this.getDeltaMovement().horizontalDistance() < 0.1) {
+            if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), this.blockPosition(),
+                    player.getDirection().getOpposite())) {
+                heldStack.consume(1, player);
+                this.discard();
+            }
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
+        }
+
         if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()
                 && this.getDeltaMovement().horizontalDistance() < 0.1 && HoldableEntity.getHeldEntity(player) == null) {
             if (!player.level().isClientSide)
@@ -583,6 +596,29 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         this.releaseHold();
         this.setPos(placePos.x, placePos.y, placePos.z);
         this.level().playSound(null, this.blockPosition(), SoundEvents.SNOW_PLACE, SoundSource.PLAYERS, 1.0F, pitch);
+        return true;
+    }
+
+    @Override
+    public boolean stackOntoEntity(LivingEntity placer, Entity target) {
+        if (!(target instanceof LargeSnowballProjectile snowball) || snowball.isHeld()
+                || snowball.getDeltaMovement().horizontalDistance() >= 0.1
+                || !SnowmanBlock.buildSnowman(this.level(), snowball.blockPosition(), placer.getDirection().getOpposite()))
+            return false;
+
+        snowball.discard();
+        this.discard();
+        return true;
+    }
+
+    @Override
+    public boolean stackOntoBlock(LivingEntity placer, BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+
+        if (!(state.getBlock() instanceof SnowmanBlock) || !SnowmanBlock.growSnowman(this.level(), pos, state))
+            return false;
+
+        this.discard();
         return true;
     }
 
