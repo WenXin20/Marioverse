@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-10T15:44:56.5291037	Item Models: marioverse
+// 1.21.1	2026-12-11T20:56:53.1078902	Item Models: marioverse
 8bd87ae7519cde96400637a2aeaf3080bb83cbc4 assets/marioverse/models/item/acacia_arrow_sign.json
 96bc850d49ace0d977d0027c8480c77f881abfa6 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_black.json
 ee66d8a0ceddd7dd8d6a34a951464f31fd089ec4 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_blue.json
@@ -3194,6 +3194,7 @@ db864f3cb1c071facf85a4694a7e931c5f59dc12 assets/marioverse/models/item/shoes.jso
 c043e5247b52c8c048f5cfa39128dd4f650c78c9 assets/marioverse/models/item/short_shroomgrass.json
 2a57aaa1a3e3a7ef323902f5fdd0dd1c6db50e18 assets/marioverse/models/item/shroomgrass.json
 23313bedefd88fd664b63a749c6b37bf61ee9de7 assets/marioverse/models/item/shrubroom.json
+4ec5b7d08d383fcecc871ba5de9f81bde547676f assets/marioverse/models/item/snowman_spawn_egg.json
 74d444e88fcc53afeda39853be3b24db4a46a19f assets/marioverse/models/item/snowy_hedge.json
 96a7a13f54e30adb13634993e4f57ead7bf6f0af assets/marioverse/models/item/snowy_hedge_snowless.json
 9531b08e9ecae755def0a6d9a27bc747800f58fc assets/marioverse/models/item/snow_pokey_spawn_egg.json
@@ -3523,6 +3524,7 @@ aadebea237963517b9aed338c780078359859180 assets/marioverse/models/item/storage_w
 d149a63f68a8b5c5c0de44c13ab0483da101bb14 assets/marioverse/models/item/super_star.json
 0a2f7a3668f340208e18c3dba6e3f7520206a16e assets/marioverse/models/item/super_star_spawn_egg.json
 cb62f1fa82fd7b82117f25fafb0a0852375bbd38 assets/marioverse/models/item/tall_shroomgrass.json
+e79b75223b2da02e7ad9da233bdd7e0408974b5c assets/marioverse/models/item/tall_snowman_spawn_egg.json
 a100ec0d567d7bce7a0e279111c880a552572f51 assets/marioverse/models/item/tropical_piranha_plant_pod.json
 0a1aae071b5f0dd3775b3b2d9c99379a34bc5de8 assets/marioverse/models/item/tropical_piranha_plant_spawn_egg.json
 cddb5b5e6d0093c4099c571e8dcf7faa8816941e assets/marioverse/models/item/tube_coral_tower.json

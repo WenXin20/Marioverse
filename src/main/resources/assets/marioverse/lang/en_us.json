@@ -1578,6 +1578,9 @@
   "entity.marioverse.red_koopa_troopa": "Red Koopa Troopa",
   "entity.marioverse.snow_pokey": "Snow Pokey",
   "entity.marioverse.snow_pokey_body": "Snow Pokey",
+  "entity.marioverse.snowman": "Snowman",
+  "entity.marioverse.snowman_body": "Snowman",
+  "entity.marioverse.snowman_large_body": "Snowman",
   "entity.marioverse.spiny_cheep_cheep": "Spiny Cheep Cheep",
   "entity.marioverse.splunkin": "Splunkin",
 
@@ -1615,10 +1618,12 @@
   "item.marioverse.porcupuffer_spawn_egg.qwilfish": "Qwilfish Spawn Egg",
   "item.marioverse.red_koopa_troopa_spawn_egg": "Red Troopa Koopa Spawn Egg",
   "item.marioverse.snow_pokey_spawn_egg": "Snow Pokey Spawn Egg",
+  "item.marioverse.snowman_spawn_egg": "Snowman Spawn Egg",
   "item.marioverse.spiny_cheep_cheep_spawn_egg": "Spiny Cheep Cheep Spawn Egg",
   "item.marioverse.splunkin_spawn_egg": "Splunkin Spawn Egg",
   "item.marioverse.super_mushroom_spawn_egg": "Super Mushroom Spawn Egg",
   "item.marioverse.super_star_spawn_egg": "Super Star Spawn Egg",
+  "item.marioverse.tall_snowman_spawn_egg": "Tall Snowman Spawn Egg",
 
   "item.marioverse.bowser_banner_pattern": "Banner Pattern",
   "item.marioverse.bowser_banner_pattern.desc": "§cKing Bowser",

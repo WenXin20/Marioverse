@@ -179,8 +179,9 @@ public class ItemRegistry {
     public static final DeferredItem<Item> SCARF;
     public static final DeferredItem<Item> SHIRT;
     public static final DeferredItem<Item> SHOES;
-    public static final DeferredItem<Item> SNOW_POKEY_SPAWN_EGG;
+    public static final DeferredItem<Item> SNOWMAN_SPAWN_EGG;
     public static final DeferredItem<Item> SNOWY_HEDGE;
+    public static final DeferredItem<Item> SNOW_POKEY_SPAWN_EGG;
     public static final DeferredItem<Item> SPINY_CHEEP_CHEEP;
     public static final DeferredItem<Item> SPINY_CHEEP_CHEEP_BUCKET;
     public static final DeferredItem<Item> SPINY_CHEEP_CHEEP_SPAWN_EGG;
@@ -190,6 +191,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> SUPER_MUSHROOM_SPAWN_EGG;
     public static final DeferredItem<Item> SUPER_STAR;
     public static final DeferredItem<Item> SUPER_STAR_SPAWN_EGG;
+    public static final DeferredItem<Item> TALL_SNOWMAN_SPAWN_EGG;
     public static final DeferredItem<Item> WALUIGI_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARIO_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARM_CHEEP_CHEEP;
@@ -603,6 +605,12 @@ public class ItemRegistry {
                         new Item.Properties().component(DataComponentRegistry.VARIANT, "normal")));
         RED_KOOPA_TROOPA_SPAWN_EGG = registerItem("red_koopa_troopa_spawn_egg",
                 () -> new DeferredSpawnEggItem(EntityRegistry.RED_KOOPA_TROOPA, 0xFFFFFF, 0xFFFFFF,
+                        new Item.Properties()));
+        SNOWMAN_SPAWN_EGG = registerItem("snowman_spawn_egg",
+                () -> new DeferredSpawnEggItem(EntityRegistry.SNOWMAN_BODY, 0xFFFFFF, 0xFFFFFF,
+                        new Item.Properties()));
+        TALL_SNOWMAN_SPAWN_EGG = registerItem("tall_snowman_spawn_egg",
+                () -> new DeferredSpawnEggItem(EntityRegistry.SNOWMAN_LARGE_BODY, 0xFFFFFF, 0xFFFFFF,
                         new Item.Properties()));
         SNOW_POKEY_SPAWN_EGG = registerItem("snow_pokey_spawn_egg",
                 () -> new SnowPokeySpawnEggItem(EntityRegistry.SNOW_POKEY_BODY, 0xFFFFFF, 0xFFFFFF,

@@ -24,6 +24,7 @@ import com.wenxin2.marioverse.client.renderers.blocks.ArrowSignBlockEntityRender
 import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.entities.SnowmanRenderer;
 import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.GoalPoleBlockEntityRenderer;
@@ -484,6 +485,9 @@ public class MarioverseClient {
         event.registerEntityRenderer(EntityRegistry.RED_KOOPA_TROOPA.get(), KoopaTroopaRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY.get(), PokeyRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY_BODY.get(), PokeyBodyRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN.get(), SnowmanRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN_BODY.get(), SnowmanRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN_LARGE_BODY.get(), SnowmanRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPINY_CHEEP_CHEEP.get(), SpinyCheepCheepRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPLUNKIN.get(), SplunkinRenderer::new);
 

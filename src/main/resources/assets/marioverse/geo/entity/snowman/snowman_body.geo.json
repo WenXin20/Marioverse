@@ -1,0 +1,134 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.snowman",
+				"texture_width": 112,
+				"texture_height": 112,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "bipedBody",
+					"parent": "root",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7, 0, -7], "size": [14, 14, 14], "uv": [0, 25]}
+					]
+				},
+				{
+					"name": "scarf",
+					"parent": "bipedBody",
+					"pivot": [0, 0, -1],
+					"cubes": [
+						{"origin": [-7, 0, -7], "size": [14, 14, 14], "inflate": 0.2, "uv": [56, 25]}
+					]
+				},
+				{
+					"name": "armorChest",
+					"parent": "bipedBody",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-7, 0, -7],
+							"size": [14, 14, 14],
+							"uv": {}
+						}
+					]
+				},
+				{
+					"name": "leftArm",
+					"parent": "bipedBody",
+					"pivot": [7, 11, 0],
+					"cubes": [
+						{
+							"origin": [7, 6, 0],
+							"size": [12, 12, 0],
+							"uv": {
+								"north": {"uv": [87, 0], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "leftHand",
+					"parent": "leftArm",
+					"pivot": [16.5, 14, 0]
+				},
+				{
+					"name": "rightArm",
+					"parent": "bipedBody",
+					"pivot": [-7, 11, 0],
+					"cubes": [
+						{
+							"origin": [-19, 6, 0],
+							"size": [12, 12, 0],
+							"uv": {
+								"north": {"uv": [100, 0], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "rightHand",
+					"parent": "rightArm",
+					"pivot": [-16.5, 15, 0]
+				},
+				{
+					"name": "buttons",
+					"parent": "bipedBody",
+					"pivot": [0, 7, -7]
+				},
+				{
+					"name": "buttons_1",
+					"parent": "buttons",
+					"pivot": [0, 7, -7],
+					"cubes": [
+						{
+							"origin": [-2, 0, -7.1],
+							"size": [4, 14, 0],
+							"uv": {
+								"north": {"uv": [70, 0], "uv_size": [4, 14]}
+							}
+						}
+					]
+				},
+				{
+					"name": "buttons_2",
+					"parent": "buttons",
+					"pivot": [0, 7, -7],
+					"cubes": [
+						{
+							"origin": [-2, 0, -7.1],
+							"size": [4, 14, 0],
+							"uv": {
+								"north": {"uv": [66, 0], "uv_size": [4, 14]}
+							}
+						}
+					]
+				},
+				{
+					"name": "buttons_3",
+					"parent": "buttons",
+					"pivot": [0, 7, -7],
+					"cubes": [
+						{
+							"origin": [-2, 0, -7.1],
+							"size": [4, 14, 0],
+							"uv": {
+								"north": {"uv": [62, 0], "uv_size": [4, 14]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

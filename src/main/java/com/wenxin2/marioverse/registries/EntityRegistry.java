@@ -26,6 +26,9 @@ import com.wenxin2.marioverse.entities.RedKoopaShellEntity;
 import com.wenxin2.marioverse.entities.RedKoopaTroopaEntity;
 import com.wenxin2.marioverse.entities.SnowPokeyBodyEntity;
 import com.wenxin2.marioverse.entities.SnowPokeyEntity;
+import com.wenxin2.marioverse.entities.SnowmanBodyEntity;
+import com.wenxin2.marioverse.entities.SnowmanEntity;
+import com.wenxin2.marioverse.entities.SnowmanLargeBodyEntity;
 import com.wenxin2.marioverse.entities.SpinyCheepCheepEntity;
 import com.wenxin2.marioverse.entities.SplunkinEntity;
 import com.wenxin2.marioverse.entities.WoodTypeBoat;
@@ -100,6 +103,9 @@ public class EntityRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<RedKoopaTroopaEntity>> RED_KOOPA_TROOPA;
     public static final DeferredHolder<EntityType<?>, EntityType<SnowPokeyEntity>> SNOW_POKEY;
     public static final DeferredHolder<EntityType<?>, EntityType<SnowPokeyBodyEntity>> SNOW_POKEY_BODY;
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowmanEntity>> SNOWMAN;
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowmanBodyEntity>> SNOWMAN_BODY;
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowmanLargeBodyEntity>> SNOWMAN_LARGE_BODY;
     public static final DeferredHolder<EntityType<?>, EntityType<SpinyCheepCheepEntity>> SPINY_CHEEP_CHEEP;
     public static final DeferredHolder<EntityType<?>, EntityType<SplunkinEntity>> SPLUNKIN;
     public static final DeferredHolder<EntityType<?>, EntityType<SuperMushroomEntity>> SUPER_MUSHROOM;
@@ -240,6 +246,15 @@ public class EntityRegistry {
         RED_KOOPA_TROOPA = Marioverse.ENTITIES.register("red_koopa_troopa",
                 () -> EntityType.Builder.of(RedKoopaTroopaEntity::new, MobCategory.MONSTER)
                         .sized(0.8F, 1.65F).eyeHeight(1.4F).build("red_koopa_troopa"));
+        SNOWMAN = Marioverse.ENTITIES.register("snowman",
+                () -> EntityType.Builder.of(SnowmanEntity::new, MobCategory.MONSTER)
+                        .sized(0.75F, 0.75F).eyeHeight(0.5F).build("snowman"));
+        SNOWMAN_BODY = Marioverse.ENTITIES.register("snowman_body",
+                () -> EntityType.Builder.of(SnowmanBodyEntity::new, MobCategory.MONSTER)
+                        .sized(0.875F, 0.875F).eyeHeight(0.5F).build("snowman_body"));
+        SNOWMAN_LARGE_BODY = Marioverse.ENTITIES.register("snowman_large_body",
+                () -> EntityType.Builder.of(SnowmanLargeBodyEntity::new, MobCategory.MONSTER)
+                        .sized(1.0F, 1.0F).eyeHeight(0.6F).build("snowman_large_body"));
         SNOW_POKEY = Marioverse.ENTITIES.register("snow_pokey",
                 () -> EntityType.Builder.of(SnowPokeyEntity::new, MobCategory.MONSTER)
                         .sized(0.75F, 0.75F).eyeHeight(0.5F).build("snow_pokey"));
@@ -398,6 +413,12 @@ public class EntityRegistry {
                 .add(Attributes.MAX_HEALTH, 40)
                 .add(Attributes.MOVEMENT_SPEED, 0.8F)
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1.2F);
+        AttributeSupplier.Builder snowmanAttributes = Monster.createMobAttributes()
+                .add(Attributes.ATTACK_DAMAGE, 1.0F)
+                .add(Attributes.FOLLOW_RANGE, 16.0F)
+                .add(Attributes.MAX_HEALTH, 6)
+                .add(Attributes.MOVEMENT_SPEED, 0.2F);
+
         AttributeSupplier.Builder mushroomAttributes = PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 6)
                 .add(Attributes.MOVEMENT_SPEED, 0.4F)
@@ -460,6 +481,10 @@ public class EntityRegistry {
         event.put(EntityRegistry.POKEY_BODY.get(), pokeyAttributes.build());
         event.put(EntityRegistry.SNOW_POKEY.get(), pokeyAttributes.build());
         event.put(EntityRegistry.SNOW_POKEY_BODY.get(), pokeyAttributes.build());
+
+        event.put(EntityRegistry.SNOWMAN.get(), snowmanAttributes.build());
+        event.put(EntityRegistry.SNOWMAN_BODY.get(), snowmanAttributes.build());
+        event.put(EntityRegistry.SNOWMAN_LARGE_BODY.get(), snowmanAttributes.build());
 
         event.put(EntityRegistry.ICE_CUBE.get(), PathfinderMob.createMobAttributes()
                 .add(Attributes.FOLLOW_RANGE, 0.0F)

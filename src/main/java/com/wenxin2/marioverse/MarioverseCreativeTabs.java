@@ -220,6 +220,8 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.DRY_BONES_SPAWN_EGG);
             add(event, ItemRegistry.POKEY_SPAWN_EGG);
             add(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG);
+            add(event, ItemRegistry.SNOWMAN_SPAWN_EGG);
+            add(event, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.TROPICAL);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.CAVE);
@@ -1845,7 +1847,9 @@ public class MarioverseCreativeTabs {
                 addAfter(event, ItemRegistry.GOLD_KOOPA_TROOPA_SPAWN_EGG, ItemRegistry.DRY_BONES_SPAWN_EGG);
                 addAfter(event, ItemRegistry.DRY_BONES_SPAWN_EGG, ItemRegistry.POKEY_SPAWN_EGG);
                 addAfter(event, ItemRegistry.POKEY_SPAWN_EGG, ItemRegistry.SNOW_POKEY_SPAWN_EGG);
-                addAfter(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG, piranhaPlant);
+                addAfter(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG, ItemRegistry.SNOWMAN_SPAWN_EGG);
+                addAfter(event, ItemRegistry.SNOWMAN_SPAWN_EGG, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG);
+                addAfter(event, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG, piranhaPlant);
                 addAfter(event, piranhaPlant, tropicalPiranhaPlant);
                 addAfter(event, tropicalPiranhaPlant, cavePiranhaPlant);
                 addAfter(event, cavePiranhaPlant, deepCavePiranhaPlant);
