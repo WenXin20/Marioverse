@@ -18,6 +18,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import org.jetbrains.annotations.NotNull;
@@ -118,7 +119,11 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
 
                 boolean leftHand = bone.getName().equals(LEFT_HAND);
 
-                poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(leftHand ? -90.0F : 90.0F));
+
+                if (stack.getItem() instanceof ShieldItem)
+                    poseStack.translate(0.0F, -5.0F / 16.0F, 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(stack.getItem() instanceof ShieldItem ? -90.0F : -72.0F));
                 poseStack.translate((leftHand ? -1.0F : 1.0F) / 16.0F, 0.125F, 0.0F);
                 Minecraft.getInstance().getItemRenderer().renderStatic(animatable, stack, this.getTransformTypeForStack(bone, stack, animatable),
                         leftHand, poseStack, bufferSource, animatable.level(), packedLight, packedOverlay, animatable.getId());

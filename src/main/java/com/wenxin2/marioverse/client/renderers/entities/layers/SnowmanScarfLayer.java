@@ -30,8 +30,8 @@ public class SnowmanScarfLayer extends GeoRenderLayer<SnowmanEntity> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/entity/snowman/snowman_scarf.png");
     private static final float[] SCARF_U = {56.0F / 112.0F, 70.0F / 112.0F, 84.0F / 112.0F, 98.0F / 112.0F, 1.0F};
     private static final float[] SCARF_V = {25.0F / 112.0F, 39.0F / 112.0F, 53.0F / 112.0F};
-    private static final float[] TRIM_U = {16.0F / 64.0F, 20.0F / 64.0F, 28.0F / 64.0F, 32.0F / 64.0F, 40.0F / 64.0F};
-    private static final float[] TRIM_V = {16.0F / 32.0F, 20.0F / 32.0F, 1.0F};
+    private static final float[] TRIM_U = {31.0F / 64.0F, 17.0F / 64.0F, 31.0F / 64.0F, 17.0F / 64.0F, 31.0F / 64.0F};
+    private static final float[] TRIM_V = {6.0F / 32.0F, 20.0F / 32.0F, 34.0F / 32.0F};
 
     public SnowmanScarfLayer(SnowmanRenderer renderer) {
         super(renderer);

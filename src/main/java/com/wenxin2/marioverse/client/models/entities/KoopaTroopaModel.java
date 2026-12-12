@@ -1,11 +1,13 @@
 package com.wenxin2.marioverse.client.models.entities;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.client.ArmSwingAnimations;
 import com.wenxin2.marioverse.entities.KoopaTroopaEntity;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Crackiness;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -62,5 +64,10 @@ public class KoopaTroopaModel extends GeoModel<KoopaTroopaEntity> {
                 head.setRotY(entityData.netHeadYaw() * 0.017453292F);
             }
         }
+
+        if (!animatable.isHiding() && !(animatable.isPassenger() && !(animatable.getVehicle() instanceof LivingEntity)))
+            ArmSwingAnimations.swingArms(animatable, this.getAnimationProcessor().getBone("bipedLeftArm"),
+                    this.getAnimationProcessor().getBone("bipedRightArm"), this.getAnimationProcessor().getBone("bipedLeftLeg"),
+                    this.getAnimationProcessor().getBone("bipedRightLeg"), animationState.getPartialTick());
     }
 }
