@@ -53,8 +53,13 @@ public class SnowmanModel extends GeoModel<SnowmanEntity> {
     @Override
     public void setCustomAnimations(SnowmanEntity animatable, long instanceId, AnimationState<SnowmanEntity> animationState) {
         if (animatable instanceof SnowmanBodyEntity) {
-            ArmSwingAnimations.swingSidewaysArms(animatable, animatable.getBottomSegment(), this.getAnimationProcessor().getBone("leftArm"),
-                    this.getAnimationProcessor().getBone("rightArm"), animationState.getPartialTick());
+            GeoBone leftArm = this.getAnimationProcessor().getBone("leftArm");
+            GeoBone rightArm = this.getAnimationProcessor().getBone("rightArm");
+
+            if (animatable.isDisplay())
+                ArmSwingAnimations.restArms(leftArm, rightArm);
+            else ArmSwingAnimations.swingSidewaysArms(animatable, animatable.getBottomSegment(), leftArm, rightArm,
+                    animationState.getPartialTick());
             return;
         }
 
@@ -66,4 +71,4 @@ public class SnowmanModel extends GeoModel<SnowmanEntity> {
             head.setRotY(entityData.netHeadYaw() * Mth.DEG_TO_RAD);
         }
     }
-}
+}

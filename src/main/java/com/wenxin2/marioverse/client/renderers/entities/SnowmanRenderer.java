@@ -144,7 +144,7 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
         SnowmanRenderer.setBoneVisible(model, SCARF, this.scarfPass);
 
         for (int i = 1; i <= SnowmanBlockEntity.MAX_BUTTONS; i++)
-            SnowmanRenderer.setBoneVisible(model, "buttons_" + i, animatable.getButtons() >= i);
+            SnowmanRenderer.setBoneVisible(model, "buttons_" + i, animatable.getButtons() == i);
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 

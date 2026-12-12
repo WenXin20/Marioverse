@@ -54,6 +54,14 @@ public class ArmSwingAnimations {
         ArmSwingAnimations.poseArm(leftArm, 0.0F, walkSwing - (swingingArm == HumanoidArm.LEFT ? attackSwing : 0.0F), ARM_DROOP - bob);
     }
 
+    public static void restArms(@Nullable GeoBone leftArm, @Nullable GeoBone rightArm) {
+        if (leftArm == null || rightArm == null)
+            return;
+
+        ArmSwingAnimations.poseArm(leftArm, 0.0F, 0.0F, 0.0F);
+        ArmSwingAnimations.poseArm(rightArm, 0.0F, 0.0F, 0.0F);
+    }
+
     private static void poseArm(GeoBone arm, float rotX, float rotY, float rotZ) {
         BoneSnapshot rest = arm.getInitialSnapshot();
 

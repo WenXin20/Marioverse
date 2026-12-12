@@ -43,6 +43,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
+    private boolean display;
 
     public SnowmanEntity(EntityType<? extends SnowmanEntity> type, Level level) {
         super(type, level);
@@ -189,6 +190,14 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity {
 
     public void setCurrentAnimation(@Nullable RawAnimation animation) {
         this.currentAnimation = animation;
+    }
+
+    public boolean isDisplay() {
+        return this.display;
+    }
+
+    public void setDisplay(boolean display) {
+        this.display = display;
     }
 
     @Nullable

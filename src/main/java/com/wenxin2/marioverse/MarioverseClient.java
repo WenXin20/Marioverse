@@ -21,6 +21,7 @@ import com.wenxin2.marioverse.client.particles.WarpLinkParticle;
 import com.wenxin2.marioverse.client.particles.WarpStarParticle;
 import com.wenxin2.marioverse.client.renderers.PaintingRippleRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.ArrowSignBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.blocks.SnowmanBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
@@ -422,6 +423,7 @@ public class MarioverseClient {
         event.registerBlockEntityRenderer(BlockEntityRegistry.COIN_BLOCK_ENTITY.get(), CoinBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.GOAL_POLE_BLOCK_ENTITY.get(), GoalPoleBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.POTTED_PIRANHA_PLANT_BLOCK_ENTITY.get(), PottedPiranhaPlantBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityRegistry.SNOWMAN_BLOCK_ENTITY.get(), SnowmanBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.STAR_COIN_BLOCK_ENTITY.get(), StarCoinBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.WARP_PIPE_BLOCK_ENTITY.get(), WarpPipeBlockEntityRenderer::new);
     }
