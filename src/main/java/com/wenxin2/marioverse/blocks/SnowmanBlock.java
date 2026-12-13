@@ -74,7 +74,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public static final EnumProperty<TripleBlockStates> PART = BlockStatePropertyRegistry.TRIPLE_PART;
     public static final IntegerProperty SEGMENTS = BlockStatePropertyRegistry.SEGMENTS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final float PILE_SIZE_PER_SEGMENT = 0.5F;
+    private static final float PILE_SIZE_PER_SEGMENT = 0.2F;
     public static final int MAX_SEGMENTS = 3;
 
     protected static final VoxelShape BODY = Shapes
@@ -83,7 +83,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     protected static final VoxelShape HEAD = Block
             .box(2, 0, 2, 14, 10, 14);
     protected static final VoxelShape SINGLE_HEAD = Block
-            .box(2, 0, 2, 14, 14, 14);
+            .box(2, 0, 2, 14, 12, 14);
     protected static final VoxelShape LARGE_BODY = Block
             .box(0, 0, 0, 16, 16, 16);
     protected static final VoxelShape SHORT_STACK = Shapes
@@ -93,7 +93,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     protected static final VoxelShape[] SNOW_BY_LAYER = IntStream.rangeClosed(0, SnowLayerBlock.MAX_HEIGHT)
             .mapToObj(layers -> Block.box(0, 0, 0, 16, layers * 2, 16)).toArray(VoxelShape[]::new);
     protected static final Map<Direction, VoxelShape> NOSE = SnowmanBlock.createNoseShapes(2);
-    protected static final Map<Direction, VoxelShape> SINGLE_NOSE = SnowmanBlock.createNoseShapes(6);
+    protected static final Map<Direction, VoxelShape> SINGLE_NOSE = SnowmanBlock.createNoseShapes(4);
 
     public SnowmanBlock(Properties properties) {
         super(properties);
