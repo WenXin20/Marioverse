@@ -78,11 +78,14 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final float MAX_ROLL_SPEED = 1.2F;
     private static final float AIR_ROLL_DRAG = 0.98F;
     private static final float SETTLE_SPEED = 0.2F;
+    private static final float RAM_SPEED = 0.2F;
     private static final float ROLL_SMOOTHING = 0.35F;
     private static final float ROLL_SLOWDOWN = 0.8F;
     private static final float TURN_SPEED = 0.35F;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private static final int SNOWMAN_DISCARD_DELAY = 3;
     private int holdTicks;
+    private int snowmanDiscardTicks = -1;
     public float prevVisualYaw;
     public float prevRoll;
     public float roll;
@@ -176,7 +179,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
     @Override
     public boolean isPickable() {
-        return !this.isHeld();
+        return !this.isHeld() && this.snowmanDiscardTicks < 0;
     }
 
     @Override
@@ -193,6 +196,12 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     public void tick() {
         this.prevVisualYaw = this.visualYaw;
         this.prevRoll = this.roll;
+
+        if (this.snowmanDiscardTicks >= 0) {
+            if (!this.level().isClientSide && this.snowmanDiscardTicks-- == 0)
+                this.discard();
+            return;
+        }
 
         if (this.isHeld()) {
             this.tickHolding();
@@ -260,7 +269,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     public boolean hurt(DamageSource source, float damage) {
         if (this.level().isClientSide || this.isRemoved()) {
             return true;
-        } else if (this.isInvulnerableTo(source) || this.isHeld()) {
+        } else if (this.isInvulnerableTo(source) || this.isHeld() || this.snowmanDiscardTicks >= 0) {
             return false;
         } else {
             Vec3 movement = new Vec3(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
@@ -352,6 +361,13 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         double entityBottomY = this.getBoundingBox().minY;
         double posTop = hitPos.getY() + shape.max(Direction.Axis.Y);
         double stepHeight = posTop - entityBottomY;
+
+        if (state.getBlock() instanceof SnowmanBlock && hit.getDirection().getAxis().isHorizontal()
+                && horizontal.length() > RAM_SPEED) {
+            if (!level.isClientSide)
+                SnowmanBlock.ramSnowman(level, hitPos, state);
+            return;
+        }
 
         if (hit.getDirection().getAxis().isHorizontal() && !shape.isEmpty() && stepHeight < this.maxUpStep()) {
             this.setPos(this.getX(), posTop + 0.2F, this.getZ());
@@ -471,6 +487,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     @NotNull
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        if (this.snowmanDiscardTicks >= 0)
+            return InteractionResult.PASS;
         if (this.isHeld())
             return super.interact(player, hand);
 
@@ -481,7 +499,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), this.blockPosition(),
                     player.getDirection().getOpposite())) {
                 heldStack.consume(1, player);
-                this.discard();
+                this.discardAfterSnowmanBuilt();
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide);
         }
@@ -607,7 +625,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
                 || !SnowmanBlock.buildSnowman(this.level(), snowball.blockPosition(), placer.getDirection().getOpposite()))
             return false;
 
-        snowball.discard();
+        snowball.discardAfterSnowmanBuilt();
         this.discard();
         return true;
     }
@@ -817,5 +835,10 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
                 return pos;
         }
         return null;
+    }
+
+    public void discardAfterSnowmanBuilt() {
+        this.snowmanDiscardTicks = SNOWMAN_DISCARD_DELAY;
+        this.setDeltaMovement(Vec3.ZERO);
     }
 }

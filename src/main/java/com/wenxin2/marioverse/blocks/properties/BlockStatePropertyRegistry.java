@@ -44,4 +44,6 @@ public class BlockStatePropertyRegistry {
 
     public static final IntegerProperty FLOWER_AMOUNT = IntegerProperty.create("flower_amount", 1, 3);
     public static final IntegerProperty HEIGHT_8 = IntegerProperty.create("height", 0, 8);
+    public static final IntegerProperty LAYERS_8 = IntegerProperty.create("layers", 0, 8);
+    public static final IntegerProperty SEGMENTS = IntegerProperty.create("segments", 1, 3);
 }

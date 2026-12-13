@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBlockEntity> {
+    private static final float SNOW_OFFSET = 0.005F;
     private final Map<EntityType<? extends SnowmanEntity>, SnowmanEntity> displayEntities = new HashMap<>();
     private final EntityRenderDispatcher entityRenderer;
 
@@ -39,6 +40,7 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
 
         BlockState state = blockEntity.getBlockState();
         SnowmanEntity snowman = this.getDisplayEntity(state, level);
+        boolean stackedHead = state.getValue(SnowmanBlock.PART) == TripleBlockStates.TOP && state.getValue(SnowmanBlock.SEGMENTS) > 1;
 
         if (snowman == null)
             return;
@@ -61,9 +63,9 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
         snowman.setItemSlot(EquipmentSlot.CHEST, blockEntity.getScarf());
 
         poseStack.pushPose();
-        poseStack.translate(0.5F,
-                (state.getValue(SnowmanBlock.PART) == TripleBlockStates.TOP ? -2.0F / 16.0F : 0.0F) - 0.01F, 0.5F);
-        this.entityRenderer.getRenderer(snowman).render(snowman, yaw, partialTick, poseStack, bufferSource, packedLight);
+            poseStack.translate(0.5F, (stackedHead ? -2.0F / 16.0F : 0.0F)
+                    + (state.getValue(SnowmanBlock.LAYERS) > 0 ? SNOW_OFFSET : 0.0F) - 0.01F, 0.5F);
+            this.entityRenderer.getRenderer(snowman).render(snowman, yaw, partialTick, poseStack, bufferSource, packedLight);
         poseStack.popPose();
     }
 
@@ -78,7 +80,8 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
         EntityType<? extends SnowmanEntity> type = switch (state.getValue(SnowmanBlock.PART)) {
             case TOP -> EntityRegistry.SNOWMAN.get();
             case MIDDLE -> EntityRegistry.SNOWMAN_BODY.get();
-            case BOTTOM -> state.getValue(SnowmanBlock.TALL) ? EntityRegistry.SNOWMAN_LARGE_BODY.get() : EntityRegistry.SNOWMAN_BODY.get();
+            case BOTTOM -> state.getValue(SnowmanBlock.SEGMENTS) == SnowmanBlock.MAX_SEGMENTS
+                    ? EntityRegistry.SNOWMAN_LARGE_BODY.get() : EntityRegistry.SNOWMAN_BODY.get();
         };
         SnowmanEntity snowman = this.displayEntities.get(type);
 

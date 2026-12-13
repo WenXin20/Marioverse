@@ -8,6 +8,7 @@ import com.wenxin2.marioverse.blocks.LargeWallArrowSignBlock;
 import com.wenxin2.marioverse.blocks.LogBridgeStairBlock;
 import com.wenxin2.marioverse.blocks.LogBridgeBlock;
 import com.wenxin2.marioverse.blocks.LoopholeBlock;
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.StandingArrowSignBlock;
 import com.wenxin2.marioverse.blocks.WallArrowSignBlock;
 import com.wenxin2.marioverse.blocks.BloomflowerBlock;
@@ -69,6 +70,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -345,7 +347,6 @@ public class BlockStateGen extends BlockStateProvider {
         this.emptyModel(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get(), modLoc("item/" + name(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get())));
         this.emptyModel(BlockRegistry.COIN.get(), blockTexture(BlockRegistry.COIN.get()));
         this.emptyModel(BlockRegistry.STAR_COIN.get(), blockTexture(BlockRegistry.STAR_COIN.get()));
-        this.emptyModel(BlockRegistry.SNOWMAN.get(), modLoc("block/large_snowball"));
         this.goalPoleModel(BlockRegistry.CLASSIC_GOAL_POLE.get(), name(BlockRegistry.CLASSIC_GOAL_POLE.get()), blockTexture(BlockRegistry.CLASSIC_GOAL_POLE.get()));
         this.hedgeModel(BlockRegistry.HEDGE.get());
         this.hedgeModel(BlockRegistry.SNOWY_HEDGE.get());
@@ -367,6 +368,7 @@ public class BlockStateGen extends BlockStateProvider {
         this.screwModel(BlockRegistry.WAXED_EXPOSED_COPPER_SCREW.get(), blockTexture(BlockRegistry.EXPOSED_COPPER_SCREW.get()));
         this.screwModel(BlockRegistry.WAXED_WEATHERED_COPPER_SCREW.get(), blockTexture(BlockRegistry.WEATHERED_COPPER_SCREW.get()));
         this.screwModel(BlockRegistry.WAXED_OXIDIZED_COPPER_SCREW.get(), blockTexture(BlockRegistry.OXIDIZED_COPPER_SCREW.get()));
+        this.snowmanModel(BlockRegistry.SNOWMAN.get(), modLoc("block/large_snowball"));
         this.mushroomTrampolineModel(BlockRegistry.BLUE_ON_OFF_MUSHROOM_TRAMPOLINE_BLOCK.get(), false);
         this.mushroomTrampolineModel(BlockRegistry.RED_ON_OFF_MUSHROOM_TRAMPOLINE_BLOCK.get(), true);
         this.mushroomTrampolineModel(BlockRegistry.SCARLET_MUSHROOM_TRAMPOLINE_BLOCK.get());
@@ -2908,6 +2910,18 @@ public class BlockStateGen extends BlockStateProvider {
                 .partialState().with(SlabBlock.TYPE, SlabType.BOTTOM).addModels(new ConfiguredModel(model))
                 .partialState().with(SlabBlock.TYPE, SlabType.TOP).addModels(new ConfiguredModel(modelTop))
                 .partialState().with(SlabBlock.TYPE, SlabType.DOUBLE).addModels(new ConfiguredModel(modelDouble));
+    }
+
+    private void snowmanModel(Block block, ResourceLocation particleTexture) {
+        ModelFile empty = models().getBuilder(this.name(block)).texture("particle", particleTexture).renderType("cutout_mipped");
+
+        this.getVariantBuilder(block).forAllStatesExcept(state -> {
+            int layers = state.getValue(SnowmanBlock.LAYERS);
+            ModelFile model = layers == 0 ? empty : models().getExistingFile(mcLoc(layers == SnowLayerBlock.MAX_HEIGHT
+                    ? "block/snow_block" : "block/snow_height" + layers * 2));
+
+            return ConfiguredModel.builder().modelFile(model).build();
+        }, SnowmanBlock.FACING, SnowmanBlock.PART, SnowmanBlock.SEGMENTS, SnowmanBlock.WATERLOGGED);
     }
 
     private void spikePanelModel(Block block, ResourceLocation mainTexture) {
