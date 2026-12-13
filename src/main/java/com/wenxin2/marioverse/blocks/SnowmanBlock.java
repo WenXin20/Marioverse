@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
+import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
@@ -73,6 +74,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public static final EnumProperty<TripleBlockStates> PART = BlockStatePropertyRegistry.TRIPLE_PART;
     public static final IntegerProperty SEGMENTS = BlockStatePropertyRegistry.SEGMENTS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final float PILE_SIZE_PER_SEGMENT = 0.5F;
     public static final int MAX_SEGMENTS = 3;
 
     protected static final VoxelShape BODY = Shapes
@@ -347,15 +349,10 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         if (!(bottomState.getBlock() instanceof SnowmanBlock))
             return;
 
-        int pile = Math.min(SnowLayerBlock.MAX_HEIGHT, bottomState.getValue(LAYERS) + segments * 2);
-        BlockState snow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, pile);
-
         for (int i = 1; i < segments; i++)
             level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, bottomPos.above(i), Block.getId(level.getBlockState(bottomPos.above(i))));
         level.destroyBlock(bottomPos, true);
-
-        if (level.getBlockState(bottomPos).isAir() && snow.canSurvive(level, bottomPos))
-            level.setBlock(bottomPos, snow, Block.UPDATE_ALL);
+        LargeSnowballProjectile.spreadSnowPile(level, bottomPos, 1.0F + segments * PILE_SIZE_PER_SEGMENT);
     }
 
     private static boolean shrinkSnowman(Level level, BlockPos pos, BlockState state) {

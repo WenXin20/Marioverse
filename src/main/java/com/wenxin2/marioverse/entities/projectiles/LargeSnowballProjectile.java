@@ -317,8 +317,6 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             posRelative = hitPos.relative(direction);
         float pitch = 0.9F + level.random.nextFloat() * 0.2F;
         float size = this.getSize();
-        int radius = Math.round((size - 1.0F) * SNOW_RADIUS_PER_SIZE);
-        int centerLayers = 1 + Math.round((size - 1.0F) * SNOW_LAYERS_PER_SIZE);
 
         if (level instanceof ServerLevel serverLevel)
             ServerParticleUtils.spawnParticleRingOnEntity(ParticleTypes.SNOWFLAKE, serverLevel, this, this.getBbWidth() / 2, 0.0,
@@ -326,17 +324,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         level.playSound(null, this.blockPosition(), SoundEvents.SNOW_BREAK, SoundSource.AMBIENT, 1.0F, pitch);
         level.gameEvent(this.getOwner(), GameEvent.PROJECTILE_LAND, hitPos);
 
-        for (int x = -radius; x <= radius && !level.isClientSide; x++) {
-            for (int z = -radius; z <= radius; z++) {
-                double distance = Math.sqrt(x * x + z * z);
-
-                if (distance > radius + 0.5)
-                    continue;
-
-                int layers = Math.max(1, Math.round(centerLayers * (1.0F - (float) distance / (radius + 1.0F))));
-                LargeSnowballProjectile.addSnowLayers(level, posRelative.offset(x, 0, z), layers);
-            }
-        }
+        if (!level.isClientSide)
+            LargeSnowballProjectile.spreadSnowPile(level, posRelative, size);
 
         this.remove(RemovalReason.DISCARDED); // Despawn on side hit
     }
@@ -818,6 +807,23 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
             if (layers > 0 && !level.getBlockState(pos).canBeReplaced())
                 return;
+        }
+    }
+
+    public static void spreadSnowPile(Level level, BlockPos center, float size) {
+        int radius = Math.round((size - 1.0F) * SNOW_RADIUS_PER_SIZE);
+        int centerLayers = 1 + Math.round((size - 1.0F) * SNOW_LAYERS_PER_SIZE);
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                double distance = Math.sqrt(x * x + z * z);
+
+                if (distance > radius + 0.5)
+                    continue;
+
+                int layers = Math.max(1, Math.round(centerLayers * (1.0F - (float) distance / (radius + 1.0F))));
+                LargeSnowballProjectile.addSnowLayers(level, center.offset(x, 0, z), layers);
+            }
         }
     }
 
