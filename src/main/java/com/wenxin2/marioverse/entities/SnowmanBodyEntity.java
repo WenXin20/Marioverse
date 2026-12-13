@@ -70,6 +70,7 @@ public class SnowmanBodyEntity extends SnowmanEntity {
         if (this.isPersistenceRequired())
             largeBody.setPersistenceRequired();
 
+        largeBody.setOwnerUUID(this.getOwnerUUID());
         this.level().addFreshEntity(largeBody);
         this.startRiding(largeBody, true);
         return true;

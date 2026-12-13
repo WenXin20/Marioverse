@@ -1,7 +1,9 @@
 package com.wenxin2.marioverse.entities.projectiles;
 
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
+import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.part_entities.PiranhaPlantPart;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
@@ -610,6 +612,15 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
     @Override
     public boolean stackOntoEntity(LivingEntity placer, Entity target) {
+        if (target instanceof SnowmanEntity snowman) {
+            if (!snowman.growWithLargeSnowball())
+                return false;
+
+            SnowmanDecorations.playSound(this.level(), snowman.getBottomSegment().position(), SoundEvents.SNOW_PLACE, SoundSource.PLAYERS);
+            this.discard();
+            return true;
+        }
+
         if (!(target instanceof LargeSnowballProjectile snowball) || snowball.isHeld()
                 || snowball.getDeltaMovement().horizontalDistance() >= 0.1
                 || !SnowmanBlock.buildSnowman(this.level(), snowball.blockPosition(), placer.getDirection().getOpposite()))

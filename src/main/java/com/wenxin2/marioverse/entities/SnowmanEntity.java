@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.entities.ai.goals.ArcherAttackGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
+import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -461,10 +462,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
-        if (stack.is(ItemRegistry.LARGE_SNOWBALL) && this.getBottomSegment() instanceof SnowmanBodyEntity body
-                && !(body instanceof SnowmanLargeBodyEntity)) {
-            if (!this.level().isClientSide && body.growTaller()) {
-                SnowmanDecorations.playSound(this.level(), body.position(), SoundEvents.SNOW_PLACE, SoundSource.NEUTRAL);
+        if (stack.is(ItemRegistry.LARGE_SNOWBALL)) {
+            if (!this.level().isClientSide && this.growWithLargeSnowball()) {
+                SnowmanDecorations.playSound(this.level(), this.getBottomSegment().position(), SoundEvents.SNOW_PLACE, SoundSource.NEUTRAL);
                 stack.consume(1, player);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -797,6 +797,35 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
         this.setItemSlot(slot, stack);
         this.setDropChance(slot, Mob.DEFAULT_EQUIPMENT_DROP_CHANCE);
+    }
+
+    public boolean growWithLargeSnowball() {
+        if (this.getBottomSegment() instanceof SnowmanBodyEntity body)
+            return body.growTaller();
+        return this.growBody();
+    }
+
+    public boolean growBody() {
+        if (this.getSnowmanPart() != SnowmanPart.HEAD || this.isPassenger())
+            return false;
+
+        SnowmanBodyEntity body = EntityRegistry.SNOWMAN_BODY.get().create(this.level());
+
+        if (body == null)
+            return false;
+
+        body.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+
+        if (!this.level().noCollision(body, body.getBoundingBox().expandTowards(0.0, this.getBbHeight(), 0.0)))
+            return false;
+
+        if (this.isPersistenceRequired())
+            body.setPersistenceRequired();
+
+        body.setOwnerUUID(this.getOwnerUUID());
+        this.level().addFreshEntity(body);
+        this.startRiding(body, true);
+        return true;
     }
 
     private static SnowmanNose rollNose(RandomSource random) {
