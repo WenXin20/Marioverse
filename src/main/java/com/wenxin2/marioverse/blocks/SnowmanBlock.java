@@ -79,7 +79,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public static final EnumProperty<TripleBlockStates> PART = BlockStatePropertyRegistry.TRIPLE_PART;
     public static final IntegerProperty SEGMENTS = BlockStatePropertyRegistry.SEGMENTS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final float PILE_SIZE_PER_SEGMENT = 0.22F;
+    private static final float PILE_SIZE_PER_SEGMENT = 0.25F;
     public static final int MAX_SEGMENTS = 3;
 
     protected static final VoxelShape BODY = Shapes

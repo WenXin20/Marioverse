@@ -4,21 +4,28 @@ import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
+import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
+import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,8 +35,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -44,11 +53,19 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.armortrim.ArmorTrim;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -75,6 +92,24 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
     private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
+    private static final List<Item> SPAWN_HELMETS = List
+            .of(Items.LEATHER_HELMET, Items.CHAINMAIL_HELMET, Items.IRON_HELMET, Items.GOLDEN_HELMET);
+    private static final float ARMS_CHANCE = 0.5F;
+    private static final float BLUE_BUCKET_CHANCE = 0.75F;
+    private static final float CARROT_NOSE_CHANCE = 0.6F;
+    private static final float ENCHANT_CHANCE = 0.1F;
+    private static final float GOLDEN_NOSE_CHANCE = 0.1F;
+    private static final float HAND_FORWARD_OFFSET = 0.3F;
+    private static final float HAND_HEIGHT = 0.75F;
+    private static final float HAND_SIDE_OFFSET = 0.6F;
+    private static final float HELMET_CHANCE = 0.07F;
+    private static final float LARGE_SNOWBALL_CHANCE = 0.1F;
+    private static final float OTHER_BUCKET_CHANCE = 0.08F;
+    private static final float OTHER_SCARF_CHANCE = 0.15F;
+    private static final float SNOWBALL_DAMAGE = 1.0F;
+    private static final float TRIM_CHANCE = 0.1F;
+    private static final float TURN_SPEED = 30.0F;
+    private static final float YELLOW_SCARF_CHANCE = 0.75F;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     @Nullable private UUID ownerUUID;
@@ -151,12 +186,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.goalSelector.addGoal(1, new RangedAttackGoal(this, 1.0, 20, 40, 15.0F) {
             @Override
             public boolean canUse() {
-                return SnowmanEntity.this.hasBow() && super.canUse();
+                return !SnowmanEntity.this.hasMeleeWeapon() && SnowmanEntity.this.hasBow() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return SnowmanEntity.this.hasBow() && super.canContinueToUse();
+                return !SnowmanEntity.this.hasMeleeWeapon() && SnowmanEntity.this.hasBow() && super.canContinueToUse();
             }
 
             @Override
@@ -215,9 +250,51 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.ownerUUID = ownerUUID;
     }
 
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelAccessor, DifficultyInstance difficulty, MobSpawnType spawnType,
+                                        @Nullable SpawnGroupData groupData) {
+        SpawnGroupData data = super.finalizeSpawn(levelAccessor, difficulty, spawnType, groupData);
+
+        this.populateDefaultEquipmentSlots(levelAccessor.getRandom(), difficulty);
+        return data;
+    }
+
+    @Override
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        switch (this.getSnowmanPart()) {
+            case HEAD -> {
+                this.setFace(new ItemStack(Items.COAL));
+                this.setNose(SnowmanEntity.rollNose(random));
+                this.setSpawnEquipment(EquipmentSlot.HEAD, SnowmanEntity.rollHeadItem(random), random, difficulty);
+            }
+            case BODY -> {
+                this.setSpawnButtons(random);
+
+                if (random.nextFloat() < ARMS_CHANCE) {
+                    this.setLeftArm(new ItemStack(Items.STICK));
+                    this.setRightArm(new ItemStack(Items.STICK));
+                }
+                this.setSpawnEquipment(EquipmentSlot.CHEST, SnowmanEntity.rollScarf(random), random, difficulty);
+            }
+            case LARGE_BODY -> this.setSpawnButtons(random);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
+
+        if (!this.level().isClientSide && this.isPassenger() && this.getHeadSegment() == this && this.getTarget() != null) {
+            SnowmanEntity bottom = this.getBottomSegment();
+            LivingEntity target = this.getTarget();
+            float yaw = (float) (Mth.atan2(target.getZ() - bottom.getZ(), target.getX() - bottom.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+
+            bottom.setYRot(Mth.approachDegrees(bottom.getYRot(), yaw, TURN_SPEED));
+            bottom.setYHeadRot(bottom.getYRot());
+            bottom.setYBodyRot(bottom.getYRot());
+        }
 
         if (this.isPassenger()) {
             SnowmanEntity bottom = this.getBottomSegment();
@@ -227,6 +304,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             this.yBodyRot = bottom.yBodyRot;
             this.yBodyRotO = bottom.yBodyRotO;
         }
+    }
+
+    @Override
+    public void aiStep() {
+        this.updateSwingTime();
+        super.aiStep();
     }
 
     @Override
@@ -271,18 +354,46 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             return;
         }
 
-        Snowball snowball = new Snowball(this.level(), this);
-        double dx = target.getX() - this.getX();
-        double dy = target.getEyeY() - 1.1F - snowball.getY();
-        double dz = target.getZ() - this.getZ();
         InteractionHand hand = body == null ? null : body.getThrowingHand();
+        Vec3 origin = hand == null ? this.getEyePosition().subtract(0.0, 0.1, 0.0) : body.getHandPosition(hand);
+        ThrowableProjectile projectile = this.getRandom().nextFloat() < LARGE_SNOWBALL_CHANCE
+                ? new LargeSnowballProjectile(this.level(), origin.x, origin.y, origin.z)
+                : new DamagingSnowball(this.level(), origin.x, origin.y, origin.z, SNOWBALL_DAMAGE);
+        double dx = target.getX() - origin.x;
+        double dy = target.getEyeY() - 1.1F - origin.y;
+        double dz = target.getZ() - origin.z;
 
-        snowball.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 12.0F);
+        projectile.setOwner(this);
+        projectile.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 12.0F);
         this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
-        this.level().addFreshEntity(snowball);
+        this.level().addFreshEntity(projectile);
 
         if (hand != null)
             body.swing(hand);
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        LivingEntity owner = this.getOwner();
+
+        if (owner != null && (entity == owner || owner.isAlliedTo(entity)))
+            return true;
+        return super.isAlliedTo(entity);
+    }
+
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean recentlyHit) {
+        if (this.getOwnerUUID() == null)
+            super.dropFromLootTable(source, recentlyHit);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+
+        if (this.getOwnerUUID() != null)
+            for (ItemStack stack : this.getDecorationDrops())
+                this.spawnAtLocation(stack);
     }
 
     @Override
@@ -360,7 +471,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
         if (SnowmanDecorations.isHandItem(stack)) {
             SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
-            InteractionHand bodyHand = body == null ? null : body.getFreeHand(this.getClickedSide(player));
+            InteractionHand bodyHand = body == null ? null : body.getFreeHand();
 
             if (bodyHand == null)
                 return super.mobInteract(player, hand);
@@ -535,14 +646,19 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     @Nullable
-    public InteractionHand getFreeHand(HumanoidArm side) {
-        for (HumanoidArm arm : new HumanoidArm[] {side, side.getOpposite()}) {
-            InteractionHand hand = arm == this.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-
-            if ((arm == HumanoidArm.LEFT ? this.hasLeftArm() : this.hasRightArm()) && this.getItemInHand(hand).isEmpty())
+    public InteractionHand getFreeHand() {
+        for (InteractionHand hand : InteractionHand.values())
+            if (this.hasArm(this.getArmForHand(hand)) && this.getItemInHand(hand).isEmpty())
                 return hand;
-        }
         return null;
+    }
+
+    public HumanoidArm getArmForHand(InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND ? this.getMainArm() : this.getMainArm().getOpposite();
+    }
+
+    public boolean hasArm(HumanoidArm arm) {
+        return arm == HumanoidArm.LEFT ? this.hasLeftArm() : this.hasRightArm();
     }
 
     public HumanoidArm getClickedSide(Player player) {
@@ -575,9 +691,26 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return body != null && SnowmanDecorations.isMeleeWeapon(body.getMainHandItem());
     }
 
-    public boolean hasBow() {
+    @Nullable
+    public InteractionHand getBowHand() {
         SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
-        return body != null && body.hasLeftArm() && body.hasRightArm() && SnowmanDecorations.isBow(body.getMainHandItem());
+
+        if (body == null || !body.hasLeftArm() || !body.hasRightArm())
+            return null;
+
+        for (InteractionHand hand : InteractionHand.values())
+            if (SnowmanDecorations.isBow(body.getItemInHand(hand)))
+                return hand;
+        return null;
+    }
+
+    public boolean hasBow() {
+        return this.getBowHand() != null;
+    }
+
+    public HumanoidArm getBowArm() {
+        InteractionHand hand = this.getBowHand();
+        return this.getArmForHand(hand == null ? InteractionHand.MAIN_HAND : hand);
     }
 
     public boolean isAimingBow() {
@@ -587,29 +720,124 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     @Nullable
     public InteractionHand getThrowingHand() {
-        HumanoidArm mainArm = this.getMainArm();
+        InteractionHand free = this.getFreeHand();
 
-        if (mainArm == HumanoidArm.RIGHT ? this.hasRightArm() : this.hasLeftArm())
-            return InteractionHand.MAIN_HAND;
-        if (mainArm == HumanoidArm.RIGHT ? this.hasLeftArm() : this.hasRightArm())
-            return InteractionHand.OFF_HAND;
+        if (free != null)
+            return free;
+
+        for (InteractionHand hand : InteractionHand.values())
+            if (this.hasArm(this.getArmForHand(hand)))
+                return hand;
         return null;
     }
 
+    public Vec3 getHandPosition(InteractionHand hand) {
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        float side = this.getArmForHand(hand) == HumanoidArm.RIGHT ? HAND_SIDE_OFFSET : -HAND_SIDE_OFFSET;
+
+        return this.position().add(-Mth.cos(yaw) * side - Mth.sin(yaw) * HAND_FORWARD_OFFSET, this.getBbHeight() * HAND_HEIGHT,
+                -Mth.sin(yaw) * side + Mth.cos(yaw) * HAND_FORWARD_OFFSET);
+    }
+
     public void shootArrow(LivingEntity target, float velocity) {
-        ItemStack weapon = this.getMainHandItem();
+        InteractionHand bowHand = this.getBowHand();
+
+        if (bowHand == null)
+            return;
+
+        ItemStack weapon = this.getItemInHand(bowHand);
         ItemStack ammo = new ItemStack(Items.ARROW);
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, ammo, velocity, weapon);
+        Vec3 origin = this.getHandPosition(bowHand);
 
         if (weapon.getItem() instanceof ProjectileWeaponItem weaponItem)
             arrow = weaponItem.customArrow(arrow, ammo, weapon);
 
-        double dx = target.getX() - this.getX();
-        double dy = target.getY(0.3333333333333333) - arrow.getY();
-        double dz = target.getZ() - this.getZ();
+        double dx = target.getX() - origin.x;
+        double dy = target.getY(0.3333333333333333) - origin.y;
+        double dz = target.getZ() - origin.z;
 
+        arrow.setPos(origin);
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
         this.level().addFreshEntity(arrow);
+    }
+
+    public List<ItemStack> getDecorationDrops() {
+        List<ItemStack> drops = new ArrayList<>();
+
+        if (this.getNose() != SnowmanNose.NONE)
+            drops.add(new ItemStack(this.getNose().getItem()));
+
+        for (ItemStack stack : List.of(this.getFace(), this.getLeftArm(), this.getRightArm()))
+            if (!stack.isEmpty())
+                drops.add(stack.copy());
+
+        for (ItemStack button : this.getButtons())
+            drops.add(button.copy());
+        return drops;
+    }
+
+    private void setSpawnButtons(RandomSource random) {
+        List<ItemStack> buttons = new ArrayList<>();
+
+        for (int i = random.nextInt(DATA_BUTTONS.size() + 1); i > 0; i--)
+            buttons.add(new ItemStack(Items.COAL));
+        this.setButtons(buttons);
+    }
+
+    private void setSpawnEquipment(EquipmentSlot slot, ItemStack stack, RandomSource random, DifficultyInstance difficulty) {
+        if (stack.isEmpty())
+            return;
+
+        if (random.nextFloat() < TRIM_CHANCE)
+            this.registryAccess().registryOrThrow(Registries.TRIM_MATERIAL).getRandom(random).ifPresent(material ->
+                    this.registryAccess().registryOrThrow(Registries.TRIM_PATTERN).getRandom(random).ifPresent(pattern ->
+                            stack.set(DataComponents.TRIM, new ArmorTrim(material, pattern))));
+        if (random.nextFloat() < ENCHANT_CHANCE)
+            EnchantmentHelper.enchantItemFromProvider(stack, this.registryAccess(), VanillaEnchantmentProviders.MOB_SPAWN_EQUIPMENT,
+                    difficulty, random);
+
+        this.setItemSlot(slot, stack);
+        this.setDropChance(slot, Mob.DEFAULT_EQUIPMENT_DROP_CHANCE);
+    }
+
+    private static SnowmanNose rollNose(RandomSource random) {
+        float roll = random.nextFloat();
+
+        if (roll < GOLDEN_NOSE_CHANCE)
+            return SnowmanNose.GOLDEN_CARROT;
+        return roll < GOLDEN_NOSE_CHANCE + CARROT_NOSE_CHANCE ? SnowmanNose.CARROT : SnowmanNose.NONE;
+    }
+
+    private static ItemStack rollHeadItem(RandomSource random) {
+        float roll = random.nextFloat();
+
+        if (roll < BLUE_BUCKET_CHANCE)
+            return SnowmanEntity.dyedStack(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.BLUE);
+        if (roll < BLUE_BUCKET_CHANCE + OTHER_BUCKET_CHANCE)
+            return SnowmanEntity.dyedStack(ItemRegistry.PLASTIC_BUCKET.get(), SnowmanEntity.otherColor(DyeColor.BLUE, random));
+        if (roll < BLUE_BUCKET_CHANCE + OTHER_BUCKET_CHANCE + HELMET_CHANCE)
+            return new ItemStack(SPAWN_HELMETS.get(random.nextInt(SPAWN_HELMETS.size())));
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack rollScarf(RandomSource random) {
+        float roll = random.nextFloat();
+
+        if (roll < YELLOW_SCARF_CHANCE)
+            return new ItemStack(ItemRegistry.SCARF.get());
+        if (roll < YELLOW_SCARF_CHANCE + OTHER_SCARF_CHANCE)
+            return SnowmanEntity.dyedStack(ItemRegistry.SCARF.get(), SnowmanEntity.otherColor(DyeColor.YELLOW, random));
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack dyedStack(Item item, DyeColor color) {
+        return DyedItemColor.applyDyes(new ItemStack(item), List.of(DyeItem.byColor(color)));
+    }
+
+    private static DyeColor otherColor(DyeColor excluded, RandomSource random) {
+        int count = DyeColor.values().length;
+        return DyeColor.byId((excluded.getId() + 1 + random.nextInt(count - 1)) % count);
     }
 }

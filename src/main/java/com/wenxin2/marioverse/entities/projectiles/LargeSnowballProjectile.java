@@ -70,18 +70,19 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.FLOAT);
-    private static final float GROWTH_PER_SPEED = 0.02F;
-    private static final float SNOW_RADIUS_PER_SIZE = 2.0F;
-    private static final float SNOW_LAYERS_PER_SIZE = 4.0F;
-    private static final int SNOW_SEARCH_HEIGHT = 2;
-    private static final float DAMAGE_PER_SIZE = 0.5F;
-    private static final float MAX_ROLL_SPEED = 1.2F;
     private static final float AIR_ROLL_DRAG = 0.98F;
-    private static final float SETTLE_SPEED = 0.2F;
+    private static final float DAMAGE_PER_SIZE = 0.5F;
+    private static final float GROWTH_PER_SPEED = 0.02F;
+    private static final float HIT_SPEED = 0.1F;
+    private static final float MAX_ROLL_SPEED = 1.2F;
     private static final float RAM_SPEED = 0.2F;
-    private static final float ROLL_SMOOTHING = 0.35F;
     private static final float ROLL_SLOWDOWN = 0.8F;
+    private static final float ROLL_SMOOTHING = 0.35F;
+    private static final float SETTLE_SPEED = 0.2F;
+    private static final float SNOW_LAYERS_PER_SIZE = 4.0F;
+    private static final float SNOW_RADIUS_PER_SIZE = 2.0F;
     private static final float TURN_SPEED = 0.35F;
+    private static final int SNOW_SEARCH_HEIGHT = 2;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private static final int SNOWMAN_DISCARD_DELAY = 3;
     private int holdTicks;
@@ -253,7 +254,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         if (this.isSliding() && !world.isClientSide)
             this.growOnSnow(state, stateBelow, horizontalSpeed);
 
-        if (this.isSliding() && !world.isClientSide) {
+        if (this.isSliding() && !world.isClientSide && horizontalSpeed > HIT_SPEED) {
             for (Entity entity : world.getEntities(this, this.getBoundingBox().inflate(0.1D, 0.0D, 0.1D))) {
                 if (this.canHitEntity(entity)) {
                     this.onHitEntity(new EntityHitResult(entity));

@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 
 public class ProtectOwnerGoal<T extends Mob & OwnableEntity> extends TargetGoal {
+    private static final int ALLY_CHECK_CHANCE = 5;
+    private static final int ALLY_MEMORY_TICKS = 40;
     private final T ownable;
     private int lastHurtByTimestamp;
     private int lastHurtTimestamp;
@@ -36,6 +38,20 @@ public class ProtectOwnerGoal<T extends Mob & OwnableEntity> extends TargetGoal 
                 && this.canAttack(owner.getLastHurtMob(), TargetingConditions.DEFAULT)) {
             this.targetMob = owner.getLastHurtMob();
             return true;
+        }
+
+        if (this.mob.getRandom().nextInt(ALLY_CHECK_CHANCE) != 0)
+            return false;
+
+        for (LivingEntity ally : this.mob.level().getEntitiesOfClass(LivingEntity.class, this.mob.getBoundingBox().inflate(this.getFollowDistance()),
+                entity -> entity != owner && entity != this.mob && owner.isAlliedTo(entity))) {
+            LivingEntity attacker = ally.getLastHurtByMob();
+
+            if (attacker != null && ally.tickCount - ally.getLastHurtByMobTimestamp() < ALLY_MEMORY_TICKS
+                    && this.canAttack(attacker, TargetingConditions.DEFAULT)) {
+                this.targetMob = attacker;
+                return true;
+            }
         }
         return false;
     }
