@@ -60,7 +60,7 @@ public class SnowmanModel extends GeoModel<SnowmanEntity> {
             if (animatable.isDisplay())
                 ArmSwingAnimations.restArms(leftArm, rightArm);
             else if (animatable.isAimingBow())
-                ArmSwingAnimations.aimSidewaysBow(animatable, leftArm, rightArm, animationState.getPartialTick());
+                ArmSwingAnimations.aimSidewaysBow(animatable, animatable.getBowArm(), leftArm, rightArm, animationState.getPartialTick());
             else ArmSwingAnimations.swingSidewaysArms(animatable, body, leftArm, rightArm,
                     animationState.getPartialTick());
             return;

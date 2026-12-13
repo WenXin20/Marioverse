@@ -59,15 +59,16 @@ public class ArmSwingAnimations {
                 - (swingingArm == HumanoidArm.LEFT ? attackSwing : 0.0F), ARM_DROOP - bob);
     }
 
-    public static void aimSidewaysBow(LivingEntity entity, @Nullable GeoBone leftArm, @Nullable GeoBone rightArm, float partialTick) {
+    public static void aimSidewaysBow(LivingEntity entity, HumanoidArm bowSide, @Nullable GeoBone leftArm, @Nullable GeoBone rightArm,
+                                      float partialTick) {
         if (leftArm == null || rightArm == null)
             return;
 
         float bob = Mth.sin((entity.tickCount + partialTick) * 0.067F) * 0.05F;
-        boolean leftHanded = entity.getMainArm() == HumanoidArm.LEFT;
-        GeoBone bowArm = leftHanded ? leftArm : rightArm;
-        GeoBone drawArm = leftHanded ? rightArm : leftArm;
-        float side = leftHanded ? -1.0F : 1.0F;
+        boolean leftBow = bowSide == HumanoidArm.LEFT;
+        GeoBone bowArm = leftBow ? leftArm : rightArm;
+        GeoBone drawArm = leftBow ? rightArm : leftArm;
+        float side = leftBow ? -1.0F : 1.0F;
 
         ArmSwingAnimations.poseArm(bowArm, 0.0F, side * BOW_ARM_YAW, side * bob);
         ArmSwingAnimations.poseArm(drawArm, 0.0F, -side * DRAW_ARM_YAW, -side * bob);

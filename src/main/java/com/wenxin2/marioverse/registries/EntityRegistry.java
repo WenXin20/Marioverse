@@ -416,7 +416,7 @@ public class EntityRegistry {
         AttributeSupplier.Builder snowmanAttributes = Monster.createMobAttributes()
                 .add(Attributes.ATTACK_DAMAGE, 1.0F)
                 .add(Attributes.FOLLOW_RANGE, 16.0F)
-                .add(Attributes.MAX_HEALTH, 6)
+                .add(Attributes.MAX_HEALTH, 16)
                 .add(Attributes.MOVEMENT_SPEED, 0.2F);
 
         AttributeSupplier.Builder mushroomAttributes = PathfinderMob.createMobAttributes()

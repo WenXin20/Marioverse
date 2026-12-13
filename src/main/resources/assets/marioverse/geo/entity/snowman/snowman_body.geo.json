@@ -28,7 +28,7 @@
 					"parent": "bipedBody",
 					"pivot": [0, 0, -1],
 					"cubes": [
-						{"origin": [-7, 0, -7], "size": [14, 14, 14], "inflate": 0.4, "uv": [56, 25]}
+						{"origin": [-7, 0, -7], "size": [14, 14, 14], "inflate": 0.2, "uv": [56, 25]}
 					]
 				},
 				{
@@ -60,7 +60,7 @@
 				{
 					"name": "leftHand",
 					"parent": "leftArm",
-					"pivot": [16, 14, 0]
+					"pivot": [18, 13, 0]
 				},
 				{
 					"name": "rightArm",
@@ -79,7 +79,7 @@
 				{
 					"name": "rightHand",
 					"parent": "rightArm",
-					"pivot": [-16, 15, 0]
+					"pivot": [-18, 14, 0]
 				},
 				{
 					"name": "buttons",
