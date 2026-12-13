@@ -53,12 +53,15 @@ public class SnowmanModel extends GeoModel<SnowmanEntity> {
     @Override
     public void setCustomAnimations(SnowmanEntity animatable, long instanceId, AnimationState<SnowmanEntity> animationState) {
         if (animatable instanceof SnowmanBodyEntity) {
+            GeoBone body = this.getAnimationProcessor().getBone("bipedBody");
             GeoBone leftArm = this.getAnimationProcessor().getBone("leftArm");
             GeoBone rightArm = this.getAnimationProcessor().getBone("rightArm");
 
             if (animatable.isDisplay())
                 ArmSwingAnimations.restArms(leftArm, rightArm);
-            else ArmSwingAnimations.swingSidewaysArms(animatable, animatable.getBottomSegment(), leftArm, rightArm,
+            else if (animatable.isAimingBow())
+                ArmSwingAnimations.aimSidewaysBow(animatable, leftArm, rightArm, animationState.getPartialTick());
+            else ArmSwingAnimations.swingSidewaysArms(animatable, body, leftArm, rightArm,
                     animationState.getPartialTick());
             return;
         }

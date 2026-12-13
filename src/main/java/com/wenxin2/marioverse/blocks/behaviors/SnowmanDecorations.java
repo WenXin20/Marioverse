@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
@@ -272,11 +273,19 @@ public class SnowmanDecorations {
     }
 
     public static boolean isHandItem(ItemStack stack) {
+        return SnowmanDecorations.isMeleeWeapon(stack) || SnowmanDecorations.isBow(stack) || stack.getItem() instanceof ShieldItem
+                || stack.is(Items.TOTEM_OF_UNDYING) || stack.is(Tags.Items.TOOLS_SHIELD);
+    }
+
+    public static boolean isMeleeWeapon(ItemStack stack) {
         Item item = stack.getItem();
 
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
-                || item instanceof ShieldItem || stack.is(Items.TOTEM_OF_UNDYING) || stack.is(Tags.Items.MELEE_WEAPON_TOOLS)
-                || stack.is(Tags.Items.TOOLS_SHIELD);
+                || stack.is(Tags.Items.MELEE_WEAPON_TOOLS);
+    }
+
+    public static boolean isBow(ItemStack stack) {
+        return stack.getItem() instanceof BowItem || stack.is(Tags.Items.TOOLS_BOW);
     }
 
     public static boolean isShears(ItemStack stack) {

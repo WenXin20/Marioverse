@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
+import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,20 +22,35 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -48,7 +64,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEntity, SnowmanDecoratable {
+public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEntity, RangedAttackMob, SnowmanDecoratable {
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     public static final RawAnimation WALK_INVERSE = RawAnimation.begin().thenLoop("move.walk_inverse");
     private static final EntityDataAccessor<ItemStack> DATA_FACE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -121,9 +137,62 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 0.8));
-        this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, true) {
+            @Override
+            public boolean canUse() {
+                return SnowmanEntity.this.hasMeleeWeapon() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return SnowmanEntity.this.hasMeleeWeapon() && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(1, new RangedAttackGoal(this, 1.0, 20, 40, 15.0F) {
+            @Override
+            public boolean canUse() {
+                return SnowmanEntity.this.hasBow() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return SnowmanEntity.this.hasBow() && super.canContinueToUse();
+            }
+
+            @Override
+            public void start() {
+                super.start();
+                SnowmanEntity.this.setAggressive(true);
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                SnowmanEntity.this.setAggressive(false);
+            }
+        });
+        this.goalSelector.addGoal(1, new RangedAttackGoal(this, 1.0, 20, 10.0F) {
+            @Override
+            public boolean canUse() {
+                return !SnowmanEntity.this.hasMeleeWeapon() && !SnowmanEntity.this.hasBow() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !SnowmanEntity.this.hasMeleeWeapon() && !SnowmanEntity.this.hasBow() && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new ProtectOwnerGoal<>(this));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
+                target -> this.getOwnerUUID() != null && target instanceof Enemy));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                target -> this.getOwnerUUID() == null));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, 10, true, false,
+                target -> this.getOwnerUUID() == null));
     }
 
     @Override
@@ -167,6 +236,64 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (bottom == this)
             super.knockback(strength, x, z);
         else bottom.knockback(strength, x, z);
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+        return body != null && body != this ? body.doHurtTarget(target) : super.doHurtTarget(target);
+    }
+
+    @Override
+    public void swing(InteractionHand hand, boolean updateSelf) {
+        SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+
+        if (body != null && body != this)
+            body.swing(hand, updateSelf);
+        else super.swing(hand, updateSelf);
+    }
+
+    @Override
+    public void setLastHurtByMob(@Nullable LivingEntity entity) {
+        super.setLastHurtByMob(entity);
+        SnowmanEntity head = this.getHeadSegment();
+
+        if (head != null && head != this)
+            head.setLastHurtByMob(entity);
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity target, float velocity) {
+        SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+
+        if (body != null && this.hasBow()) {
+            body.shootArrow(target, velocity);
+            return;
+        }
+
+        Snowball snowball = new Snowball(this.level(), this);
+        double dx = target.getX() - this.getX();
+        double dy = target.getEyeY() - 1.1F - snowball.getY();
+        double dz = target.getZ() - this.getZ();
+        InteractionHand hand = body == null ? null : body.getThrowingHand();
+
+        snowball.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 12.0F);
+        this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
+        this.level().addFreshEntity(snowball);
+
+        if (hand != null)
+            body.swing(hand);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !(target instanceof SnowmanEntity) && !target.getUUID().equals(this.getOwnerUUID()) && super.canAttack(target);
+    }
+
+    @Override
+    protected AABB getAttackBoundingBox() {
+        AABB box = super.getAttackBoundingBox();
+        return box.setMinY(Math.min(box.minY, this.getBottomSegment().getBoundingBox().minY));
     }
 
     @Nullable
@@ -441,5 +568,48 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             }
         }
         return SnowmanDecorations.shear(this, this.getSnowmanPart());
+    }
+
+    public boolean hasMeleeWeapon() {
+        SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+        return body != null && SnowmanDecorations.isMeleeWeapon(body.getMainHandItem());
+    }
+
+    public boolean hasBow() {
+        SnowmanEntity body = this.getSegment(SnowmanPart.BODY);
+        return body != null && body.hasLeftArm() && body.hasRightArm() && SnowmanDecorations.isBow(body.getMainHandItem());
+    }
+
+    public boolean isAimingBow() {
+        SnowmanEntity head = this.getHeadSegment();
+        return head != null && head.isAggressive() && this.hasBow();
+    }
+
+    @Nullable
+    public InteractionHand getThrowingHand() {
+        HumanoidArm mainArm = this.getMainArm();
+
+        if (mainArm == HumanoidArm.RIGHT ? this.hasRightArm() : this.hasLeftArm())
+            return InteractionHand.MAIN_HAND;
+        if (mainArm == HumanoidArm.RIGHT ? this.hasLeftArm() : this.hasRightArm())
+            return InteractionHand.OFF_HAND;
+        return null;
+    }
+
+    public void shootArrow(LivingEntity target, float velocity) {
+        ItemStack weapon = this.getMainHandItem();
+        ItemStack ammo = new ItemStack(Items.ARROW);
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, ammo, velocity, weapon);
+
+        if (weapon.getItem() instanceof ProjectileWeaponItem weaponItem)
+            arrow = weaponItem.customArrow(arrow, ammo, weapon);
+
+        double dx = target.getX() - this.getX();
+        double dy = target.getY(0.3333333333333333) - arrow.getY();
+        double dz = target.getZ() - this.getZ();
+
+        arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
+        this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
+        this.level().addFreshEntity(arrow);
     }
 }
