@@ -4,12 +4,15 @@ import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
+import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,6 +80,8 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                     Block.box(2, 14, 2, 14, 16, 14)).optimize();
     protected static final VoxelShape HEAD = Block
             .box(2, 0, 2, 14, 10, 14);
+    protected static final VoxelShape SINGLE_HEAD = Block
+            .box(2, 0, 2, 14, 14, 14);
     protected static final VoxelShape LARGE_BODY = Block
             .box(0, 0, 0, 16, 16, 16);
     protected static final VoxelShape SHORT_STACK = Shapes
@@ -85,6 +90,8 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             .or(LARGE_BODY, BODY.move(0, 1, 0), HEAD.move(0, 2, 0)).optimize();
     protected static final VoxelShape[] SNOW_BY_LAYER = IntStream.rangeClosed(0, SnowLayerBlock.MAX_HEIGHT)
             .mapToObj(layers -> Block.box(0, 0, 0, 16, layers * 2, 16)).toArray(VoxelShape[]::new);
+    protected static final Map<Direction, VoxelShape> NOSE = SnowmanBlock.createNoseShapes(2);
+    protected static final Map<Direction, VoxelShape> SINGLE_NOSE = SnowmanBlock.createNoseShapes(6);
 
     public SnowmanBlock(Properties properties) {
         super(properties);
@@ -106,11 +113,16 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @NotNull
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {
-        VoxelShape stack = switch (state.getValue(SEGMENTS)) {
-            case 1 -> HEAD;
+        int segments = state.getValue(SEGMENTS);
+        VoxelShape stack = switch (segments) {
+            case 1 -> SINGLE_HEAD;
             case 2 -> SHORT_STACK;
             default -> TALL_STACK;
         };
+        BlockPos headPos = SnowmanBlock.getBottomPos(state, pos).above(segments - 1);
+
+        if (blockGetter.getBlockEntity(headPos) instanceof SnowmanBlockEntity head && head.getNose() != SnowmanNose.NONE)
+            stack = Shapes.or(stack, (segments == 1 ? SINGLE_NOSE : NOSE).get(state.getValue(FACING)).move(0, segments - 1, 0));
         return Shapes.or(stack.move(0, -SnowmanBlock.getPartOffset(state), 0), SNOW_BY_LAYER[state.getValue(LAYERS)]);
     }
 
@@ -118,11 +130,13 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {
         VoxelShape part = switch (state.getValue(PART)) {
-            case TOP -> HEAD;
+            case TOP -> state.getValue(SEGMENTS) == 1 ? SINGLE_HEAD : HEAD;
             case MIDDLE -> BODY;
             case BOTTOM -> state.getValue(SEGMENTS) == MAX_SEGMENTS ? LARGE_BODY : BODY;
         };
-        return Shapes.or(part, SNOW_BY_LAYER[Math.max(state.getValue(LAYERS) - 1, 0)]);
+        int layers = state.getValue(LAYERS);
+
+        return Shapes.or(part, SNOW_BY_LAYER[layers == SnowLayerBlock.MAX_HEIGHT ? layers : Math.max(layers - 1, 0)]);
     }
 
     @NotNull
@@ -554,5 +568,15 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         if (offset < 0)
             return null;
         return level.getBlockEntity(SnowmanBlock.getBottomPos(state, pos).above(offset)) instanceof SnowmanBlockEntity snowmanBE ? snowmanBE : null;
+    }
+
+    private static Map<Direction, VoxelShape> createNoseShapes(double y) {
+        Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+
+        shapes.put(Direction.NORTH, Block.box(7, y, -2, 9, y + 2, 2));
+        shapes.put(Direction.SOUTH, Block.box(7, y, 14, 9, y + 2, 18));
+        shapes.put(Direction.WEST, Block.box(-2, y, 7, 2, y + 2, 9));
+        shapes.put(Direction.EAST, Block.box(14, y, 7, 18, y + 2, 9));
+        return shapes;
     }
 }
