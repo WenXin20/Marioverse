@@ -6,6 +6,7 @@ import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -46,7 +48,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDecoratable {
+public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEntity, SnowmanDecoratable {
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     public static final RawAnimation WALK_INVERSE = RawAnimation.begin().thenLoop("move.walk_inverse");
     private static final EntityDataAccessor<ItemStack> DATA_FACE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -59,6 +61,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDe
     private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
+    @Nullable private UUID ownerUUID;
     private boolean display;
 
     public SnowmanEntity(EntityType<? extends SnowmanEntity> type, Level level) {
@@ -88,6 +91,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDe
             tag.put("LeftArm", this.getLeftArm().save(this.registryAccess()));
         if (this.hasRightArm())
             tag.put("RightArm", this.getRightArm().save(this.registryAccess()));
+        if (this.getOwnerUUID() != null)
+            tag.putUUID("Owner", this.getOwnerUUID());
 
         ListTag buttonList = new ListTag();
 
@@ -102,6 +107,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDe
         this.setNose(SnowmanNose.byName(tag.getString("Nose")));
         this.setFace(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("Face")));
         this.setLeftArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("LeftArm")));
+        this.setOwnerUUID(tag.hasUUID("Owner") ? tag.getUUID("Owner") : null);
         this.setRightArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("RightArm")));
 
         ListTag buttonList = tag.getList("Buttons", Tag.TAG_COMPOUND);
@@ -128,6 +134,16 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, SnowmanDe
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
+    }
+
+    @Nullable
+    @Override
+    public UUID getOwnerUUID() {
+        return this.ownerUUID;
+    }
+
+    public void setOwnerUUID(@Nullable UUID ownerUUID) {
+        this.ownerUUID = ownerUUID;
     }
 
     @Override

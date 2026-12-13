@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,7 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -197,6 +199,13 @@ public class SnowmanDecorations {
         boolean shears = SnowmanDecorations.isShears(stack);
 
         if (state.getBlock() instanceof SnowmanBlock) {
+            if (SnowmanDecorations.isAnimatingItem(stack)) {
+                if (!SnowmanBlock.animateSnowman(level, pos, state, null))
+                    return false;
+                stack.shrink(1);
+                return true;
+            }
+
             if (shears) {
                 ItemStack removed = SnowmanBlock.shearSnowman(level, pos, state);
 
@@ -239,6 +248,17 @@ public class SnowmanDecorations {
         return false;
     }
 
+    public static void copy(SnowmanDecoratable fromBlock, SnowmanDecoratable toEntity) {
+        toEntity.setHeadItem(fromBlock.getHeadItem());
+        toEntity.setScarf(fromBlock.getScarf());
+        toEntity.setNose(fromBlock.getNose());
+        toEntity.setFace(fromBlock.getFace());
+        toEntity.setLeftArm(fromBlock.getLeftArm());
+        toEntity.setRightArm(fromBlock.getRightArm());
+        toEntity.setButtons(fromBlock.getButtons());
+    }
+
+
     public static HumanoidArm getClickedSide(Vec3 center, float yaw, Vec3 hit) {
         float radians = yaw * Mth.DEG_TO_RAD;
         double offset = (center.x() - hit.x()) * Mth.cos(radians) + (center.z() - hit.z()) * Mth.sin(radians);
@@ -261,6 +281,10 @@ public class SnowmanDecorations {
 
     public static boolean isShears(ItemStack stack) {
         return stack.getItem() instanceof ShearsItem || stack.is(Tags.Items.TOOLS_SHEAR);
+    }
+
+    public static boolean isAnimatingItem(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof CarvedPumpkinBlock;
     }
 
     public static void playDecorateSound(Level level, Vec3 pos, ItemStack stack, SoundSource source) {

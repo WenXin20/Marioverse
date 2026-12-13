@@ -7,24 +7,29 @@ import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
+import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.BlockRegistry;
+import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -271,6 +276,12 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
+        }
+
+        if (SnowmanDecorations.isAnimatingItem(stack)) {
+            if (!level.isClientSide && SnowmanBlock.animateSnowman(level, pos, state, player))
+                stack.consume(1, player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (SnowmanDecorations.isShears(stack)) {
@@ -575,5 +586,76 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         shapes.put(Direction.WEST, Block.box(-2, y, 7, 2, y + 2, 9));
         shapes.put(Direction.EAST, Block.box(14, y, 7, 18, y + 2, 9));
         return shapes;
+    }
+
+    public static boolean animateSnowman(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity builder) {
+        if (!(level instanceof ServerLevel serverLevel))
+            return false;
+
+        int segments = state.getValue(SEGMENTS);
+        BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
+        int layers = level.getBlockState(bottomPos).getOptionalValue(LAYERS).orElse(0);
+        float yaw = state.getValue(FACING).toYRot();
+        List<SnowmanEntity> segmentEntities = new ArrayList<>();
+
+        for (int i = 0; i < segments; i++) {
+            if (!(level.getBlockEntity(bottomPos.above(i)) instanceof SnowmanBlockEntity snowmanBE))
+                return false;
+
+            SnowmanEntity segment = SnowmanBlock.getSegmentType(SnowmanBlock.getSnowmanPart(snowmanBE.getBlockState())).create(level);
+
+            if (segment == null)
+                return false;
+
+            SnowmanDecorations.copy(snowmanBE, segment);
+            segment.setPersistenceRequired();
+            segment.setOwnerUUID(builder == null ? null : builder.getUUID());
+            segmentEntities.add(segment);
+        }
+
+        for (int i = 0; i < segments; i++) {
+            BlockPos partPos = bottomPos.above(i);
+
+            SnowmanBlock.loadPart(level, partPos, new CompoundTag());
+            level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, partPos, Block.getId(level.getBlockState(partPos)));
+        }
+
+        for (int i = segments - 1; i >= 0; i--)
+            level.removeBlock(bottomPos.above(i), false);
+
+        BlockState snow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.max(layers, 1));
+
+        if (layers > 0 && level.getBlockState(bottomPos).isAir() && snow.canSurvive(level, bottomPos))
+            level.setBlock(bottomPos, snow, Block.UPDATE_ALL);
+
+        VoxelShape ground = level.getBlockState(bottomPos).getCollisionShape(level, bottomPos);
+        double y = bottomPos.getY() + (ground.isEmpty() ? 0.0 : ground.max(Direction.Axis.Y));
+        SnowmanEntity below = null;
+
+        for (SnowmanEntity segment : segmentEntities) {
+            segment.moveTo(bottomPos.getX() + 0.5, below == null ? y : below.getY() + below.getBbHeight(),
+                    bottomPos.getZ() + 0.5, yaw, 0.0F);
+            segment.setYHeadRot(yaw);
+            segment.setYBodyRot(yaw);
+
+            if (below != null)
+                segment.startRiding(below, true);
+            below = segment;
+        }
+
+        serverLevel.addFreshEntityWithPassengers(segmentEntities.getFirst());
+        SnowmanDecorations.playSound(level, segmentEntities.getLast().position(), SoundEvents.SNOW_GOLEM_AMBIENT, SoundSource.NEUTRAL);
+
+        if (builder instanceof ServerPlayer player)
+            CriteriaTriggers.SUMMONED_ENTITY.trigger(player, segmentEntities.getFirst());
+        return true;
+    }
+
+    public static EntityType<? extends SnowmanEntity> getSegmentType(SnowmanPart part) {
+        return switch (part) {
+            case HEAD -> EntityRegistry.SNOWMAN.get();
+            case BODY -> EntityRegistry.SNOWMAN_BODY.get();
+            case LARGE_BODY -> EntityRegistry.SNOWMAN_LARGE_BODY.get();
+        };
     }
 }

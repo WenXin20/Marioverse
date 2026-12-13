@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.client.renderers.blocks;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
+import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
@@ -54,13 +55,7 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
         snowman.yBodyRotO = yaw;
         snowman.yHeadRot = yaw;
         snowman.yHeadRotO = yaw;
-        snowman.setFace(blockEntity.getFace());
-        snowman.setNose(blockEntity.getNose());
-        snowman.setLeftArm(blockEntity.getLeftArm());
-        snowman.setRightArm(blockEntity.getRightArm());
-        snowman.setButtons(blockEntity.getButtons());
-        snowman.setItemSlot(EquipmentSlot.HEAD, blockEntity.getHeadItem());
-        snowman.setItemSlot(EquipmentSlot.CHEST, blockEntity.getScarf());
+        SnowmanDecorations.copy(blockEntity, snowman);
 
         poseStack.pushPose();
             poseStack.translate(0.5F, (stackedHead ? -2.0F / 16.0F : 0.0F)
@@ -77,12 +72,7 @@ public class SnowmanBlockEntityRenderer implements BlockEntityRenderer<SnowmanBl
 
     @Nullable
     private SnowmanEntity getDisplayEntity(BlockState state, Level level) {
-        EntityType<? extends SnowmanEntity> type = switch (state.getValue(SnowmanBlock.PART)) {
-            case TOP -> EntityRegistry.SNOWMAN.get();
-            case MIDDLE -> EntityRegistry.SNOWMAN_BODY.get();
-            case BOTTOM -> state.getValue(SnowmanBlock.SEGMENTS) == SnowmanBlock.MAX_SEGMENTS
-                    ? EntityRegistry.SNOWMAN_LARGE_BODY.get() : EntityRegistry.SNOWMAN_BODY.get();
-        };
+        EntityType<? extends SnowmanEntity> type = SnowmanBlock.getSegmentType(SnowmanBlock.getSnowmanPart(state));
         SnowmanEntity snowman = this.displayEntities.get(type);
 
         if (snowman == null || snowman.level() != level) {
