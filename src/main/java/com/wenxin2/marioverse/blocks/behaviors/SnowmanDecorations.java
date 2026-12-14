@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -52,7 +53,7 @@ public class SnowmanDecorations {
             return clicked == SnowmanPart.HEAD ? SnowmanPart.HEAD : SnowmanPart.BODY;
         if (stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT) || SnowmanDecorations.isHeadItem(stack))
             return SnowmanPart.HEAD;
-        if (stack.is(Tags.Items.RODS_WOODEN) || stack.is(ItemRegistry.SCARF))
+        if (stack.is(TagRegistry.SNOWMAN_ARMS) || stack.is(ItemRegistry.SCARF))
             return SnowmanPart.BODY;
         return null;
     }
@@ -104,7 +105,7 @@ public class SnowmanDecorations {
         if (part != SnowmanPart.BODY)
             return false;
 
-        if (stack.is(Tags.Items.RODS_WOODEN)) {
+        if (stack.is(TagRegistry.SNOWMAN_ARMS)) {
             if (snowman.hasLeftArm() && snowman.hasRightArm())
                 return false;
 

@@ -4,6 +4,15 @@
   - Worn in the curios necklace slot or in the chestplate slot
   - Dyeable & trimmable
   - Prevents freezing
+- Added the Snowman block & mob
+  - Build it by right-clicking a large snowball onto another
+  - Give it a face or buttons using coal or charcoal
+  - Give it any helmet, a plastic bucket, or a scarf
+  - Give it arms using sticks
+  - Right-click with dye to change the color of the equipped scarf or plastic bucket
+  - Turn it into the mob by right-clicking with a carved pumpkin
+  - If built by the player, it will protect the player and anyone on the team.
+  - Wild snowmen are hostile to players
 - Changed plastic buckets to be dyeable
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning

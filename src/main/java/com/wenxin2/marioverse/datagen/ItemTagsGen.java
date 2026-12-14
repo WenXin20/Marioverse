@@ -599,6 +599,9 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(TagRegistry.PORCUPUFFER_FOOD)
                 .addTag(ItemTags.FISHES);
 
+        tag(TagRegistry.SNOWMAN_ARMS)
+                .addTag(Tags.Items.RODS_WOODEN);
+
         tag(TagRegistry.WARP_FUEL)
                 .add(BlockRegistry.COIN.asItem())
                 .add(ItemRegistry.STAR_COIN.get());
