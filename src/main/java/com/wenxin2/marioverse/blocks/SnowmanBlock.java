@@ -301,9 +301,10 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         if (!level.isClientSide) {
+            BlockState facingState = SnowmanBlock.faceClickedSide(level, pos, state, player, hitResult);
             SnowmanDecorations.playDecorateSound(level, pos.getCenter(), stack, SoundSource.BLOCKS);
-            SnowmanBlock.decorateSnowman(level, pos, state, stack, false,
-                    SnowmanDecorations.getClickedSide(pos.getCenter(), state.getValue(FACING).toYRot(), hitResult.getLocation()));
+            SnowmanBlock.decorateSnowman(level, pos, facingState, stack, false,
+                    SnowmanDecorations.getClickedSide(pos.getCenter(), facingState.getValue(FACING).toYRot(), hitResult.getLocation()));
             stack.consume(1, player);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
@@ -657,5 +658,31 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             case BODY -> EntityRegistry.SNOWMAN_BODY.get();
             case LARGE_BODY -> EntityRegistry.SNOWMAN_LARGE_BODY.get();
         };
+    }
+
+    private static BlockState faceClickedSide(Level level, BlockPos pos, BlockState state, Player player, BlockHitResult hitResult) {
+        BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
+        int segments = state.getValue(SEGMENTS);
+        Direction clicked = hitResult.getDirection();
+        Direction facing = clicked.getAxis().isHorizontal() ? clicked : player.getDirection().getOpposite();
+
+        if (facing == state.getValue(FACING) || SnowmanBlock.isDecorated(level, bottomPos, segments))
+            return state;
+
+        for (int i = 0; i < segments; i++) {
+            BlockPos partPos = bottomPos.above(i);
+
+            level.setBlock(partPos, level.getBlockState(partPos).setValue(FACING, facing), Block.UPDATE_ALL);
+        }
+        return state.setValue(FACING, facing);
+    }
+
+    private static boolean isDecorated(Level level, BlockPos bottomPos, int segments) {
+        for (int i = 0; i < segments; i++) {
+            if (level.getBlockEntity(bottomPos.above(i)) instanceof SnowmanBlockEntity snowmanBE
+                    && SnowmanDecorations.hasDecorations(snowmanBE))
+                return true;
+        }
+        return false;
     }
 }

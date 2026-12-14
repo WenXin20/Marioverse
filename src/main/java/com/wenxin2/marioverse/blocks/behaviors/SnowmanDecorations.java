@@ -129,6 +129,11 @@ public class SnowmanDecorations {
         return false;
     }
 
+    public static boolean hasDecorations(SnowmanDecoratable snowman) {
+        return !snowman.getHeadItem().isEmpty() || !snowman.getScarf().isEmpty() || snowman.getNose() != SnowmanNose.NONE
+                || snowman.hasFace() || snowman.hasLeftArm() || snowman.hasRightArm() || snowman.getButtonCount() > 0;
+    }
+
     public static boolean canShear(SnowmanDecoratable snowman, SnowmanPart part) {
         return switch (part) {
             case HEAD -> !snowman.getHeadItem().isEmpty() || snowman.getNose() != SnowmanNose.NONE || snowman.hasFace();
