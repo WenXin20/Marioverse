@@ -42,6 +42,7 @@ public class TagRegistry {
     public static final TagKey<Biome> HAS_QUICKSAND = biomeTags("has_quicksand");
     public static final TagKey<Biome> HAS_RED_QUICKSAND = biomeTags("has_red_quicksand");
     public static final TagKey<Biome> HAS_SNOW_POKEY = biomeTags("has_snow_pokey");
+    public static final TagKey<Biome> HAS_SNOWMAN = biomeTags("has_snowman");
     public static final TagKey<Biome> HAS_SPINY_CHEEP_CHEEP = biomeTags("has_spiny_cheep_cheep");
     public static final TagKey<Biome> HAS_SPLUNKIN = biomeTags("has_splunkin");
     public static final TagKey<Biome> HAS_SUBMERGED_PIPES = biomeTags("has_submerged_pipes");
@@ -479,6 +480,7 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
     public static final TagKey<EntityType<?>> SNOW_POKEY_CAN_ATTACK = entityTypeTags("snow_pokey_can_attack");
     public static final TagKey<EntityType<?>> SNOW_POKEY_ENTITIES = entityTypeTags("snow_pokeys");
+    public static final TagKey<EntityType<?>> SNOWMEN_ENTITIES = entityTypeTags("snowmen");
     public static final TagKey<EntityType<?>> SPIKE_PANEL_IMMUNE = entityTypeTags("spike_panel_immune");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_AVOIDS = entityTypeTags("spiny_cheep_cheep_avoids");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_CAN_ATTACK = entityTypeTags("spiny_cheep_cheep_can_attack");

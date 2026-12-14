@@ -1119,22 +1119,22 @@ public class ConfigRegistry {
 
                 BUILDER.push(CATEGORY_CHRISTMAS);
                     DISABLE_CHRISTMAS_HATS = BUILDER.translation("configuration.marioverse.disable_christmas_hats")
-                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, & Snow Pokeys from wearing hats on Christmas.")
+                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, Snow Pokeys, & Snowmen from wearing hats on Christmas.")
                             .comment("§9[Default: false]")
                             .define("disable_christmas_hats", false);
                     FORCE_CHRISTMAS_HATS = BUILDER.translation("configuration.marioverse.force_christmas_hats")
-                            .comment("Force Boos, Dry Bones, Goombas, Koopas, & Snow Pokeys to spawn wearing Christmas hats at any time.")
+                            .comment("Force Boos, Dry Bones, Goombas, Koopas, Snow Pokeys, & Snowmen to spawn wearing Christmas hats at any time.")
                             .comment("§9[Default: false]")
                             .define("force_christmas_hats", false);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_HALLOWEEN);
                     DISABLE_MOB_MASKS = BUILDER.translation("configuration.marioverse.disable_mob_masks")
-                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, & Pokeys from wearing masks on Halloween.")
+                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, Pokeys, & Snowmen from wearing masks on Halloween.")
                             .comment("§9[Default: false]")
                             .define("disable_mob_masks", false);
                     FORCE_MOB_MASKS = BUILDER.translation("configuration.marioverse.force_mob_masks")
-                            .comment("Force Boos, Dry Bones, Goombas, Koopas, & Pokeys to spawn wearing masks at any time.")
+                            .comment("Force Boos, Dry Bones, Goombas, Koopas, Pokeys, & Snowmen to spawn wearing masks at any time.")
                             .comment("§9[Default: false]")
                             .define("force_mob_masks", false);
                 BUILDER.pop();

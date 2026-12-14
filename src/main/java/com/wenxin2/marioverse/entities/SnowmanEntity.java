@@ -1,5 +1,6 @@
 package com.wenxin2.marioverse.entities;
 
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
@@ -7,13 +8,19 @@ import com.wenxin2.marioverse.entities.ai.goals.ArcherAttackGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
+import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.TagRegistry;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -25,6 +32,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -51,6 +61,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -67,10 +78,13 @@ import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -93,25 +107,42 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
     private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
-    private static final float ARMOR_TIER_UP_CHANCE = 0.095F;
+
+    private static final float SNOW_TRAIL_SPREAD = 0.35F;
+    private static final int SNOW_PARTICLE_COUNT = 20;
+    private static final int STOMP_INVULNERABLE_TICKS = 20;
+
+    private static final float CHRISTMAS_HAT_CHANCE = 0.4F;
+    private static final float HALLOWEEN_PUMPKIN_CHANCE = 0.25F;
+
     private static final float ARMS_CHANCE = 0.5F;
-    private static final float BLUE_BUCKET_CHANCE = 0.75F;
-    private static final float BOW_CHANCE = 0.5F;
     private static final float CARROT_NOSE_CHANCE = 0.6F;
     private static final float GOLDEN_NOSE_CHANCE = 0.1F;
+
+    private static final float BLUE_BUCKET_CHANCE = 0.75F;
+    private static final float OTHER_BUCKET_CHANCE = 0.08F;
+
+    private static final float OTHER_SCARF_CHANCE = 0.15F;
+    private static final float YELLOW_SCARF_CHANCE = 0.75F;
+
+    private static final float ARMOR_TIER_UP_CHANCE = 0.095F;
+    private static final float HELMET_CHANCE = 0.15F;
+    private static final float TRIM_CHANCE = 0.1F;
+
+    private static final float BOW_CHANCE = 0.5F;
+    private static final float HARD_WEAPON_CHANCE = 0.05F;
+    private static final float LARGE_SNOWBALL_CHANCE = 0.1F;
+    private static final float WEAPON_CHANCE = 0.01F;
+
+    private static final float FIRE_DAMAGE_MULTIPLIER = 2.0F;
+    private static final float MELT_DAMAGE = 1.0F;
+    private static final float SNOWBALL_DAMAGE = 1.0F;
+
     private static final float HAND_FORWARD_OFFSET = 0.3F;
     private static final float HAND_HEIGHT = 0.75F;
     private static final float HAND_SIDE_OFFSET = 0.6F;
-    private static final float HARD_WEAPON_CHANCE = 0.05F;
-    private static final float HELMET_CHANCE = 0.15F;
-    private static final float LARGE_SNOWBALL_CHANCE = 0.1F;
-    private static final float OTHER_BUCKET_CHANCE = 0.08F;
-    private static final float OTHER_SCARF_CHANCE = 0.15F;
-    private static final float SNOWBALL_DAMAGE = 1.0F;
-    private static final float TRIM_CHANCE = 0.1F;
     private static final float TURN_SPEED = 30.0F;
-    private static final float WEAPON_CHANCE = 0.01F;
-    private static final float YELLOW_SCARF_CHANCE = 0.75F;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     @Nullable private UUID ownerUUID;
@@ -247,6 +278,39 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.ownerUUID = ownerUUID;
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (!this.level().isClientSide && this.isPassenger() && this.getHeadSegment() == this && this.getTarget() != null) {
+            SnowmanEntity bottom = this.getBottomSegment();
+            LivingEntity target = this.getTarget();
+            float yaw = (float) (Mth.atan2(target.getZ() - bottom.getZ(), target.getX() - bottom.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+
+            bottom.setYRot(Mth.approachDegrees(bottom.getYRot(), yaw, TURN_SPEED));
+            bottom.setYHeadRot(bottom.getYRot());
+            bottom.setYBodyRot(bottom.getYRot());
+        }
+
+        if (this.isPassenger()) {
+            SnowmanEntity bottom = this.getBottomSegment();
+
+            this.setYRot(bottom.getYRot());
+            this.yRotO = bottom.yRotO;
+            this.yBodyRot = bottom.yBodyRot;
+            this.yBodyRotO = bottom.yBodyRotO;
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        this.updateSwingTime();
+        super.aiStep();
+
+        if (!this.level().isClientSide)
+            this.tickSnowEffects();
+    }
+
 
     @Nullable
     @Override
@@ -276,7 +340,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
                     if (random.nextFloat() < (difficulty.getDifficulty() == Difficulty.HARD ? HARD_WEAPON_CHANCE : WEAPON_CHANCE))
                         this.setSpawnEquipment(EquipmentSlot.MAINHAND, new ItemStack(random.nextFloat() < BOW_CHANCE
-                                        ? Items.BOW : Items.IRON_SWORD), random);
+                                ? Items.BOW : Items.IRON_SWORD), random);
                 }
                 this.setSpawnEquipment(EquipmentSlot.CHEST, SnowmanEntity.rollScarf(random), random);
             }
@@ -284,34 +348,36 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         }
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-
-        if (!this.level().isClientSide && this.isPassenger() && this.getHeadSegment() == this && this.getTarget() != null) {
-            SnowmanEntity bottom = this.getBottomSegment();
-            LivingEntity target = this.getTarget();
-            float yaw = (float) (Mth.atan2(target.getZ() - bottom.getZ(), target.getX() - bottom.getX()) * Mth.RAD_TO_DEG) - 90.0F;
-
-            bottom.setYRot(Mth.approachDegrees(bottom.getYRot(), yaw, TURN_SPEED));
-            bottom.setYHeadRot(bottom.getYRot());
-            bottom.setYBodyRot(bottom.getYRot());
-        }
-
-        if (this.isPassenger()) {
-            SnowmanEntity bottom = this.getBottomSegment();
-
-            this.setYRot(bottom.getYRot());
-            this.yRotO = bottom.yRotO;
-            this.yBodyRot = bottom.yBodyRot;
-            this.yBodyRotO = bottom.yBodyRotO;
-        }
+    public static boolean checkSnowmanSpawnRules(EntityType<? extends SnowmanEntity> entityType, ServerLevelAccessor levelAccessor,
+                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || Monster.isDarkEnoughToSpawn(levelAccessor, pos, random))
+                && Mob.checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
     }
 
     @Override
-    public void aiStep() {
-        this.updateSwingTime();
-        super.aiStep();
+    public boolean hurt(DamageSource source, float damage) {
+        SnowmanEntity head = this.getHeadSegment();
+
+        if (source.is(TagRegistry.IS_STOMP) && head != null && head.isPassenger()) {
+            if (head.invulnerableTime > 0)
+                return false;
+
+            head.invulnerableTime = STOMP_INVULNERABLE_TICKS;
+
+            if (!this.level().isClientSide)
+                head.knockOffBottomSegment(source);
+            return true;
+        }
+        return super.hurt(source, source.is(DamageTypeTags.IS_FIRE) ? damage * FIRE_DAMAGE_MULTIPLIER : damage);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+
+        if (!this.level().isClientSide && source.is(TagRegistry.IS_STOMP))
+            LargeSnowballProjectile.spreadSnowPile(this.level(), this.blockPosition(), 1.0F + SnowmanBlock.PILE_SIZE_PER_SEGMENT);
     }
 
     @Override
@@ -790,7 +856,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (stack.isEmpty())
             return;
 
-        if (slot.isArmor() && random.nextFloat() < TRIM_CHANCE)
+        if (stack.is(ItemTags.TRIMMABLE_ARMOR) && random.nextFloat() < TRIM_CHANCE)
             this.registryAccess().registryOrThrow(Registries.TRIM_MATERIAL).getRandom(random).ifPresent(material ->
                     this.registryAccess().registryOrThrow(Registries.TRIM_PATTERN).getRandom(random).ifPresent(pattern ->
                             stack.set(DataComponents.TRIM, new ArmorTrim(material, pattern))));
@@ -828,6 +894,44 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return true;
     }
 
+    private void knockOffBottomSegment(DamageSource source) {
+        SnowmanEntity bottom = this.getBottomSegment();
+
+        if (!(bottom.getFirstPassenger() instanceof SnowmanEntity next) || !(this.level() instanceof ServerLevel serverLevel))
+            return;
+
+        next.stopRiding();
+        next.moveTo(bottom.getX(), bottom.getY(), bottom.getZ(), bottom.getYRot(), 0.0F);
+        bottom.dropAllDeathLoot(serverLevel, source);
+        LargeSnowballProjectile.spreadSnowPile(serverLevel, bottom.blockPosition(), 1.0F + SnowmanBlock.PILE_SIZE_PER_SEGMENT);
+        serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), bottom.getX(),
+                bottom.getY(0.5), bottom.getZ(), SNOW_PARTICLE_COUNT, bottom.getBbWidth() * 0.25, bottom.getBbHeight() * 0.25,
+                bottom.getBbWidth() * 0.25, 0.05);
+        SnowmanDecorations.playSound(serverLevel, bottom.position(), SoundEvents.SNOW_BREAK, SoundSource.NEUTRAL);
+        bottom.discard();
+    }
+
+    private void tickSnowEffects() {
+        if (this.level().getBiome(this.blockPosition()).is(BiomeTags.SNOW_GOLEM_MELTS))
+            this.hurt(this.damageSources().onFire(), MELT_DAMAGE);
+
+        if (this.isPassenger() || !EventHooks.canEntityGrief(this.level(), this))
+            return;
+
+        BlockState snow = Blocks.SNOW.defaultBlockState();
+        float spread = this.getBbWidth() * SNOW_TRAIL_SPREAD;
+
+        for (int i = 0; i < 4; i++) {
+            BlockPos pos = BlockPos.containing(this.getX() + (i % 2 * 2 - 1) * spread, this.getY(),
+                    this.getZ() + (i / 2 % 2 * 2 - 1) * spread);
+
+            if (this.level().getBlockState(pos).isAir() && snow.canSurvive(this.level(), pos)) {
+                this.level().setBlockAndUpdate(pos, snow);
+                this.level().gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(this, snow));
+            }
+        }
+    }
+
     private static SnowmanNose rollNose(RandomSource random) {
         float roll = random.nextFloat();
 
@@ -837,6 +941,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     private static ItemStack rollHeadItem(RandomSource random, DifficultyInstance difficulty) {
+        if (SnowmanEntity.isChristmas() && random.nextFloat() < CHRISTMAS_HAT_CHANCE)
+            return new ItemStack(ItemRegistry.CHRISTMAS_HAT.get());
+        if (SnowmanEntity.isHalloween() && random.nextFloat() < HALLOWEEN_PUMPKIN_CHANCE)
+            return new ItemStack(Items.CARVED_PUMPKIN);
         if (random.nextFloat() < HELMET_CHANCE * difficulty.getSpecialMultiplier())
             return new ItemStack(Mob.getEquipmentForSlot(EquipmentSlot.HEAD, SnowmanEntity.rollArmorTier(random)));
 
@@ -875,5 +983,22 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static DyeColor otherColor(DyeColor excluded, RandomSource random) {
         int count = DyeColor.values().length;
         return DyeColor.byId((excluded.getId() + 1 + random.nextInt(count - 1)) % count);
+    }
+
+    private static boolean isChristmas() {
+        LocalDate date = LocalDate.now();
+
+        if (ConfigRegistry.FORCE_CHRISTMAS_HATS.get())
+            return true;
+        return !ConfigRegistry.DISABLE_CHRISTMAS_HATS.get() && (date.getMonthValue() == 12 && date.getDayOfMonth() >= 24
+                || date.getMonthValue() == 1 && date.getDayOfMonth() <= 6);
+    }
+
+    private static boolean isHalloween() {
+        LocalDate date = LocalDate.now();
+
+        if (ConfigRegistry.FORCE_MOB_MASKS.get())
+            return true;
+        return !ConfigRegistry.DISABLE_MOB_MASKS.get() && date.getMonthValue() == 10 && date.getDayOfMonth() >= 30;
     }
 }

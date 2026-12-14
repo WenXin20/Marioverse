@@ -1,4 +1,4 @@
-// 1.21.1	2026-08-07T21:53:12.7347523	Tags for minecraft:worldgen/biome mod id marioverse
+// 1.21.1	2026-12-13T19:47:04.1012308	Tags for minecraft:worldgen/biome mod id marioverse
 45e2314b6fbf2e847bd70c163e678e0e756a1640 data/marioverse/tags/worldgen/biome/cave_piranha_plant_cannot_spawn.json
 45e2314b6fbf2e847bd70c163e678e0e756a1640 data/marioverse/tags/worldgen/biome/deep_cave_piranha_plant_cannot_spawn.json
 7acd972b7a034b9ad9e174b14c2d0693c3d4481d data/marioverse/tags/worldgen/biome/has_boo.json
@@ -21,6 +21,7 @@ c782b9e9919e6c5261aafe5b694fd163a8c2c1d9 data/marioverse/tags/worldgen/biome/has
 d37ddd90e152a2932de194a19737d0ede0ecd8da data/marioverse/tags/worldgen/biome/has_porcupuffer.json
 5dadb2353c8d6a20385fe62798757b1c67b4036d data/marioverse/tags/worldgen/biome/has_quicksand.json
 c782b9e9919e6c5261aafe5b694fd163a8c2c1d9 data/marioverse/tags/worldgen/biome/has_red_quicksand.json
+a48029d72d285a436bb103f8d8bf49ac23feb122 data/marioverse/tags/worldgen/biome/has_snowman.json
 a48029d72d285a436bb103f8d8bf49ac23feb122 data/marioverse/tags/worldgen/biome/has_snow_pokey.json
 a543e19cd948a9778c345a9da25ec2a1af0f8fcd data/marioverse/tags/worldgen/biome/has_spiny_cheep_cheep.json
 a2ef6080d33c29a10db059a25ae7597166de66e0 data/marioverse/tags/worldgen/biome/has_splunkin.json

@@ -34,6 +34,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     private static final String HELMET = "armorBipedHead";
     private static final String LEFT_HAND = "leftHand";
     private static final String RIGHT_HAND = "rightHand";
+    private static final float BLOCK_OFFSET = 0.4F;
+    private static final float BLOCK_SCALE = 0.9375F;
     private boolean scarfPass;
 
     public SnowmanRenderer(EntityRendererProvider.Context context) {
@@ -110,8 +112,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
                                               MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
                 if (bone.getName().equals(HELMET)) {
                     if (stack.getItem() instanceof BlockItem) {
-                        poseStack.scale(1.15F, 1.15F, 1.15F);
-                        poseStack.translate(0.0F, 0.5F, 0.0F);
+                        poseStack.scale(BLOCK_SCALE, BLOCK_SCALE, BLOCK_SCALE);
+                        poseStack.translate(0.0F, BLOCK_OFFSET, 0.0F);
                     } else poseStack.translate(0.0F, 0.2F, 0.0F);
                     super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
                     return;
