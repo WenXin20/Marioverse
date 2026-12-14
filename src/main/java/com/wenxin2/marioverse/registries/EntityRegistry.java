@@ -514,7 +514,7 @@ public class EntityRegistry {
                 .add(Attributes.ATTACK_KNOCKBACK, 0.5F)
                 .add(Attributes.ATTACK_SPEED, 0.8F)
                 .add(Attributes.MAX_HEALTH, 12)
-                .add(Attributes.MOVEMENT_SPEED, 0.6F)
+                .add(Attributes.MOVEMENT_SPEED, 0.45F)
                 .add(Attributes.SAFE_FALL_DISTANCE, 9.0F).build());
 
         event.put(EntityRegistry.GOOMBA.get(), Monster.createMobAttributes()
@@ -531,7 +531,7 @@ public class EntityRegistry {
                 .add(Attributes.ATTACK_KNOCKBACK, 1.2F)
                 .add(Attributes.ATTACK_SPEED, 0.6F)
                 .add(Attributes.MAX_HEALTH, 16)
-                .add(Attributes.MOVEMENT_SPEED, 0.8F)
+                .add(Attributes.MOVEMENT_SPEED, 0.5F)
                 .add(Attributes.SAFE_FALL_DISTANCE, 8.0F).build());
 
         event.put(EntityRegistry.MINI_GOOMBA.get(), Monster.createMobAttributes()
