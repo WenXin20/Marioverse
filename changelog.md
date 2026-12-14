@@ -5,6 +5,7 @@
   - Dyeable & trimmable
   - Prevents freezing
 - Changed plastic buckets to be dyeable
+- Changed koopas and goombas to spawn during the day. Block light still prevents spawning
 - Fixed hats rendering below the player skin hat layer
 - Fixed costumes sometimes rendering too small on the arm on first login
 

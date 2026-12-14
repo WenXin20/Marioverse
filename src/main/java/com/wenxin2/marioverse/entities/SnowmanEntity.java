@@ -11,7 +11,9 @@ import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +79,7 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -110,7 +113,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     private static final float SNOW_TRAIL_SPREAD = 0.35F;
     private static final int SNOW_PARTICLE_COUNT = 20;
-    private static final int STOMP_INVULNERABLE_TICKS = 20;
+    private static final int STOMP_COOLDOWN_TICKS = 5;
 
     private static final float CHRISTMAS_HAT_CHANCE = 0.4F;
     private static final float HALLOWEEN_PUMPKIN_CHANCE = 0.25F;
@@ -138,6 +141,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float MELT_DAMAGE = 1.0F;
     private static final float SNOWBALL_DAMAGE = 1.0F;
 
+    private static final int DEATH_ICE_STAR_COUNT = 15;
+    private static final int DEATH_SNOWFLAKE_COUNT = 35;
+    private static final int DEATH_TICKS = 20;
+
     private static final float HAND_FORWARD_OFFSET = 0.3F;
     private static final float HAND_HEIGHT = 0.75F;
     private static final float HAND_SIDE_OFFSET = 0.6F;
@@ -146,6 +153,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     @Nullable private UUID ownerUUID;
+    private int lastStompTick = -STOMP_COOLDOWN_TICKS;
     private boolean display;
 
     public SnowmanEntity(EntityType<? extends SnowmanEntity> type, Level level) {
@@ -323,6 +331,13 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return data;
     }
 
+    public static boolean checkSnowmanSpawnRules(EntityType<? extends SnowmanEntity> entityType, ServerLevelAccessor levelAccessor,
+                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || levelAccessor.getBrightness(LightLayer.BLOCK, pos) == 0)
+                && Mob.checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
+    }
+
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         switch (this.getSnowmanPart()) {
@@ -348,22 +363,15 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         }
     }
 
-    public static boolean checkSnowmanSpawnRules(EntityType<? extends SnowmanEntity> entityType, ServerLevelAccessor levelAccessor,
-                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(spawnType) || Monster.isDarkEnoughToSpawn(levelAccessor, pos, random))
-                && Mob.checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
-    }
-
     @Override
     public boolean hurt(DamageSource source, float damage) {
         SnowmanEntity head = this.getHeadSegment();
 
         if (source.is(TagRegistry.IS_STOMP) && head != null && head.isPassenger()) {
-            if (head.invulnerableTime > 0)
+            if (head.tickCount - head.lastStompTick < STOMP_COOLDOWN_TICKS)
                 return false;
 
-            head.invulnerableTime = STOMP_INVULNERABLE_TICKS;
+            head.lastStompTick = head.tickCount;
 
             if (!this.level().isClientSide)
                 head.knockOffBottomSegment(source);
@@ -376,8 +384,29 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     public void die(DamageSource source) {
         super.die(source);
 
-        if (!this.level().isClientSide && source.is(TagRegistry.IS_STOMP))
+        if (this.level().isClientSide)
+            return;
+
+        if (source.is(TagRegistry.IS_STOMP))
             LargeSnowballProjectile.spreadSnowPile(this.level(), this.blockPosition(), 1.0F + SnowmanBlock.PILE_SIZE_PER_SEGMENT);
+        if (this.getVehicle() instanceof SnowmanEntity vehicle && vehicle.isAlive())
+            vehicle.kill();
+    }
+
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+
+        if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.remove(Entity.RemovalReason.KILLED);
+
+            if (this.level() instanceof ServerLevel serverLevel) {
+                ServerParticleUtils.spawnParticlesOnEntityRandomly(ParticleTypes.SNOWFLAKE,
+                        serverLevel, this, 0.0, DEATH_SNOWFLAKE_COUNT);
+                ServerParticleUtils.spawnParticlesOnEntityRandomly(ParticleRegistry.ICE_STAR.get(),
+                        serverLevel, this, 0.0, DEATH_ICE_STAR_COUNT);
+            }
+        }
     }
 
     @Override
