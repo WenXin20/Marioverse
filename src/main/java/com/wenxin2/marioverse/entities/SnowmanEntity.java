@@ -5,8 +5,10 @@ import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
 import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
+import com.wenxin2.marioverse.entities.ai.PassengerStackCollision;
 import com.wenxin2.marioverse.entities.ai.goals.ArcherAttackGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
+import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -53,6 +55,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -64,6 +67,7 @@ import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.AbstractVillager;
@@ -445,6 +449,17 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (bottom == this)
             super.knockback(strength, x, z);
         else bottom.knockback(strength, x, z);
+    }
+
+    @NotNull
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new StackedPathNavigation(this, level);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        super.move(type, PassengerStackCollision.limitMovement(this, movement));
     }
 
     @Override

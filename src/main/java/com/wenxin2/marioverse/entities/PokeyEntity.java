@@ -1,7 +1,9 @@
 package com.wenxin2.marioverse.entities;
 
 import com.mojang.authlib.GameProfile;
+import com.wenxin2.marioverse.entities.ai.PassengerStackCollision;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
+import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -47,6 +49,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -59,6 +62,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -322,6 +326,17 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
             this.getNavigation().setCanFloat(true);
         }
         super.travel(travelVector);
+    }
+
+    @NotNull
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new StackedPathNavigation(this, level);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        super.move(type, PassengerStackCollision.limitMovement(this, movement));
     }
 
     @Override
