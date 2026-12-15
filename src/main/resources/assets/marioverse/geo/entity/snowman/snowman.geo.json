@@ -25,37 +25,204 @@
 					"parent": "bipedBody",
 					"pivot": [0, 0, 0],
 					"cubes": [
-						{"origin": [-6, 0, -6], "size": [12, 12, 12], "uv": [0, 0]}
-					]
-				},
-				{
-					"name": "face",
-					"parent": "head",
-					"pivot": [0, 0, -0.1],
-					"cubes": [
 						{
-							"origin": [-6, 0, -6.1],
+							"origin": [-6, 0, -6],
 							"size": [12, 12, 12],
 							"uv": {
-								"north": {"uv": [36, 0], "uv_size": [12, 12]}
+								"east": {"uv": [0, 12], "uv_size": [12, 12]},
+								"south": {"uv": [36, 12], "uv_size": [12, 12]},
+								"west": {"uv": [24, 12], "uv_size": [12, 12]},
+								"up": {"uv": [12, 0], "uv_size": [12, 12]},
+								"down": {"uv": [24, 12], "uv_size": [12, -12]}
 							}
 						}
 					]
 				},
 				{
-					"name": "nose",
+					"name": "face",
 					"parent": "head",
+					"pivot": [0, 0, -0.1]
+				},
+				{
+					"name": "no_eyes",
+					"parent": "face",
 					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [12, 12], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "eye_1",
+					"parent": "face",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [49, 17], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "eye_2",
+					"parent": "face",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [61, 17], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "expressions",
+					"parent": "face",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "happy",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [73, 17], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "smile",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [97, 29], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "grin",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [85, 29], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "shocked",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [61, 29], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "angry",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [97, 17], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "sad",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [85, 17], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "neutral",
+					"parent": "expressions",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-6, 0, -6],
+							"size": [12, 12, 12],
+							"uv": {
+								"north": {"uv": [73, 29], "uv_size": [12, 12]}
+							}
+						}
+					]
+				},
+				{
+					"name": "noses",
+					"parent": "head",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "carrot_nose",
+					"parent": "noses",
+					"pivot": [0, 5, -6],
 					"cubes": [
 						{"origin": [-1, 4, -10], "size": [2, 2, 4], "uv": [49, 0], "mirror": true}
 					]
 				},
 				{
-					"name": "golden_nose",
-					"parent": "head",
-					"pivot": [0, 0, 0],
+					"name": "golden_carrot_nose",
+					"parent": "noses",
+					"pivot": [0, 5, -6],
 					"cubes": [
 						{"origin": [-1, 4, -10], "size": [2, 2, 4], "uv": [49, 7], "mirror": true}
+					]
+				},
+				{
+					"name": "apple_nose",
+					"parent": "noses",
+					"pivot": [0, 5, -6],
+					"cubes": [
+						{"origin": [-1, 4, -8], "size": [2, 2, 2], "uv": [40, 2], "mirror": true}
+					]
+				},
+				{
+					"name": "golden_apple_nose",
+					"parent": "noses",
+					"pivot": [0, 5, -6],
+					"cubes": [
+						{"origin": [-1, 4, -8], "size": [2, 2, 2], "uv": [40, 7], "mirror": true}
 					]
 				},
 				{

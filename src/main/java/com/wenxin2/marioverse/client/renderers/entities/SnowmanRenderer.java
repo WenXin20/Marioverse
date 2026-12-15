@@ -4,7 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
-import com.wenxin2.marioverse.blocks.states.SnowmanNose;
+import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
+import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.client.models.entities.SnowmanModel;
 import com.wenxin2.marioverse.client.renderers.entities.layers.SnowmanScarfLayer;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
@@ -12,7 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
@@ -27,6 +30,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.renderer.layer.ItemArmorGeoLayer;
 
 public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
@@ -36,7 +40,7 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     private static final String RIGHT_HAND = "rightHand";
     private static final float BLOCK_OFFSET = 0.4F;
     private static final float BLOCK_SCALE = 0.9375F;
-    private boolean scarfPass;
+    @Nullable private String renderOnlyBone;
 
     public SnowmanRenderer(EntityRendererProvider.Context context) {
         super(context, new SnowmanModel());
@@ -133,17 +137,46 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
         });
 
         this.addRenderLayer(new SnowmanScarfLayer(this));
+
+        this.addRenderLayer(new GeoRenderLayer<>(this) {
+            @Override
+            public void render(PoseStack poseStack, SnowmanEntity animatable, BakedGeoModel bakedModel, RenderType renderType,
+                               MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+                SnowmanNose nose = animatable.getNose();
+
+                if (!nose.hasGlint())
+                    return;
+
+                RenderType glintType = RenderType.glint();
+
+                SnowmanRenderer.this.setRenderOnlyBone(nose.getBone());
+                SnowmanRenderer.this.reRender(bakedModel, poseStack, bufferSource, animatable, glintType,
+                        bufferSource.getBuffer(glintType), partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                SnowmanRenderer.this.setRenderOnlyBone(null);
+            }
+        });
     }
 
     @Override
     public void preRender(PoseStack poseStack, SnowmanEntity animatable, BakedGeoModel model, @Nullable MultiBufferSource bufferSource,
                           @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        SnowmanRenderer.setBoneVisible(model, "face", animatable.hasFace());
-        SnowmanRenderer.setBoneVisible(model, "nose", animatable.getNose() == SnowmanNose.CARROT);
-        SnowmanRenderer.setBoneVisible(model, "golden_nose", animatable.getNose() == SnowmanNose.GOLDEN_CARROT);
+        int faceCount = animatable.getFaceCount();
+        SnowmanNose nose = animatable.getNose();
+
+        SnowmanRenderer.setBoneVisible(model, "no_eyes", faceCount == 0);
+        SnowmanRenderer.setBoneVisible(model, "eye_1", faceCount == 1);
+        SnowmanRenderer.setBoneVisible(model, "eye_2", faceCount == 2);
+        SnowmanRenderer.setBoneVisible(model, "expressions", animatable.hasFullFace());
+
+        for (SnowmanExpression expression : SnowmanExpression.values())
+            SnowmanRenderer.setBoneVisible(model, expression.getSerializedName(), expression == animatable.getExpression());
+
+        for (SnowmanNose type : SnowmanNose.values())
+            SnowmanRenderer.setBoneVisible(model, type.getBone(), false);
+        SnowmanRenderer.setBoneVisible(model, nose.getBone(), nose != SnowmanNose.NONE);
         SnowmanRenderer.setBoneVisible(model, "leftArm", animatable.hasLeftArm());
         SnowmanRenderer.setBoneVisible(model, "rightArm", animatable.hasRightArm());
-        SnowmanRenderer.setBoneVisible(model, SCARF, this.scarfPass);
+        SnowmanRenderer.setBoneVisible(model, SCARF, SCARF.equals(this.renderOnlyBone));
 
         for (int i = 1; i <= SnowmanBlockEntity.MAX_BUTTONS; i++)
             SnowmanRenderer.setBoneVisible(model, "buttons_" + i, animatable.getButtonCount() == i);
@@ -152,7 +185,7 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
 
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
-        if (this.scarfPass && !bone.getName().equals(SCARF))
+        if (this.renderOnlyBone != null && !bone.getName().equals(this.renderOnlyBone))
             return;
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
@@ -162,8 +195,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
         return 0.0F;
     }
 
-    public void setScarfPass(boolean scarfPass) {
-        this.scarfPass = scarfPass;
+    public void setRenderOnlyBone(@Nullable String renderOnlyBone) {
+        this.renderOnlyBone = renderOnlyBone;
     }
 
     private static void setBoneVisible(BakedGeoModel model, String name, boolean visible) {

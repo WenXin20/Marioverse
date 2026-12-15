@@ -2,7 +2,8 @@ package com.wenxin2.marioverse.entities;
 
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
-import com.wenxin2.marioverse.blocks.states.SnowmanNose;
+import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
+import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.ai.goals.ArcherAttackGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
@@ -16,6 +17,7 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -101,10 +103,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEntity, RangedAttackMob, SnowmanDecoratable {
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
     public static final RawAnimation WALK_INVERSE = RawAnimation.begin().thenLoop("move.walk_inverse");
-    private static final EntityDataAccessor<ItemStack> DATA_FACE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<ItemStack> DATA_LEFT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<ItemStack> DATA_RIGHT_ARM = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final List<EntityDataAccessor<ItemStack>> DATA_BUTTONS = List.of(
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
+    private static final EntityDataAccessor<Integer> DATA_EXPRESSION = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
+    private static final List<EntityDataAccessor<ItemStack>> DATA_FACE = List.of(
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
@@ -149,10 +155,17 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float HAND_SIDE_OFFSET = 0.6F;
     private static final float TURN_SPEED = 30.0F;
 
+    private static final float GRIN_CHANCE = 0.25F;
+    private static final float SAD_HEALTH_FRACTION = 0.25F;
+    private static final float SMILE_CHANCE = 0.25F;
+    private static final double IDLE_SPEED = 0.001;
+    private static final int IDLE_NEUTRAL_TICKS = 60;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     @Nullable private UUID ownerUUID;
     private int lastStompTick = -STOMP_COOLDOWN_TICKS;
+    private int idleTicks;
     private boolean display;
 
     public SnowmanEntity(EntityType<? extends SnowmanEntity> type, Level level) {
@@ -162,11 +175,13 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_FACE, ItemStack.EMPTY);
+        builder.define(DATA_EXPRESSION, SnowmanExpression.HAPPY.ordinal());
         builder.define(DATA_LEFT_ARM, ItemStack.EMPTY);
         builder.define(DATA_RIGHT_ARM, ItemStack.EMPTY);
 
         for (EntityDataAccessor<ItemStack> accessor : DATA_BUTTONS)
+            builder.define(accessor, ItemStack.EMPTY);
+        for (EntityDataAccessor<ItemStack> accessor : DATA_FACE)
             builder.define(accessor, ItemStack.EMPTY);
         builder.define(DATA_NOSE, SnowmanNose.NONE.ordinal());
     }
@@ -176,8 +191,6 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         super.addAdditionalSaveData(tag);
         tag.putString("Nose", this.getNose().getSerializedName());
 
-        if (this.hasFace())
-            tag.put("Face", this.getFace().save(this.registryAccess()));
         if (this.hasLeftArm())
             tag.put("LeftArm", this.getLeftArm().save(this.registryAccess()));
         if (this.hasRightArm())
@@ -190,13 +203,18 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         for (ItemStack button : this.getButtons())
             buttonList.add(button.save(this.registryAccess()));
         tag.put("Buttons", buttonList);
+
+        ListTag faceList = new ListTag();
+
+        for (ItemStack coal : this.getFace())
+            faceList.add(coal.save(this.registryAccess()));
+        tag.put("Face", faceList);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setNose(SnowmanNose.byName(tag.getString("Nose")));
-        this.setFace(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("Face")));
         this.setLeftArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("LeftArm")));
         this.setOwnerUUID(tag.hasUUID("Owner") ? tag.getUUID("Owner") : null);
         this.setRightArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("RightArm")));
@@ -207,6 +225,13 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         for (int i = 0; i < buttonList.size(); i++)
             buttons.add(ItemStack.parseOptional(this.registryAccess(), buttonList.getCompound(i)));
         this.setButtons(buttons);
+
+        ListTag faceList = tag.getList("Face", Tag.TAG_COMPOUND);
+        List<ItemStack> face = new ArrayList<>();
+
+        for (int i = 0; i < faceList.size(); i++)
+            face.add(ItemStack.parseOptional(this.registryAccess(), faceList.getCompound(i)));
+        this.setFace(face);
     }
 
     @Override
@@ -314,8 +339,13 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.updateSwingTime();
         super.aiStep();
 
-        if (!this.level().isClientSide)
-            this.tickSnowEffects();
+        if (this.level().isClientSide)
+            return;
+
+        this.tickSnowEffects();
+
+        if (this.getSnowmanPart() == SnowmanPart.HEAD)
+            this.tickExpression();
     }
 
 
@@ -341,7 +371,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         switch (this.getSnowmanPart()) {
             case HEAD -> {
-                this.setFace(new ItemStack(Items.COAL));
+                this.setFace(Collections.nCopies(SnowmanDecoratable.MAX_FACE_COAL, new ItemStack(Items.COAL)));
                 this.setNose(SnowmanEntity.rollNose(random));
                 this.setSpawnEquipment(EquipmentSlot.HEAD, SnowmanEntity.rollHeadItem(random, difficulty), random);
             }
@@ -593,12 +623,28 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
-    public ItemStack getFace() {
-        return this.entityData.get(DATA_FACE);
+    public List<ItemStack> getFace() {
+        List<ItemStack> face = new ArrayList<>();
+
+        for (EntityDataAccessor<ItemStack> accessor : DATA_FACE)
+            if (!this.entityData.get(accessor).isEmpty())
+                face.add(this.entityData.get(accessor));
+        return face;
     }
 
-    public void setFace(ItemStack stack) {
-        this.entityData.set(DATA_FACE, stack.copyWithCount(1));
+    public void setFace(List<ItemStack> face) {
+        List<ItemStack> filtered = face.stream().filter(coal -> !coal.isEmpty()).toList();
+
+        for (int i = 0; i < DATA_FACE.size(); i++)
+            this.entityData.set(DATA_FACE.get(i), i < filtered.size() ? filtered.get(i).copyWithCount(1) : ItemStack.EMPTY);
+    }
+
+    public SnowmanExpression getExpression() {
+        return SnowmanExpression.byId(this.entityData.get(DATA_EXPRESSION));
+    }
+
+    public void setExpression(SnowmanExpression expression) {
+        this.entityData.set(DATA_EXPRESSION, expression.ordinal());
     }
 
     public ItemStack getLeftArm() {
@@ -863,9 +909,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (this.getNose() != SnowmanNose.NONE)
             drops.add(new ItemStack(this.getNose().getItem()));
 
-        for (ItemStack stack : List.of(this.getFace(), this.getLeftArm(), this.getRightArm()))
+        for (ItemStack stack : List.of(this.getLeftArm(), this.getRightArm()))
             if (!stack.isEmpty())
                 drops.add(stack.copy());
+
+        for (ItemStack coal : this.getFace())
+            drops.add(coal.copy());
 
         for (ItemStack button : this.getButtons())
             drops.add(button.copy());
@@ -958,6 +1007,47 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 this.level().gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(this, snow));
             }
         }
+    }
+
+    private void tickExpression() {
+        SnowmanEntity bottom = this.getBottomSegment();
+        SnowmanEntity segment = bottom;
+        boolean hurt = false;
+        boolean targeting = false;
+
+        while (segment != null) {
+            hurt |= segment.hurtTime > 0;
+            targeting |= segment.getTarget() != null;
+            segment = segment.getFirstPassenger() instanceof SnowmanEntity passenger ? passenger : null;
+        }
+
+        this.idleTicks = bottom != null && bottom.getDeltaMovement().horizontalDistance() > IDLE_SPEED ? 0 : this.idleTicks + 1;
+
+        SnowmanExpression current = this.getExpression();
+        SnowmanExpression expression;
+
+        if (this.isOnFire() || this.level().getBiome(this.blockPosition()).is(BiomeTags.SNOW_GOLEM_MELTS))
+            expression = SnowmanExpression.SAD;
+        else if (hurt)
+            expression = SnowmanExpression.SHOCKED;
+        else if (targeting)
+            expression = SnowmanExpression.ANGRY;
+        else if (this.getHealth() < this.getMaxHealth() * SAD_HEALTH_FRACTION)
+            expression = SnowmanExpression.SAD;
+        else if (this.idleTicks >= IDLE_NEUTRAL_TICKS)
+            expression = SnowmanExpression.NEUTRAL;
+        else expression = current.isCheerful() ? current : SnowmanEntity.rollCheerfulExpression(this.getRandom());
+
+        if (expression != current)
+            this.setExpression(expression);
+    }
+
+    private static SnowmanExpression rollCheerfulExpression(RandomSource random) {
+        float roll = random.nextFloat();
+
+        if (roll < GRIN_CHANCE)
+            return SnowmanExpression.GRIN;
+        return roll < GRIN_CHANCE + SMILE_CHANCE ? SnowmanExpression.SMILE : SnowmanExpression.HAPPY;
     }
 
     private static SnowmanNose rollNose(RandomSource random) {

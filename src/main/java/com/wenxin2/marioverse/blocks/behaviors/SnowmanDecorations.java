@@ -2,7 +2,8 @@ package com.wenxin2.marioverse.blocks.behaviors;
 
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
-import com.wenxin2.marioverse.blocks.states.SnowmanNose;
+import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
+import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
@@ -51,7 +52,7 @@ public class SnowmanDecorations {
             return clicked;
         if (stack.getItem() instanceof DyeItem)
             return clicked == SnowmanPart.HEAD ? SnowmanPart.HEAD : SnowmanPart.BODY;
-        if (stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT) || SnowmanDecorations.isHeadItem(stack))
+        if (SnowmanNose.byItem(stack) != SnowmanNose.NONE || SnowmanDecorations.isHeadItem(stack))
             return SnowmanPart.HEAD;
         if (stack.is(TagRegistry.SNOWMAN_ARMS) || stack.is(ItemRegistry.SCARF))
             return SnowmanPart.BODY;
@@ -62,10 +63,18 @@ public class SnowmanDecorations {
                                    @Nullable HumanoidArm side) {
         if (stack.is(ItemTags.COALS)) {
             if (part == SnowmanPart.HEAD) {
-                if (snowman.hasFace())
+                if (snowman.hasFullFace())
                     return false;
-                if (!simulate)
-                    snowman.setFace(stack);
+
+                if (!simulate) {
+                    List<ItemStack> face = new ArrayList<>(snowman.getFace());
+
+                    face.add(stack);
+                    snowman.setFace(face);
+
+                    if (snowman.hasFullFace())
+                        snowman.setExpression(SnowmanExpression.HAPPY);
+                }
                 return true;
             }
 
@@ -82,8 +91,7 @@ public class SnowmanDecorations {
         }
 
         if (part == SnowmanPart.HEAD) {
-            SnowmanNose nose = stack.is(Items.CARROT) ? SnowmanNose.CARROT
-                    : stack.is(Items.GOLDEN_CARROT) ? SnowmanNose.GOLDEN_CARROT : SnowmanNose.NONE;
+            SnowmanNose nose = SnowmanNose.byItem(stack);
 
             if (nose != SnowmanNose.NONE) {
                 if (snowman.getNose() != SnowmanNose.NONE)
@@ -160,10 +168,11 @@ public class SnowmanDecorations {
             }
 
             if (snowman.hasFace()) {
-                ItemStack face = snowman.getFace().copy();
+                List<ItemStack> face = new ArrayList<>(snowman.getFace());
+                ItemStack coal = face.removeLast().copy();
 
-                snowman.setFace(ItemStack.EMPTY);
-                return face;
+                snowman.setFace(face);
+                return coal;
             }
             return ItemStack.EMPTY;
         }
@@ -256,13 +265,14 @@ public class SnowmanDecorations {
     }
 
     public static void copy(SnowmanDecoratable fromBlock, SnowmanDecoratable toEntity) {
-        toEntity.setHeadItem(fromBlock.getHeadItem());
-        toEntity.setScarf(fromBlock.getScarf());
-        toEntity.setNose(fromBlock.getNose());
-        toEntity.setFace(fromBlock.getFace());
-        toEntity.setLeftArm(fromBlock.getLeftArm());
-        toEntity.setRightArm(fromBlock.getRightArm());
         toEntity.setButtons(fromBlock.getButtons());
+        toEntity.setExpression(fromBlock.getExpression());
+        toEntity.setFace(fromBlock.getFace());
+        toEntity.setHeadItem(fromBlock.getHeadItem());
+        toEntity.setLeftArm(fromBlock.getLeftArm());
+        toEntity.setNose(fromBlock.getNose());
+        toEntity.setRightArm(fromBlock.getRightArm());
+        toEntity.setScarf(fromBlock.getScarf());
     }
 
 

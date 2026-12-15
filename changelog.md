@@ -8,6 +8,7 @@
   - Build it by right-clicking a large snowball onto another
   - Give it a face or buttons using coal or charcoal
   - Give it any helmet, a plastic bucket, or a scarf
+  - Give a nose using carrots, apples, or golden carrots/apples
   - Give it arms using sticks
   - Right-click with dye to change the color of the equipped scarf or plastic bucket
   - Turn it into the mob by right-clicking with a carved pumpkin

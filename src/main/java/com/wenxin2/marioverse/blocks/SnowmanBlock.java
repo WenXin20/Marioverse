@@ -3,8 +3,9 @@ package com.wenxin2.marioverse.blocks;
 import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
+import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
+import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
-import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
@@ -28,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
@@ -97,8 +99,10 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             .or(LARGE_BODY, BODY.move(0, 1, 0), HEAD.move(0, 2, 0)).optimize();
     protected static final VoxelShape[] SNOW_BY_LAYER = IntStream.rangeClosed(0, SnowLayerBlock.MAX_HEIGHT)
             .mapToObj(layers -> Block.box(0, 0, 0, 16, layers * 2, 16)).toArray(VoxelShape[]::new);
-    protected static final Map<Direction, VoxelShape> NOSE = SnowmanBlock.createNoseShapes(2);
-    protected static final Map<Direction, VoxelShape> SINGLE_NOSE = SnowmanBlock.createNoseShapes(4);
+    protected static final Map<Direction, VoxelShape> NOSE = SnowmanBlock.createNoseShapes(2, 4);
+    protected static final Map<Direction, VoxelShape> SINGLE_NOSE = SnowmanBlock.createNoseShapes(4, 4);
+    protected static final Map<Direction, VoxelShape> APPLE_NOSE = SnowmanBlock.createNoseShapes(2, 2);
+    protected static final Map<Direction, VoxelShape> SINGLE_APPLE_NOSE = SnowmanBlock.createNoseShapes(4, 2);
 
     public SnowmanBlock(Properties properties) {
         super(properties);
@@ -128,8 +132,13 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         };
         BlockPos headPos = SnowmanBlock.getBottomPos(state, pos).above(segments - 1);
 
-        if (blockGetter.getBlockEntity(headPos) instanceof SnowmanBlockEntity head && head.getNose() != SnowmanNose.NONE)
-            stack = Shapes.or(stack, (segments == 1 ? SINGLE_NOSE : NOSE).get(state.getValue(FACING)).move(0, segments - 1, 0));
+        if (blockGetter.getBlockEntity(headPos) instanceof SnowmanBlockEntity head && head.getNose() != SnowmanNose.NONE) {
+            Map<Direction, VoxelShape> noses = head.getNose().isApple()
+                    ? (segments == 1 ? SINGLE_APPLE_NOSE : APPLE_NOSE)
+                    : (segments == 1 ? SINGLE_NOSE : NOSE);
+
+            stack = Shapes.or(stack, noses.get(state.getValue(FACING)).move(0, segments - 1, 0));
+        }
         return Shapes.or(stack.move(0, -SnowmanBlock.getPartOffset(state), 0), SNOW_BY_LAYER[state.getValue(LAYERS)]);
     }
 
@@ -309,6 +318,22 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @NotNull
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (SnowmanBlock.getSnowmanPart(state) != SnowmanPart.HEAD || hitResult.getDirection() != state.getValue(FACING)
+                || !(level.getBlockEntity(pos) instanceof SnowmanBlockEntity snowmanBE) || !snowmanBE.hasFullFace())
+            return InteractionResult.PASS;
+
+        if (!level.isClientSide) {
+            snowmanBE.setExpression(snowmanBE.getExpression().next());
+            snowmanBE.markUpdated();
+            SnowmanDecorations.playSound(level, pos.getCenter(), SoundEvents.SNOW_HIT, SoundSource.BLOCKS);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public static BlockPos getBottomPos(BlockState state, BlockPos pos) {
@@ -579,13 +604,13 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         return level.getBlockEntity(SnowmanBlock.getBottomPos(state, pos).above(offset)) instanceof SnowmanBlockEntity snowmanBE ? snowmanBE : null;
     }
 
-    private static Map<Direction, VoxelShape> createNoseShapes(double y) {
+    private static Map<Direction, VoxelShape> createNoseShapes(double y, double length) {
         Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
-        shapes.put(Direction.NORTH, Block.box(7, y, -2, 9, y + 2, 2));
-        shapes.put(Direction.SOUTH, Block.box(7, y, 14, 9, y + 2, 18));
-        shapes.put(Direction.WEST, Block.box(-2, y, 7, 2, y + 2, 9));
-        shapes.put(Direction.EAST, Block.box(14, y, 7, 18, y + 2, 9));
+        shapes.put(Direction.NORTH, Block.box(7, y, 2 - length, 9, y + 2, 2));
+        shapes.put(Direction.SOUTH, Block.box(7, y, 14, 9, y + 2, 14 + length));
+        shapes.put(Direction.WEST, Block.box(2 - length, y, 7, 2, y + 2, 9));
+        shapes.put(Direction.EAST, Block.box(14, y, 7, 14 + length, y + 2, 9));
         return shapes;
     }
 
@@ -609,6 +634,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 return false;
 
             SnowmanDecorations.copy(snowmanBE, segment);
+            segment.setExpression(SnowmanExpression.HAPPY);
             segment.setPersistenceRequired();
             segment.setOwnerUUID(builder == null ? null : builder.getUUID());
             segmentEntities.add(segment);

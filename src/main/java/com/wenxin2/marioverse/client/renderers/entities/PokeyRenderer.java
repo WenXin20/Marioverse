@@ -27,6 +27,8 @@ import software.bernie.geckolib.renderer.layer.ItemArmorGeoLayer;
 
 public class PokeyRenderer extends GeoEntityRenderer<PokeyEntity> {
     private static final String HELMET = "armorBipedHead";
+    private static final float BLOCK_OFFSET = 0.4F;
+    private static final float BLOCK_SCALE = 0.9375F;
 
     public PokeyRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new PokeyModel());
@@ -97,8 +99,8 @@ public class PokeyRenderer extends GeoEntityRenderer<PokeyEntity> {
             protected void renderStackForBone(PoseStack poseStack, GeoBone bone, ItemStack stack, PokeyEntity animatable,
                                               MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
                 if (stack.getItem() instanceof BlockItem) {
-                    poseStack.scale(1.15F, 1.15F, 1.15F);
-                    poseStack.translate(0.0F, 0.5F, 0.0F);
+                    poseStack.scale(BLOCK_SCALE, BLOCK_SCALE, BLOCK_SCALE);
+                    poseStack.translate(0.0F, BLOCK_OFFSET, 0.0F);
                 } else poseStack.translate(0.0F, 0.2F, 0.0F);
                 super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
             }

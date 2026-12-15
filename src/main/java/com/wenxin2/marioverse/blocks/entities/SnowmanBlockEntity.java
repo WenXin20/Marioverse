@@ -1,6 +1,5 @@
 package com.wenxin2.marioverse.blocks.entities;
 
-import com.wenxin2.marioverse.blocks.states.SnowmanNose;
 import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import java.util.ArrayList;
@@ -26,10 +25,11 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     private ItemStack headItem = ItemStack.EMPTY;
     private ItemStack scarf = ItemStack.EMPTY;
     private SnowmanNose nose = SnowmanNose.NONE;
-    private ItemStack face = ItemStack.EMPTY;
+    private SnowmanExpression expression = SnowmanExpression.HAPPY;
     private ItemStack leftArm = ItemStack.EMPTY;
     private ItemStack rightArm = ItemStack.EMPTY;
     private final List<ItemStack> buttons = new ArrayList<>();
+    private final List<ItemStack> face = new ArrayList<>();
 
     public SnowmanBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.SNOWMAN_BLOCK_ENTITY.get(), pos, state);
@@ -39,41 +39,32 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
         tag.putString("Nose", this.nose.getSerializedName());
+        tag.putString("Expression", this.expression.getSerializedName());
 
         if (!this.headItem.isEmpty())
             tag.put("HeadItem", this.headItem.save(provider));
         if (!this.scarf.isEmpty())
             tag.put("Scarf", this.scarf.save(provider));
-        if (!this.face.isEmpty())
-            tag.put("Face", this.face.save(provider));
         if (!this.leftArm.isEmpty())
             tag.put("LeftArm", this.leftArm.save(provider));
         if (!this.rightArm.isEmpty())
             tag.put("RightArm", this.rightArm.save(provider));
 
-        ListTag buttonList = new ListTag();
-
-        for (ItemStack button : this.buttons)
-            buttonList.add(button.save(provider));
-        tag.put("Buttons", buttonList);
+        tag.put("Buttons", SnowmanBlockEntity.saveStacks(this.buttons, provider));
+        tag.put("Face", SnowmanBlockEntity.saveStacks(this.face, provider));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
         this.nose = SnowmanNose.byName(tag.getString("Nose"));
+        this.expression = SnowmanExpression.byName(tag.getString("Expression"));
         this.headItem = ItemStack.parseOptional(provider, tag.getCompound("HeadItem"));
         this.scarf = ItemStack.parseOptional(provider, tag.getCompound("Scarf"));
-        this.face = ItemStack.parseOptional(provider, tag.getCompound("Face"));
         this.leftArm = ItemStack.parseOptional(provider, tag.getCompound("LeftArm"));
         this.rightArm = ItemStack.parseOptional(provider, tag.getCompound("RightArm"));
-
-        ListTag buttonList = tag.getList("Buttons", Tag.TAG_COMPOUND);
-        List<ItemStack> loaded = new ArrayList<>();
-
-        for (int i = 0; i < buttonList.size(); i++)
-            loaded.add(ItemStack.parseOptional(provider, buttonList.getCompound(i)));
-        this.setButtons(loaded);
+        this.setButtons(SnowmanBlockEntity.loadStacks(tag.getList("Buttons", Tag.TAG_COMPOUND), provider));
+        this.setFace(SnowmanBlockEntity.loadStacks(tag.getList("Face", Tag.TAG_COMPOUND), provider));
     }
 
     @Override
@@ -111,12 +102,24 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
         this.nose = nose;
     }
 
-    public ItemStack getFace() {
-        return this.face;
+    public List<ItemStack> getFace() {
+        return List.copyOf(this.face);
     }
 
-    public void setFace(ItemStack stack) {
-        this.face = stack.copyWithCount(1);
+    public void setFace(List<ItemStack> face) {
+        this.face.clear();
+
+        for (ItemStack coal : face)
+            if (!coal.isEmpty() && this.face.size() < MAX_FACE_COAL)
+                this.face.add(coal.copyWithCount(1));
+    }
+
+    public SnowmanExpression getExpression() {
+        return this.expression;
+    }
+
+    public void setExpression(SnowmanExpression expression) {
+        this.expression = expression;
     }
 
     public ItemStack getLeftArm() {
@@ -157,11 +160,28 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.headItem);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.scarf);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(this.nose.getItem()));
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.face);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.leftArm);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.rightArm);
 
         for (ItemStack button : this.buttons)
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), button);
+        for (ItemStack coal : this.face)
+            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), coal);
+    }
+
+    private static ListTag saveStacks(List<ItemStack> stacks, HolderLookup.Provider provider) {
+        ListTag list = new ListTag();
+
+        for (ItemStack stack : stacks)
+            list.add(stack.save(provider));
+        return list;
+    }
+
+    private static List<ItemStack> loadStacks(ListTag list, HolderLookup.Provider provider) {
+        List<ItemStack> stacks = new ArrayList<>();
+
+        for (int i = 0; i < list.size(); i++)
+            stacks.add(ItemStack.parseOptional(provider, list.getCompound(i)));
+        return stacks;
     }
 }

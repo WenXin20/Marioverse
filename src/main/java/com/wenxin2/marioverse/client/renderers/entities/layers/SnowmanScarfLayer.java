@@ -49,7 +49,7 @@ public class SnowmanScarfLayer extends GeoRenderLayer<SnowmanEntity> {
         RenderType scarfType = RenderType.armorCutoutNoCull(TEXTURE);
         int colour = FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(scarf, ScarfItem.DEFAULT_DYE_COLOR));
 
-        renderer.setScarfPass(true);
+        renderer.setRenderOnlyBone(SnowmanRenderer.SCARF);
         renderer.reRender(bakedModel, poseStack, bufferSource, animatable, scarfType,
                 bufferSource.getBuffer(scarfType), partialTick, packedLight, packedOverlay, colour);
 
@@ -71,7 +71,7 @@ public class SnowmanScarfLayer extends GeoRenderLayer<SnowmanEntity> {
             renderer.reRender(bakedModel, poseStack, bufferSource, animatable, glintType,
                     bufferSource.getBuffer(glintType), partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
-        renderer.setScarfPass(false);
+        renderer.setRenderOnlyBone(null);
     }
 
     private static float remap(float value, float[] from, float[] to) {
