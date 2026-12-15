@@ -1,7 +1,6 @@
-package com.wenxin2.marioverse.utils;
+package com.wenxin2.marioverse.entities;
 
 import com.wenxin2.marioverse.Marioverse;
-import com.wenxin2.marioverse.entities.IceCubeEntity;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -17,7 +16,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 
-public class EntityResizing {
+public class ScaleTargets {
+    private static final double PLAYER_SHRINK_HEALTH_RATIO = 0.5D;
+
     public static void updatePowerUpScale(LivingEntity entity) {
         if (entity instanceof IceCubeEntity)
             return;
@@ -27,28 +28,35 @@ public class EntityResizing {
         boolean hasSuperMushroom = TickEventHandlers.hasFlag(entity, DataAttachmentRegistry.HAS_SUPER_MUSHROOM);
 
         if (hasMegaMushroom)
-            EntityResizing.setScale(entity, AttributesRegistry.DAMAGED_SCALE,
+            ScaleTargets.setScale(entity, AttributesRegistry.DAMAGED_SCALE,
                     ConfigRegistry.MEGA_MUSHROOM_HEIGHT_SCALE.get(), ConfigRegistry.MEGA_MUSHROOM_WIDTH_SCALE.get());
         else if (hasMiniMushroom) {
             if (!hasSuperMushroom)
-                EntityResizing.setScale(entity, AttributesRegistry.DAMAGED_SCALE,
+                ScaleTargets.setScale(entity, AttributesRegistry.DAMAGED_SCALE,
                         ConfigRegistry.MINI_MUSHROOM_HEIGHT_SCALE.get(), ConfigRegistry.MINI_MUSHROOM_WIDTH_SCALE.get());
         } else if (hasSuperMushroom)
-            EntityResizing.setScale(entity, AttributesRegistry.DAMAGED_SCALE, 1.0D, 1.0D);
-        else if (EntityResizing.shouldShrink(entity)) {
+            ScaleTargets.setScale(entity, AttributesRegistry.DAMAGED_SCALE, 1.0D, 1.0D);
+        else if (ScaleTargets.shouldShrink(entity)) {
             double height = ConfigRegistry.SHRINK_HEIGHT_SCALE.get();
             double width = ConfigRegistry.SHRINK_WIDTH_SCALE.get();
 
-            if (!EntityResizing.hasScale(entity, AttributesRegistry.DAMAGED_SCALE, height, width)
-                    && !EntityResizing.blockedLastDamage(entity))
-                EntityResizing.setScale(entity, AttributesRegistry.DAMAGED_SCALE, height, width);
+            if (!ScaleTargets.hasScale(entity, AttributesRegistry.DAMAGED_SCALE, height, width)
+                    && !ScaleTargets.blockedLastDamage(entity))
+                ScaleTargets.setScale(entity, AttributesRegistry.DAMAGED_SCALE, height, width);
         }
     }
 
+    public static double getShrinkHealth(LivingEntity entity) {
+        if (!(entity instanceof Player))
+            return entity.getMaxHealth() * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get();
+
+        return Math.min(entity.getMaxHealth() * PLAYER_SHRINK_HEALTH_RATIO, ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get());
+    }
+
     public static void setScale(LivingEntity entity, ResourceLocation modifierId, double height, double width) {
-        EntityResizing.setModifier(entity, AttributesRegistry.EYE_HEIGHT_SCALE, modifierId, height);
-        EntityResizing.setModifier(entity, AttributesRegistry.HEIGHT_SCALE, modifierId, height);
-        EntityResizing.setModifier(entity, AttributesRegistry.WIDTH_SCALE, modifierId, width);
+        ScaleTargets.setModifier(entity, AttributesRegistry.EYE_HEIGHT_SCALE, modifierId, height);
+        ScaleTargets.setModifier(entity, AttributesRegistry.HEIGHT_SCALE, modifierId, height);
+        ScaleTargets.setModifier(entity, AttributesRegistry.WIDTH_SCALE, modifierId, width);
     }
 
     private static boolean shouldShrink(LivingEntity entity) {
@@ -63,9 +71,7 @@ public class EntityResizing {
         if (!entity.level().getGameRules().getBoolean(shrinkRule))
             return false;
 
-        double thresholdHealth = isPlayer ? ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get()
-                : entity.getMaxHealth() * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get();
-        return entity.getHealth() <= thresholdHealth;
+        return entity.getHealth() <= ScaleTargets.getShrinkHealth(entity);
     }
 
     private static boolean blockedLastDamage(LivingEntity entity) {
@@ -74,9 +80,9 @@ public class EntityResizing {
     }
 
     private static boolean hasScale(LivingEntity entity, ResourceLocation modifierId, double height, double width) {
-        return EntityResizing.hasModifier(entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE), modifierId, height)
-                && EntityResizing.hasModifier(entity.getAttribute(AttributesRegistry.HEIGHT_SCALE), modifierId, height)
-                && EntityResizing.hasModifier(entity.getAttribute(AttributesRegistry.WIDTH_SCALE), modifierId, width);
+        return ScaleTargets.hasModifier(entity.getAttribute(AttributesRegistry.EYE_HEIGHT_SCALE), modifierId, height)
+                && ScaleTargets.hasModifier(entity.getAttribute(AttributesRegistry.HEIGHT_SCALE), modifierId, height)
+                && ScaleTargets.hasModifier(entity.getAttribute(AttributesRegistry.WIDTH_SCALE), modifierId, width);
     }
 
     private static boolean hasModifier(AttributeInstance attribute, ResourceLocation modifierId, double scale) {
@@ -89,7 +95,7 @@ public class EntityResizing {
 
     private static void setModifier(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation modifierId, double scale) {
         AttributeInstance instance = entity.getAttribute(attribute);
-        if (instance == null || EntityResizing.hasModifier(instance, modifierId, scale))
+        if (instance == null || ScaleTargets.hasModifier(instance, modifierId, scale))
             return;
 
         if (scale == 1.0D)

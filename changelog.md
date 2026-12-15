@@ -21,6 +21,7 @@
 - Fixed hats rendering below the player skin hat layer
 - Fixed costumes sometimes rendering too small on the arm on first login
 - Fixed pokeys suffocating the head above it inside blocks
+- Fixed always scaled to half height if max hearts are less than 5
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

@@ -62,13 +62,13 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.sounds.MarioverseSoundTypes;
 import com.wenxin2.marioverse.utils.AbilitiesHandler;
 import com.wenxin2.marioverse.utils.BlockWarpEntityHandler;
+import com.wenxin2.marioverse.entities.ScaleTargets;
 import com.wenxin2.marioverse.utils.EntityWarpEntityHandler;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import com.wenxin2.marioverse.world.GlobalSwitchSavedData;
 import com.wenxin2.marioverse.world.LinkedSwitchSavedData;
 import com.wenxin2.marioverse.world.PendingWarpLinkSavedData;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -337,10 +337,10 @@ public class MarioverseEventHandlers {
             if (entity.getType().is(TagRegistry.CAN_CONSUME_SUPER_MUSHROOMS)
                     || ConfigRegistry.SUPER_MUSHROOM_POWERS_ALL_MOBS.get()) {
                 if (entity instanceof Player player) {
-                    if (player.getHealth() > ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get())
+                    if (player.getHealth() > ScaleTargets.getShrinkHealth(player))
                         entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, true);
                 } else if (entity instanceof LivingEntity livingEntity) {
-                    if (livingEntity.getHealth() > livingEntity.getMaxHealth() * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get())
+                    if (livingEntity.getHealth() > ScaleTargets.getShrinkHealth(livingEntity))
                         entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, true);
                 }
             } else entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, true);
@@ -404,10 +404,10 @@ public class MarioverseEventHandlers {
                 && (entity.getType().is(TagRegistry.CAN_CONSUME_SUPER_MUSHROOMS)
                     || ConfigRegistry.SUPER_MUSHROOM_POWERS_ALL_MOBS.get())) {
             if (entity instanceof Player player) {
-                if (player.getHealth() > ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get())
+                if (player.getHealth() > ScaleTargets.getShrinkHealth(player))
                     entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, true);
             } else if (entity instanceof LivingEntity livingEntity) {
-                if (livingEntity.getHealth() > livingEntity.getMaxHealth() * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get())
+                if (livingEntity.getHealth() > ScaleTargets.getShrinkHealth(livingEntity))
                     entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, true);
             }
         }
@@ -449,7 +449,7 @@ public class MarioverseEventHandlers {
                     event.setCanceled(true);
             }
 
-            if (healthAfterDamage <= ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get()) {
+            if (healthAfterDamage <= ScaleTargets.getShrinkHealth(player)) {
                 entity.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, false);
                 if (entity.getData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM))
                     level.playSound(null, player.blockPosition(), SoundRegistry.DAMAGE_TAKEN.get(),
@@ -473,9 +473,8 @@ public class MarioverseEventHandlers {
                 }
             }
         } else if (!entity.isDamageSourceBlocked(event.getSource())) {
-            float maxHealth = entity.getMaxHealth();
             float healthAfterDamage = entity.getHealth() - event.getAmount();
-            float threshold = maxHealth * ConfigRegistry.SHRINK_MOBS_AT_HEALTH.get().floatValue();
+            float threshold = (float) ScaleTargets.getShrinkHealth(entity);
 
             if (level instanceof ServerLevel serverWorld) {
                 if (entity.getData(DataAttachmentRegistry.HAS_FIRE_FLOWER)
@@ -1020,7 +1019,7 @@ public class MarioverseEventHandlers {
                     if (ConfigRegistry.CHECKPOINT_FLAG_MODIFY_HEALTH.get()) {
                         player.setHealth(ConfigRegistry.CHECKPOINT_FLAG_RESPAWN_HEALTH.get().floatValue());
                         player.getFoodData().setFoodLevel(ConfigRegistry.CHECKPOINT_FLAG_FOOD_AMT.get());
-                        if (player.getHealth() <= ConfigRegistry.SHRINK_PLAYERS_AT_HEALTH.get())
+                        if (player.getHealth() <= ScaleTargets.getShrinkHealth(player))
                             player.setData(DataAttachmentRegistry.HAS_SUPER_MUSHROOM, false);
                     }
 

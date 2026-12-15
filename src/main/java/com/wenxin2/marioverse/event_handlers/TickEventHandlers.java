@@ -21,7 +21,7 @@ import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
-import com.wenxin2.marioverse.utils.EntityResizing;
+import com.wenxin2.marioverse.entities.ScaleTargets;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
@@ -176,7 +176,7 @@ public class TickEventHandlers {
             AbilityBlock.setAirborneDuration(livingEntity);
 
             if (!level.isClientSide) {
-                EntityResizing.updatePowerUpScale(livingEntity);
+                ScaleTargets.updatePowerUpScale(livingEntity);
 
                 if (livingEntity instanceof Mob mob)
                     ClearWarpPipeBlock.restoreShrunkMob(mob);
