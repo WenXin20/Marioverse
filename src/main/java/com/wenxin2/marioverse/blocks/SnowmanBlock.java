@@ -66,6 +66,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -153,6 +154,11 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         int layers = state.getValue(LAYERS);
 
         return Shapes.or(part, SNOW_BY_LAYER[layers == SnowLayerBlock.MAX_HEIGHT ? layers : Math.max(layers - 1, 0)]);
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !SnowmanBlock.isLargeBody(state);
     }
 
     @NotNull
