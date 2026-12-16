@@ -839,11 +839,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     public boolean canBeEditedBy(Player player) {
         UUID ownerUUID = this.getOwnerUUID();
 
-        if (player.hasPermissions(2))
-            return true;
-        if (ownerUUID == null)
+        if (ownerUUID == null && player.hasPermissions(2))
             return player.isCreative();
-        if (ownerUUID.equals(player.getUUID()))
+        if (ownerUUID != null && ownerUUID.equals(player.getUUID()))
             return true;
 
         LivingEntity owner = this.getOwner();
