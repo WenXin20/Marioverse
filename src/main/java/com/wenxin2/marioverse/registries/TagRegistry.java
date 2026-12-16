@@ -481,7 +481,9 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
     public static final TagKey<EntityType<?>> SNOW_POKEY_CAN_ATTACK = entityTypeTags("snow_pokey_can_attack");
     public static final TagKey<EntityType<?>> SNOW_POKEY_ENTITIES = entityTypeTags("snow_pokeys");
-    public static final TagKey<EntityType<?>> SNOWMEN_ENTITIES = entityTypeTags("snowmen");
+    public static final TagKey<EntityType<?>> SNOWMAN_ENTITIES = entityTypeTags("snowman");
+    public static final TagKey<EntityType<?>> SNOWMAN_CAN_ATTACK = entityTypeTags("snowman_can_attack");
+    public static final TagKey<EntityType<?>> SNOWMAN_DEFENDS_AGAINST = entityTypeTags("snowman_defends_against");
     public static final TagKey<EntityType<?>> SPIKE_PANEL_IMMUNE = entityTypeTags("spike_panel_immune");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_AVOIDS = entityTypeTags("spiny_cheep_cheep_avoids");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_CAN_ATTACK = entityTypeTags("spiny_cheep_cheep_can_attack");

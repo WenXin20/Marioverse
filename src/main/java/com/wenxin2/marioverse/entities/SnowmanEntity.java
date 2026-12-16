@@ -7,6 +7,8 @@ import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.ai.PassengerStackCollision;
 import com.wenxin2.marioverse.entities.ai.goals.ArcherAttackGoal;
+import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
+import com.wenxin2.marioverse.entities.ai.goals.NearestAttackableTagGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
@@ -60,17 +62,15 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -149,6 +149,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float FIRE_DAMAGE_MULTIPLIER = 2.0F;
     private static final float MELT_DAMAGE = 1.0F;
     private static final float SNOWBALL_DAMAGE = 1.0F;
+    private static final float SNOWBALL_INACCURACY = 1.0F;
+    private static final float SNOWBALL_VELOCITY = 1.6F;
 
     private static final int DEATH_ICE_STAR_COUNT = 15;
     private static final int DEATH_SNOWFLAKE_COUNT = 35;
@@ -282,15 +284,18 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             }
         });
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8));
-        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        this.goalSelector.addGoal(3, new LookAtEntityTagGoal(this, TagRegistry.SNOWMAN_CAN_ATTACK, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new ProtectOwnerGoal<>(this));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-                target -> this.getOwnerUUID() != null && target instanceof Enemy));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                target -> this.getOwnerUUID() == null));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, 10, true, false,
+        this.targetSelector.addGoal(3, new NearestAttackableTagGoal(this, TagRegistry.SNOWMAN_DEFENDS_AGAINST, 10, true, false,
+                target -> this.getOwnerUUID() != null && !(target instanceof Creeper)) {
+            @Override
+            protected boolean isPotentialTarget(LivingEntity entity) {
+                return entity instanceof Enemy || super.isPotentialTarget(entity);
+            }
+        });
+        this.targetSelector.addGoal(3, new NearestAttackableTagGoal(this, TagRegistry.SNOWMAN_CAN_ATTACK, 10, true, false,
                 target -> this.getOwnerUUID() == null));
     }
 
@@ -502,12 +507,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 : new DamagingSnowball(this.level(), origin.x, origin.y, origin.z, SNOWBALL_DAMAGE);
         double dx = target.getX() - origin.x;
         double dy = target.getEyeY() - 1.1F - origin.y;
-        double dz = target.getZ() - origin.z;
+        Vec3 aim = this.getSnowballAim(target, origin, projectile.getGravity());
 
         projectile.setOwner(this);
-        projectile.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 12.0F);
-        this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
-        this.level().addFreshEntity(projectile);
+        projectile.shoot(aim.x, aim.y, aim.z, SNOWBALL_VELOCITY, SNOWBALL_INACCURACY);
 
         if (hand != null)
             body.swing(hand);
@@ -587,8 +590,11 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!this.canBeEditedBy(player))
+            return super.mobInteract(player, hand);
 
         if (SnowmanDecorations.isShears(stack)) {
+
             if (!this.canBeSheared())
                 return super.mobInteract(player, hand);
 
@@ -830,6 +836,20 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 || SnowmanDecorations.canShear(this, this.getSnowmanPart());
     }
 
+    public boolean canBeEditedBy(Player player) {
+        UUID ownerUUID = this.getOwnerUUID();
+
+        if (player.hasPermissions(2))
+            return true;
+        if (ownerUUID == null)
+            return player.isCreative();
+        if (ownerUUID.equals(player.getUUID()))
+            return true;
+
+        LivingEntity owner = this.getOwner();
+        return owner != null && owner.isAlliedTo(player);
+    }
+
     public ItemStack shearNext() {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = this.getItemInHand(hand);
@@ -916,6 +936,16 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
         this.level().addFreshEntity(arrow);
+    }
+
+    private Vec3 getSnowballAim(LivingEntity target, Vec3 origin, double gravity) {
+        double distance = Math.sqrt(Mth.square(target.getX() - origin.x) + Mth.square(target.getZ() - origin.z));
+        double flightTicks = distance / SNOWBALL_VELOCITY;
+        double dx = target.getX() + (target.getX() - target.xo) * flightTicks - origin.x;
+        double dy = target.getY(0.5) - origin.y;
+        double dz = target.getZ() + (target.getZ() - target.zo) * flightTicks - origin.z;
+
+        return new Vec3(dx, dy + 0.5 * gravity * flightTicks * flightTicks, dz);
     }
 
     public List<ItemStack> getDecorationDrops() {
