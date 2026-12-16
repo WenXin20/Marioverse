@@ -104,6 +104,8 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.GOLD_KOOPA_SHELL);
             add(event, ItemRegistry.DRY_BONES_SHELL);
             add(event, ItemRegistry.LARGE_SNOWBALL);
+            add(event, ItemRegistry.SNOWMAN);
+            add(event, ItemRegistry.TALL_SNOWMAN);
             add(event, ItemRegistry.PLASTIC_BUCKET);
             add(event, ItemRegistry.PLASTIC_WATER_BUCKET);
             add(event, MarioverseCreativeTabs.enchanted(event, ItemRegistry.PLASTIC_LAVA_BUCKET, Enchantments.FIRE_PROTECTION, 1));
@@ -2685,6 +2687,9 @@ public class MarioverseCreativeTabs {
                 addBefore(event, BlockRegistry.CLASSIC_GOAL_POLE, BlockRegistry.CLASSIC_CHECKPOINT_FLAG);
                 addDyedBlocks(event, BlockRegistry.CLASSIC_CHECKPOINT_FLAG, BlockRegistry.CHECKPOINT_FLAGS, false, false);
                 addDyedBlocks(event, BlockRegistry.CLASSIC_GOAL_POLE, BlockRegistry.GOAL_POLES, false, false);
+
+                addAfter(event, Items.ARMOR_STAND, ItemRegistry.SNOWMAN);
+                addAfter(event, ItemRegistry.SNOWMAN, ItemRegistry.TALL_SNOWMAN);
             }
         }
     }

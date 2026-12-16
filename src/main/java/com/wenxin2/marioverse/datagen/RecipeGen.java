@@ -209,6 +209,8 @@ public class RecipeGen extends RecipeUtils {
         screwRecipe(4, "screws", BlockRegistry.GOLD_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_GOLD, Tags.Items.NUGGETS_GOLD, false, output);
         screwRecipe(4, "screws", BlockRegistry.IRON_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_IRON, Tags.Items.NUGGETS_IRON, false, output);
         screwRecipe(4, "screws", BlockRegistry.NETHERITE_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_GOLD, Items.NETHERITE_SCRAP, false, output);
+        snowmanRecipe(1, "snowmen", ItemRegistry.SNOWMAN, RecipeCategory.DECORATIONS, ItemRegistry.LARGE_SNOWBALL, Tags.Items.RODS_WOODEN, false, output);
+        snowmanRecipe(1, "snowmen", ItemRegistry.TALL_SNOWMAN, RecipeCategory.DECORATIONS, ItemRegistry.LARGE_SNOWBALL, Tags.Items.RODS_WOODEN, true, output);
         spikePanelRecipe(3, "spike_panels", BlockRegistry.SPIKE_PANEL, Tags.Items.NUGGETS_IRON, Tags.Items.INGOTS_IRON, Blocks.POLISHED_DEEPSLATE_SLAB, false, output);
         threeByThreePacker(output, RecipeCategory.MISC, BlockRegistry.STAR_COIN, BlockRegistry.COIN);
         twoByOneRecipe(1, "quicksand_buckets", ItemRegistry.PLASTIC_QUICKSAND_BUCKET, RecipeCategory.BUILDING_BLOCKS, Tags.Items.SANDS_COLORLESS, ItemRegistry.PLASTIC_WATER_BUCKET, false, output);

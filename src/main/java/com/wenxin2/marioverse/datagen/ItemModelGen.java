@@ -182,6 +182,7 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicItem(ItemRegistry.RED_KOOPA_SHOES.get());
         this.basicItem(ItemRegistry.RED_KOOPA_TROOPA_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.RED_QUICKSAND_BUCKET.get());
+        this.basicItem(ItemRegistry.SNOWMAN.get());
         this.basicItem(ItemRegistry.SNOWMAN_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SNOW_POKEY_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SPINY_CHEEP_CHEEP.get());
@@ -192,6 +193,7 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicItem(ItemRegistry.SUPER_MUSHROOM_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SUPER_STAR.get());
         this.basicItem(ItemRegistry.SUPER_STAR_SPAWN_EGG.get());
+        this.basicItem(ItemRegistry.TALL_SNOWMAN.get());
         this.basicItem(ItemRegistry.TALL_SNOWMAN_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.WALUIGI_ARMOR_TRIM_SMITHING_TEMPLATE.get());
         this.basicItem(ItemRegistry.WARIO_ARMOR_TRIM_SMITHING_TEMPLATE.get());

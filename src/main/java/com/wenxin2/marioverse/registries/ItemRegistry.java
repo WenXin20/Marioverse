@@ -28,6 +28,7 @@ import com.wenxin2.marioverse.items.PlasticMilkBucketItem;
 import com.wenxin2.marioverse.items.PokeySpawnEggItem;
 import com.wenxin2.marioverse.items.ScarfItem;
 import com.wenxin2.marioverse.items.SnowPokeySpawnEggItem;
+import com.wenxin2.marioverse.items.SnowmanItem;
 import com.wenxin2.marioverse.items.SnowyHedgeItem;
 import com.wenxin2.marioverse.items.SolidPlasticBucketItem;
 import com.wenxin2.marioverse.items.StarCoinBlockItem;
@@ -69,6 +70,9 @@ public class ItemRegistry {
     public static final EnumMap<DyeColor, DeferredItem<Item>> CHECKPOINT_FLAGS =
             new EnumMap<>(DyeColor.class);
 
+    public static final DeferredItem<Item> ACACIA_ARROW_SIGN;
+    public static final DeferredItem<Item> BAMBOO_ARROW_SIGN;
+    public static final DeferredItem<Item> BIRCH_ARROW_SIGN;
     public static final DeferredItem<Item> BODICE;
     public static final DeferredItem<Item> BOO_SPAWN_EGG;
     public static final DeferredItem<Item> BOWSER_BANNER_PATTERN;
@@ -76,6 +80,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> CHEEP_CHEEP;
     public static final DeferredItem<Item> CHEEP_CHEEP_BUCKET;
     public static final DeferredItem<Item> CHEEP_CHEEP_SPAWN_EGG;
+    public static final DeferredItem<Item> CHERRY_ARROW_SIGN;
     public static final DeferredItem<Item> CHRISTMAS_HAT;
     public static final DeferredItem<Item> CLASSIC_CHECKPOINT_FLAG;
     public static final DeferredItem<Item> COLD_CHEEP_CHEEP;
@@ -83,7 +88,9 @@ public class ItemRegistry {
     public static final DeferredItem<Item> COOKED_PORCUPUFFER;
     public static final DeferredItem<Item> COOKED_SPINY_CHEEP_CHEEP;
     public static final DeferredItem<Item> CREATIVE_WRENCH;
+    public static final DeferredItem<Item> CRIMSON_ARROW_SIGN;
     public static final DeferredItem<Item> CROWN;
+    public static final DeferredItem<Item> DARK_OAK_ARROW_SIGN;
     public static final DeferredItem<Item> DASH_MUSHROOM;
     public static final DeferredItem<Item> DASH_MUSHROOM_SPAWN_EGG;
     public static final DeferredItem<Item> DEEP_CHEEP;
@@ -110,21 +117,23 @@ public class ItemRegistry {
     public static final DeferredItem<Item> HEFTY_GOOMBA_SPAWN_EGG;
     public static final DeferredItem<Item> ICE_FLOWER;
     public static final DeferredItem<Item> ICE_FLOWER_SPAWN_EGG;
-    public static final DeferredItem<Item> LARGE_MUSHROOT_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_SPOOKROOT_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_OAK_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_SPRUCE_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_BIRCH_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_JUNGLE_ARROW_SIGN;
+    public static final DeferredItem<Item> JUNGLE_ARROW_SIGN;
     public static final DeferredItem<Item> LARGE_ACACIA_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_DARK_OAK_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_MANGROVE_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_CHERRY_ARROW_SIGN;
     public static final DeferredItem<Item> LARGE_BAMBOO_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_BIRCH_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_CHERRY_ARROW_SIGN;
     public static final DeferredItem<Item> LARGE_CRIMSON_ARROW_SIGN;
-    public static final DeferredItem<Item> LARGE_WARPED_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_DARK_OAK_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_JUNGLE_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_MANGROVE_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_MUSHROOT_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_OAK_ARROW_SIGN;
     public static final DeferredItem<Item> LARGE_SNOWBALL;
+    public static final DeferredItem<Item> LARGE_SPOOKROOT_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_SPRUCE_ARROW_SIGN;
+    public static final DeferredItem<Item> LARGE_WARPED_ARROW_SIGN;
     public static final DeferredItem<Item> LUIGI_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final DeferredItem<Item> MANGROVE_ARROW_SIGN;
     public static final DeferredItem<Item> MARIO_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> MEGA_GOOMBA_SPAWN_EGG;
     public static final DeferredItem<Item> MEGA_MUSHROOM;
@@ -133,26 +142,11 @@ public class ItemRegistry {
     public static final DeferredItem<Item> MINI_MUSHROOM;
     public static final DeferredItem<Item> MINI_MUSHROOM_SPAWN_EGG;
     public static final DeferredItem<Item> MUSHROOT_ARROW_SIGN;
-    public static final DeferredItem<Item> SPOOKROOT_ARROW_SIGN;
-    public static final DeferredItem<Item> OAK_ARROW_SIGN;
-    public static final DeferredItem<Item> SPRUCE_ARROW_SIGN;
-    public static final DeferredItem<Item> BIRCH_ARROW_SIGN;
-    public static final DeferredItem<Item> JUNGLE_ARROW_SIGN;
-    public static final DeferredItem<Item> ACACIA_ARROW_SIGN;
-    public static final DeferredItem<Item> DARK_OAK_ARROW_SIGN;
-    public static final DeferredItem<Item> MANGROVE_ARROW_SIGN;
-    public static final DeferredItem<Item> CHERRY_ARROW_SIGN;
-    public static final DeferredItem<Item> BAMBOO_ARROW_SIGN;
-    public static final DeferredItem<Item> CRIMSON_ARROW_SIGN;
-    public static final DeferredItem<Item> WARPED_ARROW_SIGN;
     public static final DeferredItem<Item> MUSHROOT_BOAT;
     public static final DeferredItem<Item> MUSHROOT_CHEST_BOAT;
     public static final DeferredItem<Item> MUSHROOT_HANGING_SIGN;
     public static final DeferredItem<Item> MUSHROOT_SIGN;
-    public static final DeferredItem<Item> SPOOKROOT_BOAT;
-    public static final DeferredItem<Item> SPOOKROOT_CHEST_BOAT;
-    public static final DeferredItem<Item> SPOOKROOT_HANGING_SIGN;
-    public static final DeferredItem<Item> SPOOKROOT_SIGN;
+    public static final DeferredItem<Item> OAK_ARROW_SIGN;
     public static final DeferredItem<Item> ONE_UP_MUSHROOM;
     public static final DeferredItem<Item> ONE_UP_MUSHROOM_SPAWN_EGG;
     public static final DeferredItem<Item> PANTS;
@@ -179,6 +173,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> SCARF;
     public static final DeferredItem<Item> SHIRT;
     public static final DeferredItem<Item> SHOES;
+    public static final DeferredItem<Item> SNOWMAN;
     public static final DeferredItem<Item> SNOWMAN_SPAWN_EGG;
     public static final DeferredItem<Item> SNOWY_HEDGE;
     public static final DeferredItem<Item> SNOW_POKEY_SPAWN_EGG;
@@ -186,15 +181,23 @@ public class ItemRegistry {
     public static final DeferredItem<Item> SPINY_CHEEP_CHEEP_BUCKET;
     public static final DeferredItem<Item> SPINY_CHEEP_CHEEP_SPAWN_EGG;
     public static final DeferredItem<Item> SPLUNKIN_SPAWN_EGG;
+    public static final DeferredItem<Item> SPOOKROOT_ARROW_SIGN;
+    public static final DeferredItem<Item> SPOOKROOT_BOAT;
+    public static final DeferredItem<Item> SPOOKROOT_CHEST_BOAT;
+    public static final DeferredItem<Item> SPOOKROOT_HANGING_SIGN;
+    public static final DeferredItem<Item> SPOOKROOT_SIGN;
+    public static final DeferredItem<Item> SPRUCE_ARROW_SIGN;
     public static final DeferredItem<Item> STAR_COIN;
     public static final DeferredItem<Item> SUPER_MUSHROOM;
     public static final DeferredItem<Item> SUPER_MUSHROOM_SPAWN_EGG;
     public static final DeferredItem<Item> SUPER_STAR;
     public static final DeferredItem<Item> SUPER_STAR_SPAWN_EGG;
+    public static final DeferredItem<Item> TALL_SNOWMAN;
     public static final DeferredItem<Item> TALL_SNOWMAN_SPAWN_EGG;
     public static final DeferredItem<Item> WALUIGI_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARIO_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARM_CHEEP_CHEEP;
+    public static final DeferredItem<Item> WARPED_ARROW_SIGN;
     public static final DeferredItem<Item> WARP_DISRUPTOR;
     public static final DeferredItem<Item> WHITE_KOOPA_SHOES;
     public static final DeferredItem<Item> WRENCH;
@@ -462,6 +465,10 @@ public class ItemRegistry {
 
         LARGE_SNOWBALL = registerItem("large_snowball",
                 () -> new LargeSnowballItem(new Item.Properties().stacksTo(16)));
+        SNOWMAN = registerItem("snowman",
+                () -> new SnowmanItem(2, new Item.Properties().stacksTo(16)));
+        TALL_SNOWMAN = registerItem("tall_snowman",
+                () -> new SnowmanItem(3, new Item.Properties().stacksTo(16)));
         DRY_BONES_SHELL = registerItem("dry_bones_shell",
                 () -> new DryBonesShellItem(new Item.Properties().stacksTo(16)));
         GOLD_KOOPA_SHELL = registerItem("gold_koopa_shell",

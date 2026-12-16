@@ -158,7 +158,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
-        return !SnowmanBlock.isLargeBody(state);
+        return false;
     }
 
     @NotNull
@@ -250,7 +250,11 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @NotNull
     @Override
     public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos pos, BlockState state) {
-        return new ItemStack(ItemRegistry.LARGE_SNOWBALL.get());
+        return new ItemStack(switch (state.getValue(SEGMENTS)) {
+            case 1 -> ItemRegistry.LARGE_SNOWBALL.get();
+            case 2 -> ItemRegistry.SNOWMAN.get();
+            default -> ItemRegistry.TALL_SNOWMAN.get();
+        });
     }
 
     @NotNull
@@ -354,16 +358,26 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         };
     }
 
+    public static boolean canBuildSnowman(Level level, BlockPos pos, int segments) {
+        for (int i = 0; i < segments; i++)
+            if (!SnowmanBlock.canPlacePart(level, pos.above(i)))
+                return false;
+        return Block.canSupportCenter(level, pos.below(), Direction.UP);
+    }
+
     public static boolean buildSnowman(Level level, BlockPos pos, Direction facing) {
-        if (!SnowmanBlock.canPlacePart(level, pos) || !SnowmanBlock.canPlacePart(level, pos.above())
-                || !Block.canSupportCenter(level, pos.below(), Direction.UP))
+        return SnowmanBlock.buildSnowman(level, pos, facing, 2);
+    }
+
+    public static boolean buildSnowman(Level level, BlockPos pos, Direction facing, int segments) {
+        if (!SnowmanBlock.canBuildSnowman(level, pos, segments))
             return false;
 
         BlockState replaced = level.getBlockState(pos);
         int layers = replaced.getBlock() instanceof SnowLayerBlock ? replaced.getValue(SnowLayerBlock.LAYERS) : 0;
 
-        SnowmanBlock.placeParts(level, pos, facing, 2, layers);
-        SnowmanBlock.playBuildEffects(level, pos.above());
+        SnowmanBlock.placeParts(level, pos, facing, segments, layers);
+        SnowmanBlock.playBuildEffects(level, pos.above(segments - 1));
         return true;
     }
 

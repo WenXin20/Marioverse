@@ -1069,6 +1069,24 @@ public class RecipeUtils extends RecipeProvider {
         else builder.save(output);
     }
 
+    public void snowmanRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                              Object snowball, Object stick, boolean tall, RecipeOutput output) {
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder
+                .shaped(category, outputItem, outputAmt)
+                .pattern(" B ")
+                .pattern("SBS");
+
+        if (tall)
+            builder.pattern(" B ");
+        builder.group(Marioverse.MOD_ID + ":" + groupName);
+
+        defineIngredient(builder, 'B', snowball);
+        defineIngredient(builder, 'S', stick);
+
+        builder.unlockedBy(getUnlockName(snowball), unlockCriterion(snowball));
+        builder.save(output);
+    }
+
     public void spikePanelRecipe(int outputAmt, String groupName, ItemLike outputItem, Object input1, Object input2, Object input3, boolean uniqueFileName, RecipeOutput output) {
         ShapedRecipeBuilder builder = ShapedRecipeBuilder
                 .shaped(RecipeCategory.BUILDING_BLOCKS, outputItem, outputAmt)
