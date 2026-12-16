@@ -505,12 +505,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         ThrowableProjectile projectile = this.getRandom().nextFloat() < LARGE_SNOWBALL_CHANCE
                 ? new LargeSnowballProjectile(this.level(), origin.x, origin.y, origin.z)
                 : new DamagingSnowball(this.level(), origin.x, origin.y, origin.z, SNOWBALL_DAMAGE);
-        double dx = target.getX() - origin.x;
-        double dy = target.getEyeY() - 1.1F - origin.y;
         Vec3 aim = this.getSnowballAim(target, origin, projectile.getGravity());
 
         projectile.setOwner(this);
         projectile.shoot(aim.x, aim.y, aim.z, SNOWBALL_VELOCITY, SNOWBALL_INACCURACY);
+        this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.9F + this.getRandom().nextFloat() * 0.2F);
+        this.level().addFreshEntity(projectile);
 
         if (hand != null)
             body.swing(hand);
