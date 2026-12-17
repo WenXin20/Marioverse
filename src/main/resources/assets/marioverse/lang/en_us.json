@@ -12,6 +12,15 @@
   "accessories.slot.costume_shoes": "Costume Shoes",
 
   "gui.marioverse.controls": "Marioverse",
+  "gui.marioverse.snowman_building": "Snowman Building",
+  "gui.marioverse.snowman_building.animate": "Use a carved pumpkin on a snowman to bring it to life",
+  "gui.marioverse.snowman_building.arms": "Use on a snowman's body to give it arms",
+  "gui.marioverse.snowman_building.buttons": "Use coal on a snowman's body to give it buttons",
+  "gui.marioverse.snowman_building.face": "Use coal on a snowman's head to give it a face",
+  "gui.marioverse.snowman_building.hat": "Use on a snowman to give it a hat",
+  "gui.marioverse.snowman_building.nose": "Use on a snowman's head to give it a nose",
+  "gui.marioverse.snowman_building.scarf": "Use on a snowman to give it a scarf",
+  "gui.marioverse.snowman_building.stack": "Sneak and use a large snowball on another large snowball or snowman",
   "key.marioverse.activate_power_up": "Activate Power Up",
 
   "datapack.marioverse.dynamic_resources" : "Marioverse Dynamic Data Resources",

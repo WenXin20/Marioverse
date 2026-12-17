@@ -18,13 +18,18 @@ import com.wenxin2.marioverse.integration.rei_compat.HexColorRecipeTransferHandl
 import com.wenxin2.marioverse.integration.rei_compat.HexColorShapelessCraftingDisplay;
 import com.wenxin2.marioverse.integration.rei_compat.HexColorShapelessRecipeTransferHandler;
 import com.wenxin2.marioverse.integration.rei_compat.PlasticBucketDyeCraftingDisplay;
+import com.wenxin2.marioverse.integration.rei_compat.SnowmanBuildingCategory;
+import com.wenxin2.marioverse.integration.rei_compat.SnowmanBuildingDisplay;
 import com.wenxin2.marioverse.integration.rei_compat.WarpDoorCraftingDisplay;
+import com.wenxin2.marioverse.registries.ItemRegistry;
 import dev.architectury.event.EventResult;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
+import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.client.registry.screen.ExclusionZones;
 import me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry;
+import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.forge.REIPluginClient;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
@@ -33,6 +38,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 @REIPluginClient
 public class REICompat implements REIClientPlugin {
+    @Override
+    public void registerCategories(CategoryRegistry registry) {
+        registry.add(new SnowmanBuildingCategory());
+        registry.addWorkstations(SnowmanBuildingDisplay.CATEGORY, EntryStacks.of(ItemRegistry.LARGE_SNOWBALL.get()),
+                EntryStacks.of(ItemRegistry.SNOWMAN.get()), EntryStacks.of(ItemRegistry.TALL_SNOWMAN.get()));
+    }
+
     @Override
     public void registerDisplays(DisplayRegistry registry) {
         registry.registerRecipeFiller(HexColorShapedRecipe.class,
@@ -49,10 +61,9 @@ public class REICompat implements REIClientPlugin {
                 RecipeType.CRAFTING, WarpDoorCraftingDisplay::new);
         registry.registerRecipeFiller(PlasticBucketDyeRecipe.class,
                 RecipeType.CRAFTING, PlasticBucketDyeCraftingDisplay::new);
+        for (SnowmanBuildingRecipe recipe : SnowmanBuildingRecipe.getRecipes())
+            registry.add(new SnowmanBuildingDisplay(recipe));
 
-        // REI's own DefaultCraftingCategory generates a plain DefaultCraftingDisplay.of(...) for every
-        // RecipeType.CRAFTING recipe regardless of registerRecipeFiller - without this, our color-cycling
-        // displays above show up alongside a second, static (non-cycling) generic display for the same recipe.
         registry.registerVisibilityPredicate((category, display) -> {
             if (!(display instanceof DefaultCraftingDisplay<?> craftingDisplay))
                 return EventResult.pass();

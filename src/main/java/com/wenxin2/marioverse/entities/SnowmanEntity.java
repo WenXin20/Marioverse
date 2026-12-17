@@ -149,7 +149,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float FIRE_DAMAGE_MULTIPLIER = 2.0F;
     private static final float MELT_DAMAGE = 1.0F;
     private static final float SNOWBALL_DAMAGE = 1.0F;
-    private static final float SNOWBALL_INACCURACY = 1.0F;
+    private static final float SNOWBALL_INACCURACY = 5.0F;
     private static final float SNOWBALL_VELOCITY = 1.6F;
 
     private static final int DEATH_ICE_STAR_COUNT = 15;
