@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.SkullBlock;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -52,6 +54,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
         this.shadowRadius = 0.5F;
 
         this.addRenderLayer(new ItemArmorGeoLayer<>(this) {
+            @Nullable private ModelPart hat;
+
             @Nullable
             @Override
             protected ItemStack getArmorItemForBone(GeoBone bone, SnowmanEntity animatable) {
@@ -74,9 +78,29 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
             @Override
             protected ModelPart getModelPartForBone(GeoBone bone, EquipmentSlot slot, ItemStack stack, SnowmanEntity animatable, HumanoidModel<?> baseModel) {
                 return switch (bone.getName()) {
-                    case HELMET -> baseModel.head;
+                    case HELMET -> {
+                        this.hat = baseModel.hat;
+                        yield baseModel.head;
+                    }
                     default -> super.getModelPartForBone(bone, slot, stack, animatable, baseModel);
                 };
+            }
+
+            @Override
+            protected <I extends Item & GeoItem> void renderVanillaArmorPiece(PoseStack poseStack, SnowmanEntity animatable, GeoBone bone,
+                                                                             EquipmentSlot slot, ItemStack armorStack, ModelPart modelPart,
+                                                                             MultiBufferSource bufferSource, float partialTick, int packedLight,
+                                                                             int packedOverlay) {
+                super.renderVanillaArmorPiece(poseStack, animatable, bone, slot, armorStack, modelPart, bufferSource, partialTick, packedLight,
+                        packedOverlay);
+
+                if (!bone.getName().equals(HELMET) || this.hat == null)
+                    return;
+
+                this.hat.copyFrom(modelPart);
+                this.hat.visible = true;
+                super.renderVanillaArmorPiece(poseStack, animatable, bone, slot, armorStack, this.hat, bufferSource, partialTick, packedLight,
+                        packedOverlay);
             }
 
             @Override

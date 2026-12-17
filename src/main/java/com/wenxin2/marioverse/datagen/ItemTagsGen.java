@@ -25,6 +25,7 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
     private static final ResourceLocation SUPP_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
+    private static final ResourceLocation TF_QUEST_RAM_TROPHY = ResourceLocation.fromNamespaceAndPath("twilightforest", "quest_ram_trophy");
     private static final ResourceLocation TF_TROPHIES = ResourceLocation.fromNamespaceAndPath("twilightforest", "trophies");
     private static final ResourceLocation VISTA_TV = ResourceLocation.fromNamespaceAndPath("vista", "television");
 
@@ -604,7 +605,8 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addTag(Tags.Items.RODS_WOODEN);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
-                .addOptionalTag(TF_TROPHIES);
+                .addOptionalTag(TF_TROPHIES)
+                .addOptional(TF_QUEST_RAM_TROPHY);
 
         tag(TagRegistry.WARP_FUEL)
                 .add(BlockRegistry.COIN.asItem())
