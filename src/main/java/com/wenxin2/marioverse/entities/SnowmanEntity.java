@@ -118,7 +118,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
-    private static final EntityDataAccessor<Integer> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
 
     private static final float SNOW_TRAIL_SPREAD = 0.35F;
     private static final int SNOW_PARTICLE_COUNT = 20;
@@ -189,14 +189,14 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             builder.define(accessor, ItemStack.EMPTY);
         for (EntityDataAccessor<ItemStack> accessor : DATA_FACE)
             builder.define(accessor, ItemStack.EMPTY);
-        builder.define(DATA_NOSE, SnowmanNose.NONE.ordinal());
+        builder.define(DATA_NOSE, ItemStack.EMPTY);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putString("Nose", this.getNose().getSerializedName());
-
+        if (this.hasNose())
+            tag.put("Nose", this.getNose().save(this.registryAccess()));
         if (this.hasLeftArm())
             tag.put("LeftArm", this.getLeftArm().save(this.registryAccess()));
         if (this.hasRightArm())
@@ -220,7 +220,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setNose(SnowmanNose.byName(tag.getString("Nose")));
+        this.setNose(SnowmanNose.load(tag, "Nose", this.registryAccess()));
         this.setLeftArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("LeftArm")));
         this.setOwnerUUID(tag.hasUUID("Owner") ? tag.getUUID("Owner") : null);
         this.setRightArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("RightArm")));
@@ -700,12 +700,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             this.entityData.set(DATA_BUTTONS.get(i), i < filtered.size() ? filtered.get(i).copyWithCount(1) : ItemStack.EMPTY);
     }
 
-    public SnowmanNose getNose() {
-        return SnowmanNose.values()[Mth.clamp(this.entityData.get(DATA_NOSE), 0, SnowmanNose.values().length - 1)];
+    public ItemStack getNose() {
+        return this.entityData.get(DATA_NOSE);
     }
 
-    public void setNose(SnowmanNose nose) {
-        this.entityData.set(DATA_NOSE, nose.ordinal());
+    public void setNose(ItemStack stack) {
+        this.entityData.set(DATA_NOSE, stack.copyWithCount(1));
     }
 
     public ItemStack getHeadItem() {
@@ -949,8 +949,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     public List<ItemStack> getDecorationDrops() {
         List<ItemStack> drops = new ArrayList<>();
 
-        if (this.getNose() != SnowmanNose.NONE)
-            drops.add(new ItemStack(this.getNose().getItem()));
+        if (this.hasNose())
+            drops.add(this.getNose().copy());
 
         for (ItemStack stack : List.of(this.getLeftArm(), this.getRightArm()))
             if (!stack.isEmpty())
@@ -1093,12 +1093,12 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return roll < GRIN_CHANCE + SMILE_CHANCE ? SnowmanExpression.SMILE : SnowmanExpression.HAPPY;
     }
 
-    private static SnowmanNose rollNose(RandomSource random) {
+    private static ItemStack rollNose(RandomSource random) {
         float roll = random.nextFloat();
 
         if (roll < GOLDEN_NOSE_CHANCE)
-            return SnowmanNose.GOLDEN_CARROT;
-        return roll < GOLDEN_NOSE_CHANCE + CARROT_NOSE_CHANCE ? SnowmanNose.CARROT : SnowmanNose.NONE;
+            return new ItemStack(Items.GOLDEN_CARROT);
+        return roll < GOLDEN_NOSE_CHANCE + CARROT_NOSE_CHANCE ? new ItemStack(Items.CARROT) : ItemStack.EMPTY;
     }
 
     private static ItemStack rollHeadItem(RandomSource random, DifficultyInstance difficulty) {

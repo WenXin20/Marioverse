@@ -28,6 +28,7 @@ import com.wenxin2.marioverse.client.renderers.ResizeGlowRenderType;
 import com.wenxin2.marioverse.client.renderers.SuperStarGlowRenderer;
 import com.wenxin2.marioverse.client.renderers.SuperStarRenderType;
 import com.wenxin2.marioverse.client.renderers.costumes.CostumeArmRenderer;
+import com.wenxin2.marioverse.client.renderers.entities.layers.SnowmanNoseLayer;
 import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
@@ -168,6 +169,7 @@ public class ClientEventHandlers {
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> SuperStarGlowRenderer.close());
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> SnowmanNoseLayer.clearTextures());
     }
 
     @SubscribeEvent

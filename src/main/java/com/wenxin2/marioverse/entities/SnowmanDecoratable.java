@@ -1,7 +1,6 @@
 package com.wenxin2.marioverse.entities;
 
 import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
-import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,9 +15,9 @@ public interface SnowmanDecoratable {
 
     void setScarf(ItemStack stack);
 
-    SnowmanNose getNose();
+    ItemStack getNose();
 
-    void setNose(SnowmanNose nose);
+    void setNose(ItemStack stack);
 
     List<ItemStack> getFace();
 
@@ -50,6 +49,10 @@ public interface SnowmanDecoratable {
 
     default boolean hasFullFace() {
         return this.getFaceCount() >= MAX_FACE_COAL;
+    }
+
+    default boolean hasNose() {
+        return !this.getNose().isEmpty();
     }
 
     default boolean hasLeftArm() {

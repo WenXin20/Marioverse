@@ -1,5 +1,9 @@
 package com.wenxin2.marioverse.blocks.entities;
 
+import com.wenxin2.marioverse.registries.TagRegistry;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,14 +37,6 @@ public enum SnowmanNose implements StringRepresentable {
         return this.bone;
     }
 
-    public boolean hasGlint() {
-        return this == ENCHANTED_GOLDEN_APPLE;
-    }
-
-    public boolean isApple() {
-        return this == APPLE || this == GOLDEN_APPLE || this == ENCHANTED_GOLDEN_APPLE;
-    }
-
     public String toString() {
         return this.getSerializedName();
     }
@@ -59,5 +55,19 @@ public enum SnowmanNose implements StringRepresentable {
             if (nose != NONE && stack.is(nose.item))
                 return nose;
         return NONE;
+    }
+
+    public static boolean isNose(ItemStack stack) {
+        return stack.is(TagRegistry.SNOWMAN_CARROT_NOSES) || stack.is(TagRegistry.SNOWMAN_APPLE_NOSES);
+    }
+
+    public static boolean isAppleNose(ItemStack stack) {
+        return stack.is(TagRegistry.SNOWMAN_APPLE_NOSES);
+    }
+
+    public static ItemStack load(CompoundTag tag, String key, HolderLookup.Provider provider) {
+        if (tag.contains(key, Tag.TAG_STRING))
+            return new ItemStack(SnowmanNose.byName(tag.getString(key)).getItem());
+        return ItemStack.parseOptional(provider, tag.getCompound(key));
     }
 }

@@ -52,7 +52,7 @@ public class SnowmanDecorations {
             return clicked;
         if (stack.getItem() instanceof DyeItem)
             return clicked == SnowmanPart.HEAD ? SnowmanPart.HEAD : SnowmanPart.BODY;
-        if (SnowmanNose.byItem(stack) != SnowmanNose.NONE || SnowmanDecorations.isHeadItem(stack))
+        if (SnowmanNose.isNose(stack) || SnowmanDecorations.isHeadItem(stack))
             return SnowmanPart.HEAD;
         if (stack.is(TagRegistry.SNOWMAN_ARMS) || stack.is(ItemRegistry.SCARF))
             return SnowmanPart.BODY;
@@ -91,13 +91,11 @@ public class SnowmanDecorations {
         }
 
         if (part == SnowmanPart.HEAD) {
-            SnowmanNose nose = SnowmanNose.byItem(stack);
-
-            if (nose != SnowmanNose.NONE) {
-                if (snowman.getNose() != SnowmanNose.NONE)
+            if (SnowmanNose.isNose(stack)) {
+                if (snowman.hasNose())
                     return false;
                 if (!simulate)
-                    snowman.setNose(nose);
+                    snowman.setNose(stack);
                 return true;
             }
 
@@ -139,13 +137,13 @@ public class SnowmanDecorations {
     }
 
     public static boolean hasDecorations(SnowmanDecoratable snowman) {
-        return !snowman.getHeadItem().isEmpty() || !snowman.getScarf().isEmpty() || snowman.getNose() != SnowmanNose.NONE
+        return !snowman.getHeadItem().isEmpty() || !snowman.getScarf().isEmpty() || snowman.hasNose()
                 || snowman.hasFace() || snowman.hasLeftArm() || snowman.hasRightArm() || snowman.getButtonCount() > 0;
     }
 
     public static boolean canShear(SnowmanDecoratable snowman, SnowmanPart part) {
         return switch (part) {
-            case HEAD -> !snowman.getHeadItem().isEmpty() || snowman.getNose() != SnowmanNose.NONE || snowman.hasFace();
+            case HEAD -> !snowman.getHeadItem().isEmpty() || snowman.hasNose() || snowman.hasFace();
             case BODY -> !snowman.getScarf().isEmpty() || snowman.hasRightArm() || snowman.hasLeftArm() || snowman.getButtonCount() > 0;
             case LARGE_BODY -> snowman.getButtonCount() > 0;
         };
@@ -160,10 +158,10 @@ public class SnowmanDecorations {
                 return headItem;
             }
 
-            if (snowman.getNose() != SnowmanNose.NONE) {
-                ItemStack nose = new ItemStack(snowman.getNose().getItem());
+            if (snowman.hasNose()) {
+                ItemStack nose = snowman.getNose().copy();
 
-                snowman.setNose(SnowmanNose.NONE);
+                snowman.setNose(ItemStack.EMPTY);
                 return nose;
             }
 

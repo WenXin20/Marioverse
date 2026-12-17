@@ -133,8 +133,8 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         };
         BlockPos headPos = SnowmanBlock.getBottomPos(state, pos).above(segments - 1);
 
-        if (blockGetter.getBlockEntity(headPos) instanceof SnowmanBlockEntity head && head.getNose() != SnowmanNose.NONE) {
-            Map<Direction, VoxelShape> noses = head.getNose().isApple()
+        if (blockGetter.getBlockEntity(headPos) instanceof SnowmanBlockEntity head && head.hasNose()) {
+            Map<Direction, VoxelShape> noses = SnowmanNose.isAppleNose(head.getNose())
                     ? (segments == 1 ? SINGLE_APPLE_NOSE : APPLE_NOSE)
                     : (segments == 1 ? SINGLE_NOSE : NOSE);
 

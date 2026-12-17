@@ -53,7 +53,7 @@ public record SnowmanBuildingRecipe(List<List<ItemStack>> inputs, ItemStack outp
     }
 
     public static List<ItemStack> getNoses() {
-        return SnowmanBuildingRecipe.items(stack -> SnowmanNose.byItem(stack) != SnowmanNose.NONE);
+        return SnowmanBuildingRecipe.items(SnowmanNose::isNose);
     }
 
     public boolean bringsToLife() {

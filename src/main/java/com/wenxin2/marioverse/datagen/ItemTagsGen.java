@@ -601,8 +601,18 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(TagRegistry.PORCUPUFFER_FOOD)
                 .addTag(ItemTags.FISHES);
 
+        tag(TagRegistry.SNOWMAN_APPLE_NOSES)
+                .add(Items.APPLE)
+                .add(Items.GOLDEN_APPLE)
+                .add(Items.ENCHANTED_GOLDEN_APPLE);
+
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
+
+        tag(TagRegistry.SNOWMAN_CARROT_NOSES)
+                .add(Items.CARROT)
+                .add(Items.GOLDEN_CARROT)
+                .addTag(Tags.Items.CROPS_CARROT);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
                 .addOptionalTag(TF_TROPHIES)

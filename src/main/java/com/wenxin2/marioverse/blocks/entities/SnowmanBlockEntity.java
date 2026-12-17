@@ -24,7 +24,7 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     public static final int MAX_BUTTONS = 3;
     private ItemStack headItem = ItemStack.EMPTY;
     private ItemStack scarf = ItemStack.EMPTY;
-    private SnowmanNose nose = SnowmanNose.NONE;
+    private ItemStack nose = ItemStack.EMPTY;
     private SnowmanExpression expression = SnowmanExpression.HAPPY;
     private ItemStack leftArm = ItemStack.EMPTY;
     private ItemStack rightArm = ItemStack.EMPTY;
@@ -38,9 +38,10 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.saveAdditional(tag, provider);
-        tag.putString("Nose", this.nose.getSerializedName());
         tag.putString("Expression", this.expression.getSerializedName());
 
+        if (!this.nose.isEmpty())
+            tag.put("Nose", this.nose.save(provider));
         if (!this.headItem.isEmpty())
             tag.put("HeadItem", this.headItem.save(provider));
         if (!this.scarf.isEmpty())
@@ -57,7 +58,7 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        this.nose = SnowmanNose.byName(tag.getString("Nose"));
+        this.nose = SnowmanNose.load(tag, "Nose", provider);
         this.expression = SnowmanExpression.byName(tag.getString("Expression"));
         this.headItem = ItemStack.parseOptional(provider, tag.getCompound("HeadItem"));
         this.scarf = ItemStack.parseOptional(provider, tag.getCompound("Scarf"));
@@ -94,12 +95,12 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
         this.scarf = stack.copyWithCount(1);
     }
 
-    public SnowmanNose getNose() {
+    public ItemStack getNose() {
         return this.nose;
     }
 
-    public void setNose(SnowmanNose nose) {
-        this.nose = nose;
+    public void setNose(ItemStack stack) {
+        this.nose = stack.copyWithCount(1);
     }
 
     public List<ItemStack> getFace() {
@@ -159,7 +160,7 @@ public class SnowmanBlockEntity extends BlockEntity implements SnowmanDecoratabl
     public void dropContents(Level level, BlockPos pos) {
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.headItem);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.scarf);
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(this.nose.getItem()));
+        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.nose);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.leftArm);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), this.rightArm);
 

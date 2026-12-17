@@ -7,7 +7,6 @@ import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
-import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
@@ -154,7 +153,7 @@ public class SnowmanPreviewRenderer {
         snowman.setFace(Collections.emptyList());
         snowman.setHeadItem(ItemStack.EMPTY);
         snowman.setLeftArm(ItemStack.EMPTY);
-        snowman.setNose(SnowmanNose.NONE);
+        snowman.setNose(ItemStack.EMPTY);
         snowman.setRightArm(ItemStack.EMPTY);
         snowman.setScarf(ItemStack.EMPTY);
     }

@@ -337,7 +337,9 @@ public class TagRegistry {
     public static final TagKey<Item> SHIRTS = itemTags("shirts");
     public static final TagKey<Item> SHOES = itemTags("shoes");
     public static final TagKey<Item> SMASHABLE_BLOCK_ITEMS = itemTags("smashable_blocks");
+    public static final TagKey<Item> SNOWMAN_APPLE_NOSES = itemTags("snowman_apple_noses");
     public static final TagKey<Item> SNOWMAN_ARMS = itemTags("snowman_arms");
+    public static final TagKey<Item> SNOWMAN_CARROT_NOSES = itemTags("snowman_carrot_noses");
     public static final TagKey<Item> SNOWMAN_HIDES_HEAD = itemTags("snowman_hides_head");
     public static final TagKey<Item> SPOOKROOT_LOG_ITEMS = itemTags("spookroot_logs");
     public static final TagKey<Item> SPOOKROOT_PLANK_ITEMS = itemTags("spookroot_planks");
