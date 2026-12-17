@@ -5,9 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
+import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
 import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
+import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.integration.SnowmanBuildingRecipe;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -17,22 +19,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import org.joml.Vector3f;
 
 public class SnowmanPreviewRenderer {
-    private static final Map<EntityType<?>, Entity> ENTITIES = new HashMap<>();
+    private static final Map<EntityType<?>, Entity> DISPLAY_ENTITIES = new HashMap<>();
+    private static final Map<EntityType<?>, Entity> MOB_ENTITIES = new HashMap<>();
     private static final float DROP_HEIGHT = 1.25F;
     private static final int FRAME_TICKS = 30;
     private static final float HEAD_OFFSET = 2.0F / 16.0F;
@@ -40,9 +47,14 @@ public class SnowmanPreviewRenderer {
     private static final float HOP_SPEED = 0.3F;
     private static final int ITEM_SIZE = 16;
     private static final float ITEM_Z = 250.0F;
+    private static final double MILLIS_PER_TICK = 50.0;
     private static final float ROTATION_X = 30.0F;
     private static final float ROTATION_Y = 225.0F;
     private static final float YAW = 180.0F;
+    @Nullable private static List<ItemStack> arms;
+    @Nullable private static List<ItemStack> coal;
+    @Nullable private static List<ItemStack> hats;
+    @Nullable private static List<ItemStack> noses;
 
     public static void render(GuiGraphics graphics, SnowmanBuildingRecipe recipe, ItemStack addedItem, float x, float y, float scale) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -51,14 +63,18 @@ public class SnowmanPreviewRenderer {
         if (level == null)
             return;
 
-        float time = level.getGameTime() + minecraft.getTimer().getGameTimeDeltaPartialTick(false);
-        int frame = (int) (time / FRAME_TICKS) % recipe.getFrameCount();
-        float progress = time % FRAME_TICKS / FRAME_TICKS;
+        double ticks = SnowmanPreviewRenderer.getTicks();
+        int loopTicks = FRAME_TICKS * recipe.getFrameCount();
+        long loop = (long) (ticks / loopTicks);
+        float time = (float) (ticks - loop * loopTicks);
+        int frame = Math.min((int) (time / FRAME_TICKS), recipe.getFrameCount() - 1);
+        float progress = (time - frame * FRAME_TICKS) / FRAME_TICKS;
         boolean lastFrame = frame == recipe.getFrameCount() - 1;
+        boolean alive = recipe.bringsToLife() && lastFrame;
         int segments = recipe.getSegments(frame);
         int decorations = recipe.getDecorations(frame);
-        float hop = recipe.bringsToLife() && lastFrame ? Mth.abs(Mth.sin(time * HOP_SPEED)) * HOP_HEIGHT : 0.0F;
-        Entity snowball = SnowmanPreviewRenderer.getEntity(EntityRegistry.LARGE_SNOWBALL.get(), level);
+        float hop = alive ? Mth.abs(Mth.sin(time * HOP_SPEED)) * HOP_HEIGHT : 0.0F;
+        Entity snowball = SnowmanPreviewRenderer.getEntity(EntityRegistry.LARGE_SNOWBALL.get(), level, true);
         PoseStack poseStack = graphics.pose();
         MultiBufferSource.BufferSource bufferSource = graphics.bufferSource();
         Vector3f itemPosition = null;
@@ -89,10 +105,16 @@ public class SnowmanPreviewRenderer {
             for (int i = 0; i < parts.size(); i++) {
                 SnowmanPart part = parts.get(i);
                 float offset = part == SnowmanPart.HEAD ? HEAD_OFFSET : 0.0F;
-                Entity entity = SnowmanPreviewRenderer.getEntity(SnowmanBlock.getSegmentType(part), level);
+                Entity entity = SnowmanPreviewRenderer.getEntity(SnowmanBlock.getSegmentType(part), level, !alive);
 
-                if (entity instanceof SnowmanEntity snowman)
-                    SnowmanPreviewRenderer.decorate(snowman, part == recipe.decoratedPart() ? decorations : 0, addedItem);
+                if (entity instanceof SnowmanEntity snowman) {
+                    SnowmanPreviewRenderer.clearDecorations(snowman);
+
+                    if (recipe.bringsToLife())
+                        SnowmanPreviewRenderer.decorateRandomly(snowman, RandomSource.create(loop * SnowmanPart.values().length + part.ordinal()));
+                    else SnowmanPreviewRenderer.decorate(snowman, part == recipe.decoratedPart() ? decorations : 0, addedItem);
+                    snowman.tickCount = (int) ticks;
+                }
                 top = SnowmanPreviewRenderer.renderEntity(entity, poseStack, bufferSource, i + hop - offset);
             }
         }
@@ -117,14 +139,16 @@ public class SnowmanPreviewRenderer {
     }
 
     public static ItemStack getDisplayedItem(SnowmanBuildingRecipe recipe, List<ItemStack> items) {
-        Level level = Minecraft.getInstance().level;
-
-        if (items.isEmpty() || level == null)
+        if (items.isEmpty())
             return ItemStack.EMPTY;
-        return items.get((int) (level.getGameTime() / ((long) FRAME_TICKS * recipe.getFrameCount()) % items.size()));
+        return items.get((int) ((long) (SnowmanPreviewRenderer.getTicks() / (FRAME_TICKS * recipe.getFrameCount())) % items.size()));
     }
 
-    private static void decorate(SnowmanEntity snowman, int decorations, ItemStack stack) {
+    private static double getTicks() {
+        return Util.getMillis() / MILLIS_PER_TICK;
+    }
+
+    private static void clearDecorations(SnowmanEntity snowman) {
         snowman.setButtons(Collections.emptyList());
         snowman.setExpression(SnowmanExpression.HAPPY);
         snowman.setFace(Collections.emptyList());
@@ -133,9 +157,52 @@ public class SnowmanPreviewRenderer {
         snowman.setNose(SnowmanNose.NONE);
         snowman.setRightArm(ItemStack.EMPTY);
         snowman.setScarf(ItemStack.EMPTY);
+    }
 
+    private static void decorate(SnowmanEntity snowman, int decorations, ItemStack stack) {
         for (int i = 0; i < decorations; i++)
             SnowmanDecorations.decorate(snowman, snowman.getSnowmanPart(), stack, false, null);
+    }
+
+    private static void decorateRandomly(SnowmanEntity snowman, RandomSource random) {
+        SnowmanPart part = snowman.getSnowmanPart();
+
+        if (coal == null || noses == null || hats == null || arms == null) {
+            coal = SnowmanBuildingRecipe.getCoal();
+            noses = SnowmanBuildingRecipe.getNoses();
+            hats = SnowmanBuildingRecipe.getHats();
+            arms = SnowmanBuildingRecipe.getArms();
+        }
+
+        if (part == SnowmanPart.HEAD) {
+            SnowmanPreviewRenderer.decorateWith(snowman, coal, SnowmanDecoratable.MAX_FACE_COAL, random);
+            SnowmanPreviewRenderer.decorateWith(snowman, noses, 1, random);
+
+            if (random.nextBoolean())
+                SnowmanPreviewRenderer.decorateWith(snowman, hats, 1, random);
+            snowman.setExpression(Util.getRandom(SnowmanExpression.values(), random));
+            return;
+        }
+
+        SnowmanPreviewRenderer.decorateWith(snowman, coal, random.nextInt(SnowmanBlockEntity.MAX_BUTTONS + 1), random);
+
+        if (part != SnowmanPart.BODY)
+            return;
+
+        SnowmanPreviewRenderer.decorateWith(snowman, arms, 2, random);
+
+        if (random.nextBoolean()) {
+            SnowmanDecorations.decorate(snowman, part, new ItemStack(ItemRegistry.SCARF.get()), false, null);
+            SnowmanDecorations.decorate(snowman, part, new ItemStack(DyeItem.byColor(Util.getRandom(DyeColor.values(), random))), false, null);
+        }
+    }
+
+    private static void decorateWith(SnowmanEntity snowman, List<ItemStack> items, int count, RandomSource random) {
+        if (items.isEmpty())
+            return;
+
+        for (int i = 0; i < count; i++)
+            SnowmanDecorations.decorate(snowman, snowman.getSnowmanPart(), Util.getRandom(items, random), false, null);
     }
 
     private static float renderEntity(@Nullable Entity entity, PoseStack poseStack, MultiBufferSource bufferSource, float y) {
@@ -161,8 +228,9 @@ public class SnowmanPreviewRenderer {
     }
 
     @Nullable
-    private static Entity getEntity(EntityType<?> type, Level level) {
-        Entity entity = ENTITIES.get(type);
+    private static Entity getEntity(EntityType<?> type, Level level, boolean display) {
+        Map<EntityType<?>, Entity> entities = display ? DISPLAY_ENTITIES : MOB_ENTITIES;
+        Entity entity = entities.get(type);
 
         if (entity == null || entity.level() != level) {
             entity = type.create(level);
@@ -170,8 +238,8 @@ public class SnowmanPreviewRenderer {
             if (entity == null)
                 return null;
             if (entity instanceof SnowmanEntity snowman)
-                snowman.setDisplay(true);
-            ENTITIES.put(type, entity);
+                snowman.setDisplay(display);
+            entities.put(type, entity);
         }
         return entity;
     }

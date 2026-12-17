@@ -25,6 +25,7 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
     private static final ResourceLocation SUPP_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
+    private static final ResourceLocation TF_TROPHIES = ResourceLocation.fromNamespaceAndPath("twilightforest", "trophies");
     private static final ResourceLocation VISTA_TV = ResourceLocation.fromNamespaceAndPath("vista", "television");
 
     public  ItemTagsGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
@@ -601,6 +602,9 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
+
+        tag(TagRegistry.SNOWMAN_HIDES_HEAD)
+                .addOptionalTag(TF_TROPHIES);
 
         tag(TagRegistry.WARP_FUEL)
                 .add(BlockRegistry.COIN.asItem())

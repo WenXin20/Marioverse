@@ -284,7 +284,7 @@ public class SnowmanDecorations {
     }
 
     public static boolean isHeadItem(ItemStack stack) {
-        return stack.is(Items.BUCKET) || stack.is(ItemRegistry.PLASTIC_BUCKET)
+        return stack.is(ItemRegistry.PLASTIC_BUCKET)
                 || (Equipable.get(stack) instanceof Equipable equipable && equipable.getEquipmentSlot() == EquipmentSlot.HEAD);
     }
 

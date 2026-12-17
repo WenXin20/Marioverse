@@ -23,15 +23,18 @@ public class SnowmanBuildingCategory implements DisplayCategory<SnowmanBuildingD
     private static final int PADDING = 5;
     private static final int SIDE_PADDING = 10;
     private static final int ARROW_HEIGHT = 17;
-    private static final int INPUT_ARROW_X = 22;
-    private static final int OUTPUT_ARROW_X = 102;
-    private static final int OUTPUT_X = 132;
-    private static final int PREVIEW_LEFT = 48;
+    private static final int ARROW_WIDTH = 24;
+    private static final int RESULT_SIZE = 26;
+    private static final int OUTPUT_LEFT = WIDTH - RESULT_SIZE;
+    private static final int PREVIEW_RADIUS = 12;
     private static final int PREVIEW_WIDTH = 52;
-    private static final int PREVIEW_X = 74;
+    private static final int PREVIEW_X = WIDTH / 2;
+    private static final int PREVIEW_LEFT = PREVIEW_X - PREVIEW_WIDTH / 2;
     private static final int PREVIEW_Y = HEIGHT / 2;
     private static final float PREVIEW_SCALE = 14.0F;
     private static final int SLOT_SIZE = 18;
+    private static final int INPUT_ARROW_X = (SLOT_SIZE + PREVIEW_X - PREVIEW_RADIUS - ARROW_WIDTH) / 2;
+    private static final int OUTPUT_ARROW_X = (PREVIEW_X + PREVIEW_RADIUS + OUTPUT_LEFT - ARROW_WIDTH) / 2;
 
     @Override
     public CategoryIdentifier<? extends SnowmanBuildingDisplay> getCategoryIdentifier() {
@@ -68,7 +71,7 @@ public class SnowmanBuildingCategory implements DisplayCategory<SnowmanBuildingD
         int top = bounds.y + PADDING;
         int inputTop = top + (HEIGHT - inputs.size() * SLOT_SIZE) / 2;
         int arrowY = top + (HEIGHT - ARROW_HEIGHT) / 2;
-        Point output = new Point(left + OUTPUT_X + 1, top + (HEIGHT - SLOT_SIZE) / 2 + 1);
+        Point output = new Point(left + OUTPUT_LEFT + 5, top + (HEIGHT - SLOT_SIZE) / 2 + 1);
 
         widgets.add(Widgets.createRecipeBase(bounds));
 

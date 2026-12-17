@@ -25,12 +25,12 @@ public class SnowmanBuildingCategory implements IRecipeCategory<SnowmanBuildingR
     private static final String ADDED_SLOT = "added";
     private static final int WIDTH = 150;
     private static final int HEIGHT = 90;
-    private static final int INPUT_ARROW_X = 22;
-    private static final int OUTPUT_ARROW_X = 102;
-    private static final int OUTPUT_X = 132;
-    private static final int PREVIEW_LEFT = 48;
+    private static final int RESULT_SIZE = 26;
+    private static final int OUTPUT_LEFT = WIDTH - RESULT_SIZE;
+    private static final int PREVIEW_RADIUS = 12;
     private static final int PREVIEW_WIDTH = 52;
-    private static final int PREVIEW_X = 74;
+    private static final int PREVIEW_X = WIDTH / 2;
+    private static final int PREVIEW_LEFT = PREVIEW_X - PREVIEW_WIDTH / 2;
     private static final int PREVIEW_Y = HEIGHT / 2;
     private static final float PREVIEW_SCALE = 14.0F;
     private static final int SLOT_SIZE = 18;
@@ -84,19 +84,21 @@ public class SnowmanBuildingCategory implements IRecipeCategory<SnowmanBuildingR
                 .setSlotName(ADDED_SLOT);
 
         if (!recipe.output().isEmpty())
-            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X + 1, (HEIGHT - SLOT_SIZE) / 2 + 1).addItemStack(recipe.output())
+            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_LEFT + 5, (HEIGHT - SLOT_SIZE) / 2 + 1).addItemStack(recipe.output())
                     .setOutputSlotBackground();
     }
 
     @Override
     public void draw(SnowmanBuildingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         int arrowY = (HEIGHT - this.arrow.getHeight()) / 2;
+        int inputArrowX = (SLOT_SIZE + PREVIEW_X - PREVIEW_RADIUS - this.arrow.getWidth()) / 2;
+        int outputArrowX = (PREVIEW_X + PREVIEW_RADIUS + OUTPUT_LEFT - this.arrow.getWidth()) / 2;
         List<ItemStack> addedItems = recipeSlotsView.findSlotByName(ADDED_SLOT).map(slot -> slot.getItemStacks().toList()).orElse(List.of());
 
-        this.arrow.draw(graphics, INPUT_ARROW_X, arrowY);
+        this.arrow.draw(graphics, inputArrowX, arrowY);
 
         if (!recipe.output().isEmpty())
-            this.arrow.draw(graphics, OUTPUT_ARROW_X, arrowY);
+            this.arrow.draw(graphics, outputArrowX, arrowY);
         SnowmanPreviewRenderer.render(graphics, recipe, SnowmanPreviewRenderer.getDisplayedItem(recipe, addedItems), PREVIEW_X, PREVIEW_Y,
                 PREVIEW_SCALE);
     }

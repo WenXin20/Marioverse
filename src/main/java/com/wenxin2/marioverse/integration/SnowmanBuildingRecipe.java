@@ -23,7 +23,7 @@ public record SnowmanBuildingRecipe(List<List<ItemStack>> inputs, ItemStack outp
         List<ItemStack> snowman = List.of(new ItemStack(ItemRegistry.SNOWMAN.get()));
         List<ItemStack> tallSnowman = List.of(new ItemStack(ItemRegistry.TALL_SNOWMAN.get()));
         List<ItemStack> pumpkins = SnowmanBuildingRecipe.items(SnowmanDecorations::isAnimatingItem);
-        List<ItemStack> coal = SnowmanBuildingRecipe.items(stack -> stack.is(ItemTags.COALS));
+        List<ItemStack> coal = SnowmanBuildingRecipe.getCoal();
 
         return List.of(
                 SnowmanBuildingRecipe.build(Collections.nCopies(2, snowball), ItemRegistry.SNOWMAN.get().getDefaultInstance(), 2),
@@ -33,14 +33,27 @@ public record SnowmanBuildingRecipe(List<List<ItemStack>> inputs, ItemStack outp
                 SnowmanBuildingRecipe.animate(List.of(tallSnowman, pumpkins), ItemRegistry.TALL_SNOWMAN_SPAWN_EGG.get().getDefaultInstance(),
                         SnowmanBlock.MAX_SEGMENTS),
                 SnowmanBuildingRecipe.decorate(snowman, coal, SnowmanPart.HEAD, SnowmanDecoratable.MAX_FACE_COAL, "face"),
-                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.items(stack -> SnowmanNose.byItem(stack) != SnowmanNose.NONE),
-                        SnowmanPart.HEAD, 1, "nose"),
-                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.items(stack -> SnowmanDecorations.isHeadItem(stack)
-                        && !SnowmanDecorations.isAnimatingItem(stack)), SnowmanPart.HEAD, 1, "hat"),
+                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.getNoses(), SnowmanPart.HEAD, 1, "nose"),
+                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.getHats(), SnowmanPart.HEAD, 1, "hat"),
                 SnowmanBuildingRecipe.decorate(snowman, coal, SnowmanPart.BODY, SnowmanBlockEntity.MAX_BUTTONS, "buttons"),
-                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.items(stack -> stack.is(TagRegistry.SNOWMAN_ARMS)),
-                        SnowmanPart.BODY, 2, "arms"),
+                SnowmanBuildingRecipe.decorate(snowman, SnowmanBuildingRecipe.getArms(), SnowmanPart.BODY, 2, "arms"),
                 SnowmanBuildingRecipe.decorate(snowman, List.of(new ItemStack(ItemRegistry.SCARF.get())), SnowmanPart.BODY, 1, "scarf"));
+    }
+
+    public static List<ItemStack> getArms() {
+        return SnowmanBuildingRecipe.items(stack -> stack.is(TagRegistry.SNOWMAN_ARMS));
+    }
+
+    public static List<ItemStack> getCoal() {
+        return SnowmanBuildingRecipe.items(stack -> stack.is(ItemTags.COALS));
+    }
+
+    public static List<ItemStack> getHats() {
+        return SnowmanBuildingRecipe.items(stack -> SnowmanDecorations.isHeadItem(stack) && !SnowmanDecorations.isAnimatingItem(stack));
+    }
+
+    public static List<ItemStack> getNoses() {
+        return SnowmanBuildingRecipe.items(stack -> SnowmanNose.byItem(stack) != SnowmanNose.NONE);
     }
 
     public boolean bringsToLife() {

@@ -9,6 +9,7 @@ import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.client.models.entities.SnowmanModel;
 import com.wenxin2.marioverse.client.renderers.entities.layers.SnowmanScarfLayer;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
+import com.wenxin2.marioverse.registries.TagRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -18,12 +19,14 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
+import net.neoforged.neoforge.client.ClientHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -35,11 +38,13 @@ import software.bernie.geckolib.renderer.layer.ItemArmorGeoLayer;
 
 public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     public static final String SCARF = "scarf";
+    private static final String HEAD = "head";
     private static final String HELMET = "armorBipedHead";
     private static final String LEFT_HAND = "leftHand";
     private static final String RIGHT_HAND = "rightHand";
     private static final float BLOCK_OFFSET = 0.4F;
     private static final float BLOCK_SCALE = 0.9375F;
+    private boolean hideHead;
     @Nullable private String renderOnlyBone;
 
     public SnowmanRenderer(EntityRendererProvider.Context context) {
@@ -79,6 +84,16 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
                                               MultiBufferSource bufferSource, int packedLight) {
                 poseStack.scale(1.35F, 1.35F, 1.35F);
                 super.renderSkullAsArmor(poseStack, bone, stack, skullBlock, bufferSource, packedLight);
+            }
+
+            @Override
+            protected VertexConsumer getVanillaArmorBuffer(MultiBufferSource bufferSource, SnowmanEntity animatable, ItemStack stack,
+                                                           EquipmentSlot slot, GeoBone bone, @Nullable ArmorMaterial.Layer layer,
+                                                           int packedLight, int packedOverlay, boolean forGlint) {
+                if (forGlint || layer == null)
+                    return super.getVanillaArmorBuffer(bufferSource, animatable, stack, slot, bone, layer, packedLight, packedOverlay, forGlint);
+                return bufferSource.getBuffer(RenderType.armorCutoutNoCull(ClientHooks.getArmorTexture(animatable, stack, layer,
+                        slot == EquipmentSlot.LEGS, slot)));
             }
         });
 
@@ -163,6 +178,9 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
         int faceCount = animatable.getFaceCount();
         SnowmanNose nose = animatable.getNose();
 
+        this.hideHead = animatable.getItemBySlot(EquipmentSlot.HEAD).is(TagRegistry.SNOWMAN_HIDES_HEAD);
+        SnowmanRenderer.setBoneVisible(model, "face", !this.hideHead);
+        SnowmanRenderer.setBoneVisible(model, "noses", !this.hideHead);
         SnowmanRenderer.setBoneVisible(model, "no_eyes", faceCount == 0);
         SnowmanRenderer.setBoneVisible(model, "eye_1", faceCount == 1);
         SnowmanRenderer.setBoneVisible(model, "eye_2", faceCount == 2);
@@ -185,7 +203,7 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
 
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
-        if (this.renderOnlyBone != null && !bone.getName().equals(this.renderOnlyBone))
+        if (this.renderOnlyBone != null && !bone.getName().equals(this.renderOnlyBone) || this.hideHead && bone.getName().equals(HEAD))
             return;
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
