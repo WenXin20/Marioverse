@@ -46,8 +46,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     private static final String RIGHT_HAND = "rightHand";
     private static final float BLOCK_OFFSET = 0.4F;
     private static final float BLOCK_SCALE = 0.9375F;
-    private static final float APPLE_ITEM_OFFSET = 0.5F / 16.0F;
-    private static final float APPLE_ITEM_SCALE = 0.25F;
+    private static final float APPLE_ITEM_OFFSET = 1.0F / 16.0F;
+    private static final float APPLE_ITEM_SCALE = 0.375F;
     private static final float CARROT_ITEM_OFFSET = 2.0F / 16.0F;
     private static final float CARROT_ITEM_SCALE = 0.3125F;
     private boolean hideHead;
@@ -245,6 +245,8 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     private static void transformItemNose(PoseStack poseStack, boolean apple) {
         if (apple) {
             poseStack.translate(0.0F, 0.0F, -APPLE_ITEM_OFFSET);
+            poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
             poseStack.scale(APPLE_ITEM_SCALE, APPLE_ITEM_SCALE, APPLE_ITEM_SCALE);
             return;
         }

@@ -1,7 +1,7 @@
 {
   "values": [
+    "#c:crops/carrot",
     "minecraft:carrot",
-    "minecraft:golden_carrot",
-    "#c:crops/carrot"
+    "minecraft:golden_carrot"
   ]
 }

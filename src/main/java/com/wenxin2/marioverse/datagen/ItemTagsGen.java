@@ -19,7 +19,9 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ItemTagsGen extends ItemTagsProvider {
+    private static final ResourceLocation AETHER_WHITE_APPLE = ResourceLocation.fromNamespaceAndPath("aether", "white_apple");
     private static final ResourceLocation CREATE_CARDBOARD_HELMET = ResourceLocation.fromNamespaceAndPath("create", "cardboard_helmet");
+    private static final ResourceLocation CREATE_HONEYED_APPLE = ResourceLocation.fromNamespaceAndPath("create", "honeyed_apple");
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
     private static final ResourceLocation SIMULATED_HONEY_GLUE = ResourceLocation.fromNamespaceAndPath("simulated", "honey_glue");
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
@@ -604,15 +606,17 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(TagRegistry.SNOWMAN_APPLE_NOSES)
                 .add(Items.APPLE)
                 .add(Items.GOLDEN_APPLE)
-                .add(Items.ENCHANTED_GOLDEN_APPLE);
+                .add(Items.ENCHANTED_GOLDEN_APPLE)
+                .addOptional(AETHER_WHITE_APPLE)
+                .addOptional(CREATE_HONEYED_APPLE);
 
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
 
         tag(TagRegistry.SNOWMAN_CARROT_NOSES)
+                .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
-                .add(Items.GOLDEN_CARROT)
-                .addTag(Tags.Items.CROPS_CARROT);
+                .add(Items.GOLDEN_CARROT);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
                 .addOptionalTag(TF_TROPHIES)
