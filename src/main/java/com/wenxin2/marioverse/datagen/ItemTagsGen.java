@@ -20,9 +20,17 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation AETHER_WHITE_APPLE = ResourceLocation.fromNamespaceAndPath("aether", "white_apple");
+    private static final ResourceLocation BURNT_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("burnt", "baked_apple");
+    private static final ResourceLocation CONFLUENCE_AEGIS_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "aegis_apple");
+    private static final ResourceLocation CONFLUENCE_BLESSED_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "blessed_apple");
     private static final ResourceLocation CREATE_CARDBOARD_HELMET = ResourceLocation.fromNamespaceAndPath("create", "cardboard_helmet");
     private static final ResourceLocation CREATE_HONEYED_APPLE = ResourceLocation.fromNamespaceAndPath("create", "honeyed_apple");
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
+    private static final ResourceLocation HH_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
+    private static final ResourceLocation HH_CANDY_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "candy_corn");
+    private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
+    private static final ResourceLocation HH_ROTTEN_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "rotten_apple");
+    private static final ResourceLocation QUARK_ENCHANTED_FRUIT = ResourceLocation.fromNamespaceAndPath("quark", "enchanted_fruit");
     private static final ResourceLocation SIMULATED_HONEY_GLUE = ResourceLocation.fromNamespaceAndPath("simulated", "honey_glue");
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
@@ -608,7 +616,12 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(Items.GOLDEN_APPLE)
                 .add(Items.ENCHANTED_GOLDEN_APPLE)
                 .addOptional(AETHER_WHITE_APPLE)
-                .addOptional(CREATE_HONEYED_APPLE);
+                .addOptional(BURNT_BAKED_APPLE)
+                .addOptional(CONFLUENCE_AEGIS_APPLE)
+                .addOptional(CONFLUENCE_BLESSED_APPLE)
+                .addOptional(CREATE_HONEYED_APPLE)
+                .addOptional(HH_BAKED_APPLE)
+                .addOptional(HH_ROTTEN_APPLE);
 
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);

@@ -8,7 +8,27 @@
       "required": false
     },
     {
+      "id": "burnt:baked_apple",
+      "required": false
+    },
+    {
+      "id": "confluence:aegis_apple",
+      "required": false
+    },
+    {
+      "id": "confluence:blessed_apple",
+      "required": false
+    },
+    {
       "id": "create:honeyed_apple",
+      "required": false
+    },
+    {
+      "id": "hauntedharvest:grim_apple",
+      "required": false
+    },
+    {
+      "id": "hauntedharvest:rotten_apple",
       "required": false
     }
   ]
