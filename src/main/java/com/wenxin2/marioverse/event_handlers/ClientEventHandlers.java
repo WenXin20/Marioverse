@@ -744,11 +744,14 @@ public class ClientEventHandlers {
     public static void onEntityRemoved(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
         UUID uuid = entity.getUUID();
+
         if (!(event.getLevel() instanceof ClientLevel))
             return;
 
-        if (ACTIVE_PIPE_SOUNDS.get(uuid) != null) {
-            ACTIVE_PIPE_SOUNDS.get(uuid).startFadeOut();
+        FadeInAndOutSoundInstance active = ACTIVE_PIPE_SOUNDS.remove(uuid);
+
+        if (active != null) {
+            active.startFadeOut();
             entity.setData(DataAttachmentRegistry.PLAYED_INSIDE_PIPE_SOUND, false);
         }
     }

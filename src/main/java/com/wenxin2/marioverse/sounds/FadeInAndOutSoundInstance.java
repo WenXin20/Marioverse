@@ -31,6 +31,11 @@ public class FadeInAndOutSoundInstance extends AbstractTickableSoundInstance {
         if (fadingOut) {
             ticksSinceFade++;
             this.volume = Math.max(0.0F, 1.0F - (ticksSinceFade / fadeOutDuration));
+
+            if (this.volume <= 0.0F) {
+                this.stop();
+                return;
+            }
         } else {
             ticksSinceFade++;
             this.volume = Math.min(1.0F, ticksSinceFade / fadeInDuration);
