@@ -22,8 +22,19 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation AETHER_WHITE_APPLE = ResourceLocation.fromNamespaceAndPath("aether", "white_apple");
     private static final ResourceLocation BURNT_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("burnt", "baked_apple");
     private static final ResourceLocation CONFLUENCE_AEGIS_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "aegis_apple");
+    private static final ResourceLocation CONFLUENCE_APRICOT = ResourceLocation.fromNamespaceAndPath("confluence", "apricot");
+    private static final ResourceLocation CONFLUENCE_BANANA = ResourceLocation.fromNamespaceAndPath("confluence", "banana");
     private static final ResourceLocation CONFLUENCE_BLESSED_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "blessed_apple");
+    private static final ResourceLocation CONFLUENCE_BLOOD_ORANGE = ResourceLocation.fromNamespaceAndPath("confluence", "blood_orange");
+    private static final ResourceLocation CONFLUENCE_GRAPEFRUIT = ResourceLocation.fromNamespaceAndPath("confluence", "grapefruit");
+    private static final ResourceLocation CONFLUENCE_LEMON = ResourceLocation.fromNamespaceAndPath("confluence", "lemon");
+    private static final ResourceLocation CONFLUENCE_MANGO = ResourceLocation.fromNamespaceAndPath("confluence", "mango");
+    private static final ResourceLocation CONFLUENCE_PEACH = ResourceLocation.fromNamespaceAndPath("confluence", "peach");
+    private static final ResourceLocation CONFLUENCE_PLUM = ResourceLocation.fromNamespaceAndPath("confluence", "plum");
+    private static final ResourceLocation CONFLUENCE_POMEGRANATE = ResourceLocation.fromNamespaceAndPath("confluence", "pomegranate");
+    private static final ResourceLocation CONFLUENCE_SPICY_PEPPER = ResourceLocation.fromNamespaceAndPath("confluence", "spicy_pepper");
     private static final ResourceLocation CREATE_CARDBOARD_HELMET = ResourceLocation.fromNamespaceAndPath("create", "cardboard_helmet");
+    private static final ResourceLocation CREATE_CHOCOLATE = ResourceLocation.fromNamespaceAndPath("create", "bar_of_chocolate");
     private static final ResourceLocation CREATE_HONEYED_APPLE = ResourceLocation.fromNamespaceAndPath("create", "honeyed_apple");
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
     private static final ResourceLocation HH_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
@@ -31,11 +42,16 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
     private static final ResourceLocation HH_ROTTEN_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "rotten_apple");
     private static final ResourceLocation QUARK_ENCHANTED_FRUIT = ResourceLocation.fromNamespaceAndPath("quark", "enchanted_fruit");
+    private static final ResourceLocation RU_EARLIGHT_FRUIT = ResourceLocation.fromNamespaceAndPath("regions_unexplored", "hanging_earlight_fruit");
     private static final ResourceLocation SIMULATED_HONEY_GLUE = ResourceLocation.fromNamespaceAndPath("simulated", "honey_glue");
+    private static final ResourceLocation SS_CANDY_CANE = ResourceLocation.fromNamespaceAndPath("snowyspirit", "candy_cane");
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
     private static final ResourceLocation SUPP_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
+    private static final ResourceLocation TF_BLUEBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "blueberry");
+    private static final ResourceLocation TF_MALOBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "maloberry");
     private static final ResourceLocation TF_QUEST_RAM_TROPHY = ResourceLocation.fromNamespaceAndPath("twilightforest", "quest_ram_trophy");
+    private static final ResourceLocation TF_SKYBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "skyberry");
     private static final ResourceLocation TF_TROPHIES = ResourceLocation.fromNamespaceAndPath("twilightforest", "trophies");
     private static final ResourceLocation VISTA_TV = ResourceLocation.fromNamespaceAndPath("vista", "television");
 
@@ -619,9 +635,11 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptional(BURNT_BAKED_APPLE)
                 .addOptional(CONFLUENCE_AEGIS_APPLE)
                 .addOptional(CONFLUENCE_BLESSED_APPLE)
+                .addOptional(CONFLUENCE_SPICY_PEPPER)
                 .addOptional(CREATE_HONEYED_APPLE)
                 .addOptional(HH_BAKED_APPLE)
-                .addOptional(HH_ROTTEN_APPLE);
+                .addOptional(HH_ROTTEN_APPLE)
+                .addOptional(QUARK_ENCHANTED_FRUIT);
 
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
@@ -629,7 +647,10 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(TagRegistry.SNOWMAN_CARROT_NOSES)
                 .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
-                .add(Items.GOLDEN_CARROT);
+                .add(Items.GOLDEN_CARROT)
+                .addOptional(HH_CANDY_CORN)
+                .addOptional(HH_CORN)
+                .addOptional(SS_CANDY_CANE);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
                 .addOptionalTag(TF_TROPHIES)
