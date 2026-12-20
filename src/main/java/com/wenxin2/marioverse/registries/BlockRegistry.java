@@ -1124,14 +1124,12 @@ public class BlockRegistry {
         CANDY_CANE = registerBlock("candy_cane",
                 () -> new CandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                         .sound(SoundType.BONE_BLOCK).strength(0.3F).requiresCorrectToolForDrops().noOcclusion()
-                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
-                        .pushReaction(PushReaction.DESTROY)),
+                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)),
                 new Item.Properties().food(FoodRegistry.CANDY_CANE));
         ENCHANTED_CANDY_CANE = registerBlock("enchanted_candy_cane",
                 () -> new EnchantedCandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                         .sound(SoundType.BONE_BLOCK).strength(0.3F).requiresCorrectToolForDrops().noOcclusion()
-                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
-                        .pushReaction(PushReaction.DESTROY)),
+                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)),
                 new Item.Properties().food(FoodRegistry.ENCHANTED_CANDY_CANE)
                         .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
         CANDY_CANE_BLOCK = registerBlock("candy_cane_block",
