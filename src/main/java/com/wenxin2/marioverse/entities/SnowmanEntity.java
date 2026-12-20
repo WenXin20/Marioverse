@@ -544,6 +544,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (target instanceof ShellEntity shell && (shell.getOwner() instanceof Player || shell.getHolder() instanceof Player))
+            return false;
         return !(target instanceof SnowmanEntity) && !target.getUUID().equals(this.getOwnerUUID()) && super.canAttack(target);
     }
 
