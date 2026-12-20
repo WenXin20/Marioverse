@@ -23,7 +23,7 @@ public class ShellArmPose {
 
     private static void applyTransform(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
         float armPitch = (float) -(Math.PI / 2) + 0.15F;
-        float armSpread = 0.4F;
+        float armSpread = 0.25F;
 
         if (arm == HumanoidArm.RIGHT) {
             model.rightArm.xRot = armPitch;

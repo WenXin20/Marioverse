@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -119,6 +120,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK));
     private static final EntityDataAccessor<ItemStack> DATA_NOSE = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(SnowmanEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private static final float SNOW_TRAIL_SPREAD = 0.35F;
     private static final int SNOW_PARTICLE_COUNT = 20;
@@ -169,7 +171,6 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
-    @Nullable private UUID ownerUUID;
     private int lastStompTick = -STOMP_COOLDOWN_TICKS;
     private int idleTicks;
     private boolean display;
@@ -190,6 +191,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         for (EntityDataAccessor<ItemStack> accessor : DATA_FACE)
             builder.define(accessor, ItemStack.EMPTY);
         builder.define(DATA_NOSE, ItemStack.EMPTY);
+        builder.define(DATA_OWNER, Optional.empty());
     }
 
     @Override
@@ -312,11 +314,11 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Nullable
     @Override
     public UUID getOwnerUUID() {
-        return this.ownerUUID;
+        return this.entityData.get(DATA_OWNER).orElse(null);
     }
 
     public void setOwnerUUID(@Nullable UUID ownerUUID) {
-        this.ownerUUID = ownerUUID;
+        this.entityData.set(DATA_OWNER, Optional.ofNullable(ownerUUID));
     }
 
     @Override
@@ -590,8 +592,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        boolean decoration = SnowmanDecorations.getTargetPart(stack, this.getSnowmanPart()) != null;
+
         if (!this.canBeEditedBy(player))
-            return super.mobInteract(player, hand);
+            return decoration ? InteractionResult.CONSUME : super.mobInteract(player, hand);
 
         if (SnowmanDecorations.isShears(stack)) {
 
@@ -611,8 +615,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             if (!this.level().isClientSide && this.growWithLargeSnowball()) {
                 SnowmanDecorations.playSound(this.level(), this.getBottomSegment().position(), SoundEvents.SNOW_PLACE, SoundSource.NEUTRAL);
                 stack.consume(1, player);
+                return InteractionResult.SUCCESS;
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.CONSUME;
         }
 
         if (SnowmanDecorations.isHandItem(stack)) {
@@ -634,7 +639,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         SnowmanEntity target = this.getDecorationTarget(stack);
 
         if (target == null)
-            return super.mobInteract(player, hand);
+            return decoration ? InteractionResult.CONSUME : super.mobInteract(player, hand);
 
         if (!this.level().isClientSide) {
             SnowmanDecorations.playDecorateSound(this.level(), target.position(), stack, SoundSource.NEUTRAL);

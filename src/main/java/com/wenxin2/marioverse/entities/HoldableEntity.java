@@ -1,12 +1,15 @@
 package com.wenxin2.marioverse.entities;
 
+import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.integration.automobility_compat.AutomobilityEntityProvider;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
+import com.wenxin2.marioverse.utils.ClearPipeNetwork;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -139,9 +142,50 @@ public interface HoldableEntity {
 
         entity.move(MoverType.SELF, motion);
 
+        if (!ClearPipeNetwork.wasRoutedThisTick(entity))
+            return HoldableEntity.leaveClearPipe(entity, motion, slideSpeed);
+
         if (motion.horizontalDistanceSqr() > 0.01)
             return new Vec3(motion.x, 0.0, motion.z).normalize().scale(slideSpeed);
         return slidingMovement;
+    }
+
+    static Vec3 leaveClearPipe(Entity entity, Vec3 motion, double slideSpeed) {
+        Direction exit = Direction.getNearest(motion.x, motion.y, motion.z);
+        Vec3 exitNormal = Vec3.atLowerCornerOf(exit.getNormal());
+
+        if (motion.normalize().dot(exitNormal) > 0.9)
+            motion = exitNormal.scale(motion.dot(exitNormal));
+
+        ClearPipeNetwork.endTravel(entity);
+        entity.hasImpulse = true;
+
+        if (motion.horizontalDistanceSqr() < 0.01) {
+            entity.setDeltaMovement(0.0, entity.getDeltaMovement().y, 0.0);
+            return Vec3.ZERO;
+        }
+
+        Vec3 slidingMovement = new Vec3(motion.x, 0.0, motion.z).normalize().scale(slideSpeed);
+        entity.setDeltaMovement(slidingMovement.x, motion.y, slidingMovement.z);
+        return slidingMovement;
+    }
+
+    static boolean enterClearPipe(Entity entity, Vec3 motion, double slideSpeed) {
+        BlockPos entrance = ClearPipeNetwork.findEntranceAhead(entity, motion);
+
+        if (entrance == null)
+            return false;
+
+        Direction facing = entity.level().getBlockState(entrance).getValue(ClearWarpPipeBlock.FACING);
+        Vec3 mouth = ClearPipeNetwork.getEntranceMouth(entrance, facing);
+        double y = facing.getAxis().isHorizontal() ? entrance.getY() + ClearPipeNetwork.PIPE_WALL_THICKNESS
+                : mouth.y - entity.getBbHeight() * 0.5;
+
+        entity.setPos(mouth.x, y, mouth.z);
+        entity.setDeltaMovement(Vec3.atLowerCornerOf(facing.getOpposite().getNormal()).scale(slideSpeed));
+        entity.hasImpulse = true;
+        entity.move(MoverType.SELF, entity.getDeltaMovement());
+        return true;
     }
 
     @Nullable
