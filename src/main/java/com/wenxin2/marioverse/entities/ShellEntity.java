@@ -222,16 +222,22 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
                 || this.getDeltaMovement().horizontalDistance() >= 0.1)
             return InteractionResult.PASS;
 
+        boolean canHold = player.getMainHandItem().isEmpty() && HoldableEntity.getHeldEntity(player) == null;
+
+        if (!canHold && !player.isSecondaryUseActive())
+            return InteractionResult.PASS;
+
         if (this.level().isClientSide)
             return InteractionResult.SUCCESS;
 
-        if (this.isEmptyShell())
+        if (player.isSecondaryUseActive() && this.isEmptyShell())
             return this.pickUpAsItem(player);
-        else if (player.getMainHandItem().isEmpty() && HoldableEntity.getHeldEntity(player) == null) {
-            this.startHolding(player);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+
+        if (!canHold)
+            return InteractionResult.PASS;
+
+        this.startHolding(player);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

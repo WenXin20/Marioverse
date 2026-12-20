@@ -37,6 +37,7 @@
 - Fixed clear pipe sounds clogging the sound cap
 - Fixed mobs getting stuck on brick pedestals
 - Fixed burning mobs not droping coins
+- Fixed unable to hold empty koopa shells, shift-right-click to return it to an item
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag
 
