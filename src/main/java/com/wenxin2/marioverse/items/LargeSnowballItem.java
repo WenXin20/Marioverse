@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.items;
 
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
+import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,9 +62,13 @@ public class LargeSnowballItem extends Item implements ProjectileItem {
             BlockState clickedState = level.getBlockState(context.getClickedPos());
 
             if (clickedState.getBlock() instanceof SnowmanBlock) {
-                if (!level.isClientSide && SnowmanBlock.growSnowman(level, context.getClickedPos(), clickedState))
-                    stack.consume(1, player);
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                if (SnowmanBlock.canGrowSnowman(level, context.getClickedPos(), clickedState)) {
+                    if (!level.isClientSide && SnowmanBlock.growSnowman(level, context.getClickedPos(), clickedState))
+                        stack.consume(1, player);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+                if (context.getClickedFace() != Direction.UP || clickedState.getValue(SnowmanBlock.PART) != TripleBlockStates.TOP)
+                    return InteractionResult.CONSUME;
             }
 
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
