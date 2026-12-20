@@ -170,6 +170,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     private int lastStompTick = -STOMP_COOLDOWN_TICKS;
+    @Nullable private SnowmanExpression defaultExpression;
     private int idleTicks;
     private boolean display;
 
@@ -203,6 +204,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             tag.put("RightArm", this.getRightArm().save(this.registryAccess()));
         if (this.getOwnerUUID() != null)
             tag.putUUID("Owner", this.getOwnerUUID());
+        if (this.defaultExpression != null)
+            tag.putString("DefaultExpression", this.defaultExpression.getSerializedName());
 
         ListTag buttonList = new ListTag();
 
@@ -220,6 +223,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.setDefaultExpression(tag.contains("DefaultExpression") ? SnowmanExpression.byName(tag.getString("DefaultExpression")) : null);
         this.setNose(SnowmanNose.load(tag, "Nose", this.registryAccess()));
         this.setLeftArm(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("LeftArm")));
         this.setOwnerUUID(tag.hasUUID("Owner") ? tag.getUUID("Owner") : null);
@@ -1102,6 +1106,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         }
     }
 
+    public void setDefaultExpression(@Nullable SnowmanExpression expression) {
+        this.defaultExpression = expression;
+    }
+
     private boolean isMelting() {
         return ConfigRegistry.SNOWMAN_MELTS.get() && this.level().getBiome(this.blockPosition()).is(TagRegistry.MELTS_SNOWMAN);
     }
@@ -1131,6 +1139,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             expression = SnowmanExpression.ANGRY;
         else if (this.getHealth() < this.getMaxHealth() * SAD_HEALTH_FRACTION)
             expression = SnowmanExpression.SAD;
+        else if (this.defaultExpression != null)
+            expression = this.defaultExpression;
         else if (this.idleTicks >= IDLE_NEUTRAL_TICKS)
             expression = SnowmanExpression.NEUTRAL;
         else expression = current.isCheerful() ? current : SnowmanEntity.rollCheerfulExpression(this.getRandom());

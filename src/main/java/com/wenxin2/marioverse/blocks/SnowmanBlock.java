@@ -3,7 +3,6 @@ package com.wenxin2.marioverse.blocks;
 import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.blocks.entities.SnowmanBlockEntity;
-import com.wenxin2.marioverse.blocks.entities.SnowmanExpression;
 import com.wenxin2.marioverse.blocks.entities.SnowmanNose;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.SnowmanPart;
@@ -701,7 +700,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 return false;
 
             SnowmanDecorations.copy(snowmanBE, segment);
-            segment.setExpression(SnowmanExpression.HAPPY);
+            segment.setDefaultExpression(segment.hasFullFace() ? segment.getExpression() : null);
             segment.setPersistenceRequired();
             segment.setOwnerUUID(builder == null ? null : builder.getUUID());
             segmentEntities.add(segment);
