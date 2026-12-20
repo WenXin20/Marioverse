@@ -19,6 +19,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ItemTagsGen extends ItemTagsProvider {
+    private static final ResourceLocation AETHER_CANDY_CANE = ResourceLocation.fromNamespaceAndPath("aether", "candy_cane");
     private static final ResourceLocation AETHER_WHITE_APPLE = ResourceLocation.fromNamespaceAndPath("aether", "white_apple");
     private static final ResourceLocation BURNT_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("burnt", "baked_apple");
     private static final ResourceLocation CONFLUENCE_AEGIS_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "aegis_apple");
@@ -37,7 +38,7 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation CREATE_CHOCOLATE = ResourceLocation.fromNamespaceAndPath("create", "bar_of_chocolate");
     private static final ResourceLocation CREATE_HONEYED_APPLE = ResourceLocation.fromNamespaceAndPath("create", "honeyed_apple");
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
-    private static final ResourceLocation HH_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
+    private static final ResourceLocation HH_GRIM_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
     private static final ResourceLocation HH_CANDY_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "candy_corn");
     private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn");
     private static final ResourceLocation HH_CORN_ON_THE_COB = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
@@ -645,7 +646,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptional(CONFLUENCE_POMEGRANATE)
                 .addOptional(CONFLUENCE_SPICY_PEPPER)
                 .addOptional(CREATE_HONEYED_APPLE)
-                .addOptional(HH_BAKED_APPLE)
+                .addOptional(HH_GRIM_APPLE)
                 .addOptional(HH_ROTTEN_APPLE)
                 .addOptional(RU_EARLIGHT_FRUIT)
                 .addOptional(TF_BLUEBERRY)
@@ -658,6 +659,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
                 .add(Items.GOLDEN_CARROT)
+                .addOptional(AETHER_CANDY_CANE)
                 .addOptional(CONFLUENCE_BANANA)
                 .addOptional(CONFLUENCE_MANGO)
                 .addOptional(CREATE_CHOCOLATE)

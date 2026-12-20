@@ -91,7 +91,7 @@ dependencies {
     compileOnly "curse.maven:deep-aether-852465:6839619"
     implementation "curse.maven:gardens-of-the-dead-683174:5640395"
     implementation "curse.maven:guard-villagers-360203:6066966"
-    implementation "maven.modrinth:haunted-harvest:GdJA2UIU" // Requires Moonlight
+    implementation "curse.maven:haunted-harvest-541753:8594354" // Requires Moonlight
     implementation "curse.maven:hole-filler-mod-440585:6583948"
     compileOnly "curse.maven:immersive-paintings-639584:7583940" // Requires Fzzy Config
     implementation "curse.maven:inspectability-1312917:6805145"
@@ -106,6 +106,7 @@ dependencies {
     implementation "curse.maven:refurbished-furniture-897116:7473565" // Requires Framework
     implementation "curse.maven:roughly-enough-items-${rei_version}"
     compileOnly "maven.modrinth:simple-clouds:0.7.3+1.21.1" // Requires Simple Clouds API to compile
+    implementation "curse.maven:snowy-spirit-566142:8568747" // Requires Moonlight
     implementation "curse.maven:spark-${spark_version}"
     implementation "curse.maven:the-twilight-forest-227639:7797302"
     compileOnly "curse.maven:the-undergarden-379849:7862546"
