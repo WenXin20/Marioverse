@@ -141,6 +141,12 @@ public class PokeyRenderer extends GeoEntityRenderer<PokeyEntity> {
     }
 
     @Override
+    public boolean shouldShowName(PokeyEntity animatable) {
+        return StackedNameplate.shouldShowName(this.entityRenderDispatcher, animatable, animatable.getEntireStack(),
+                () -> super.shouldShowName(animatable));
+    }
+
+    @Override
     protected float getDeathMaxRotation(PokeyEntity animatable) {
         if (animatable instanceof SnowPokeyEntity)
             return 0.0F;

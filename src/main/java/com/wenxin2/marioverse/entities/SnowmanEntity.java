@@ -323,6 +323,24 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+
+        for (SnowmanEntity segment : this.getEntireStack())
+            if (!Objects.equals(segment.getCustomName(), name))
+                segment.setCustomName(name);
+    }
+
+    @Override
+    public void setPersistenceRequired() {
+        super.setPersistenceRequired();
+
+        for (SnowmanEntity segment : this.getEntireStack())
+            if (!segment.isPersistenceRequired())
+                segment.setPersistenceRequired();
+    }
+
+    @Override
     public void tick() {
         super.tick();
 

@@ -230,6 +230,12 @@ public class SnowmanRenderer extends GeoEntityRenderer<SnowmanEntity> {
     }
 
     @Override
+    public boolean shouldShowName(SnowmanEntity animatable) {
+        return StackedNameplate.shouldShowName(this.entityRenderDispatcher, animatable, animatable.getEntireStack(),
+                () -> super.shouldShowName(animatable));
+    }
+
+    @Override
     protected float getDeathMaxRotation(SnowmanEntity animatable) {
         return 0.0F;
     }

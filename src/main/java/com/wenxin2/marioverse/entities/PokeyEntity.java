@@ -15,6 +15,7 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -26,6 +27,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -363,6 +365,24 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
     @Override
     public void startPersistentAngerTimer() {
         this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
+    }
+
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+
+        for (PokeyEntity segment : this.getEntireStack())
+            if (!Objects.equals(segment.getCustomName(), name))
+                segment.setCustomName(name);
+    }
+
+    @Override
+    public void setPersistenceRequired() {
+        super.setPersistenceRequired();
+
+        for (PokeyEntity segment : this.getEntireStack())
+            if (!segment.isPersistenceRequired())
+                segment.setPersistenceRequired();
     }
 
     @Nullable
