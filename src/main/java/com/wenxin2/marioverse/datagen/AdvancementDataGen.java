@@ -178,7 +178,7 @@ public class AdvancementDataGen extends AdvancementProvider {
                     .display(new ItemStack(ItemRegistry.SNOWMAN.get()),
                             Component.translatable("advancements.marioverse.build_a_snowman.title"),
                             Component.translatable("advancements.marioverse.build_a_snowman.description"),
-                            null, AdvancementType.TASK, true, true, false)
+                            null, AdvancementType.GOAL, true, true, false)
                     .addCriterion("build_a_snowman", SummonedEntityTrigger.TriggerInstance
                             .summonedEntity(EntityPredicate.Builder.entity().of(EntityRegistry.SNOWMAN.get())))
                     .rewards(AdvancementRewards.Builder.experience(100))

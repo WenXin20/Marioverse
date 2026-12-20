@@ -20,6 +20,7 @@
     "description": {
       "translate": "advancements.marioverse.build_a_snowman.description"
     },
+    "frame": "goal",
     "icon": {
       "count": 1,
       "id": "marioverse:snowman"
