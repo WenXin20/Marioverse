@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_table",
-  "table": "marioverse:entities/coin_from_burning_mob",
+  "table": "marioverse:entities/coin_from_burning_mobs",
   "conditions": [
     {
       "condition": "minecraft:any_of",
