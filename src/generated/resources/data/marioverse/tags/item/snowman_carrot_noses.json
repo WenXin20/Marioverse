@@ -4,6 +4,10 @@
     "minecraft:carrot",
     "minecraft:golden_carrot",
     {
+      "id": "aether:candy_cane",
+      "required": false
+    },
+    {
       "id": "confluence:banana",
       "required": false
     },
