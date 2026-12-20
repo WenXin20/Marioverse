@@ -35,6 +35,11 @@ public class NearestAttackableTagGoal extends TargetGoal {
 
     @Override
     public boolean canUse() {
+        LivingEntity currentTarget = this.mob.getTarget();
+
+        if (currentTarget != null && currentTarget.isSpectator())
+            this.mob.setTarget(null);
+
         if (this.randomInterval > 0 && this.mob.getRandom().nextInt(this.randomInterval) != 0
                 || this.mob.getData(DataAttachmentRegistry.IS_HIDING.get()))
             return false;

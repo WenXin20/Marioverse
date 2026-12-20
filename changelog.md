@@ -36,8 +36,11 @@
 - Fixed always scaled to half height if max hearts are less than 5
 - Fixed clear pipe sounds clogging the sound cap
 - Fixed mobs getting stuck on brick pedestals
+- Fixed mobs targeting spectator
 - Fixed burning mobs not droping coins
 - Fixed unable to hold empty koopa shells, shift-right-click to return it to an item
+- Fixed Hefty & Mega Goombas pausing before splitting & launching too far
+- Fixed Hefty & Mega Goomba split counts not matching the config
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag
 

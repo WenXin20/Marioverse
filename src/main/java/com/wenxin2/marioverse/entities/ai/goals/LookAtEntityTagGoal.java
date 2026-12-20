@@ -75,7 +75,7 @@ public class LookAtEntityTagGoal extends Goal {
             return false;
         else if (this.lookAt.getData(DataAttachmentRegistry.IS_HIDING.get()))
             return false;
-        else if (!this.lookAt.isAlive())
+        else if (!this.lookAt.isAlive() || this.lookAt.isSpectator())
             return false;
         else return !(this.mob.distanceToSqr(this.lookAt) > (double) (this.lookDistance * this.lookDistance)) && this.lookTime > 0;
     }
