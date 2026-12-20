@@ -5,6 +5,7 @@ import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.utils.ClearPipeNetwork;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -119,6 +120,8 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         && !entity.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(entity);
 
+                    if (this.belongsToOwner(entity))
+                        continue;
                     if (this.getOwner() != null && this.getOwner().isAlliedTo(entity))
                         continue;
 
@@ -138,6 +141,8 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         && !mob.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(mob);
 
+                    if (this.belongsToOwner(mob))
+                        continue;
                     if (this.getOwner() != null && this.getOwner().isAlliedTo(mob))
                         continue;
                     if (mob instanceof Monster)
@@ -159,6 +164,8 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         && !monster.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(monster);
 
+                    if (this.belongsToOwner(monster))
+                        continue;
                     if (this.getOwner() != null && this.getOwner().isAlliedTo(monster))
                         continue;
                     if (monsters instanceof PiranhaPlantEntity piranhaPlant && piranhaPlant.isHiding())
@@ -181,6 +188,8 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         && !entity.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(entity);
 
+                    if (this.belongsToOwner(entity))
+                        continue;
                     if (this.getOwner() != null && this.getOwner().isAlliedTo(entity))
                         continue;
                     if (entities instanceof PiranhaPlantEntity piranhaPlant && piranhaPlant.isHiding())
@@ -205,6 +214,8 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         && !shulker.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(shulker);
 
+                    if (this.belongsToOwner(shulker))
+                        continue;
                     if (this.getOwner() != null && shulker.getTeam() != null && this.getOwner().getTeam() != null
                             && shulker.getTeam() == this.getOwner().getTeam())
                         continue;
@@ -233,5 +244,15 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
             this.slidingMovement = new Vec3(newVelocity.x, currentVelocity.y * 0.98, newVelocity.z);
             this.setYRot((float) (Mth.atan2(-newVelocity.x, newVelocity.z) * (180F / Math.PI)));
         }
+    }
+
+    private boolean belongsToOwner(Entity target) {
+        UUID owner = this.getOwnerUUID();
+
+        if (owner == null)
+            return false;
+        if (target instanceof PartEntity<?> part)
+            return owner.equals(part.getParent().getUUID());
+        return owner.equals(target.getUUID()) || (target instanceof DryBonesPartEntity bones && bones.belongsTo(owner));
     }
 }

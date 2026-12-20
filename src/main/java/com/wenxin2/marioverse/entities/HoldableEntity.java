@@ -65,6 +65,10 @@ public interface HoldableEntity {
         return this instanceof TraceableEntity traceable && traceable.getOwner() == thrower;
     }
 
+    default boolean belongsToPlayer() {
+        return this.getHolder() instanceof Player || (this instanceof TraceableEntity traceable && traceable.getOwner() instanceof Player);
+    }
+
     default boolean isHeld() {
         return this.getHolderId() != -1;
     }

@@ -489,9 +489,11 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
         if (player.isShiftKeyDown() && heldStack.is(ItemRegistry.LARGE_SNOWBALL.get())
                 && this.getDeltaMovement().horizontalDistance() < 0.1) {
-            if (!SnowmanBlock.canBuildSnowman(player.level(), this.blockPosition(), 2))
+            BlockPos buildPos = SnowmanBlock.getBuildPos(player.level(), this.blockPosition());
+
+            if (!SnowmanBlock.canBuildSnowman(player.level(), buildPos, 2))
                 return InteractionResult.CONSUME;
-            if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), this.blockPosition(),
+            if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), buildPos,
                     player.getDirection().getOpposite())) {
                 heldStack.consume(1, player);
                 this.discardAfterSnowmanBuilt();
@@ -626,7 +628,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
         if (!(target instanceof LargeSnowballProjectile snowball) || snowball.isHeld()
                 || snowball.getDeltaMovement().horizontalDistance() >= 0.1
-                || !SnowmanBlock.buildSnowman(this.level(), snowball.blockPosition(), placer.getDirection().getOpposite()))
+                || !SnowmanBlock.buildSnowman(this.level(), SnowmanBlock.getBuildPos(this.level(), snowball.blockPosition()),
+                        placer.getDirection().getOpposite()))
             return false;
 
         snowball.discardAfterSnowmanBuilt();

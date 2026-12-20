@@ -439,6 +439,11 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         return true;
     }
 
+    @Override
+    public boolean belongsToPlayer() {
+        return (this.isEmptyShell() && this.getAngerTarget() instanceof Player) || HoldableEntity.super.belongsToPlayer();
+    }
+
     public boolean canStayHeld() {
         return true;
     }
@@ -521,6 +526,11 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
             this.ownerUUID = ownerEntity.getUUID();
             this.cachedOwner = ownerEntity;
         }
+    }
+
+    @Nullable
+    public UUID getOwnerUUID() {
+        return this.ownerUUID;
     }
 
     protected boolean ownedBy(Entity entity) {

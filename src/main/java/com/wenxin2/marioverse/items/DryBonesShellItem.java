@@ -59,6 +59,7 @@ public class DryBonesShellItem extends Item {
             float placerYaw = HoldableEntity.getHolderYaw(player, 1.0F);
 
             shell.setPartType("shell");
+            shell.setAngerTarget(player.getUUID());
             shell.moveTo(placePos.x, placePos.y, placePos.z, placerYaw, 0.0F);
             shell.yBodyRot = placerYaw;
             shell.setYHeadRot(placerYaw);

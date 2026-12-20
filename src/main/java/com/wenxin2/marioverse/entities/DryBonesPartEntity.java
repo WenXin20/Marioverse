@@ -158,6 +158,8 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             tag.putBoolean("LeftOwner", true);
         if (this.angerTargetUUID != null)
             tag.putUUID("AngerTarget", this.angerTargetUUID);
+        if (this.throwerUUID != null)
+            tag.putUUID("Thrower", this.throwerUUID);
     }
 
     @Override
@@ -172,6 +174,8 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         if (tag.hasUUID("AngerTarget"))
             this.angerTargetUUID = tag.getUUID("AngerTarget");
+        if (tag.hasUUID("Thrower"))
+            this.throwerUUID = tag.getUUID("Thrower");
     }
 
     @Override
@@ -490,6 +494,11 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     }
 
     @Override
+    public boolean belongsToPlayer() {
+        return this.getThrower() instanceof Player || this.getAngerTarget() instanceof Player || HoldableEntity.super.belongsToPlayer();
+    }
+
+    @Override
     public boolean isThrownBy(Entity thrower) {
         return this.throwerUUID != null && this.throwerUUID.equals(thrower.getUUID());
     }
@@ -518,6 +527,12 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         super.restoreFrom(entity);
         if (entity instanceof DryBonesPartEntity shell)
             this.cachedOwner = shell.cachedOwner;
+    }
+
+    public boolean belongsTo(UUID uuid) {
+        LivingEntity holder = this.getHolder();
+        return uuid.equals(this.ownerUUID) || uuid.equals(this.throwerUUID) || uuid.equals(this.angerTargetUUID)
+                || (holder != null && uuid.equals(holder.getUUID()));
     }
 
     protected boolean ownedBy(Entity entity) {
@@ -707,6 +722,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         if (target != null && target.isAlive())
             entity.setTarget(target);
+    }
+
+    public void setAngerTarget(@Nullable UUID angerTargetUUID) {
+        this.angerTargetUUID = angerTargetUUID;
     }
 
     @Nullable
