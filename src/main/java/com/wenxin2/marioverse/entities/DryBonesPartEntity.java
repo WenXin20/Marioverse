@@ -231,8 +231,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         this.deathTime++;
 
         if (this.deathTime >= 20 && this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
+            DamageSource source = this.getLastDamageSource();
+
             this.spawnShards(serverLevel);
-            this.crumbleParts(serverLevel);
+            this.crumbleParts(serverLevel, source != null ? source : this.damageSources().generic());
             this.remove(RemovalReason.KILLED);
         }
     }
@@ -287,7 +289,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
             if (blockedX || blockedZ)
                 this.shatter(new Vec3(blockedX ? -Math.signum(horizontalX) : 0.0, 0.0,
-                        blockedZ ? -Math.signum(horizontalZ) : 0.0));
+                        blockedZ ? -Math.signum(horizontalZ) : 0.0), this.damageSources().flyIntoWall());
         }
     }
 
@@ -768,7 +770,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         if (target.isBlocking() && toShell.dot(target.getLookAngle().normalize()) > 0.25) {
             target.getUseItem().hurtAndBreak(1, target, LivingEntity.getSlotForHand(target.getUsedItemHand()));
             this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.NEUTRAL, 1.0F, pitch);
-            this.shatter(away);
+            this.shatter(away, this.damageSources().generic());
             return;
         }
 
@@ -781,10 +783,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             serverLevel.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + this.getBbHeight() / 2, target.getZ(),
                     3, 0.1, 0.1, 0.1, 0.0);
 
-        this.shatter(away);
+        this.shatter(away, this.damageSources().generic());
     }
 
-    private void shatter(Vec3 normal) {
+    private void shatter(Vec3 normal, DamageSource source) {
         if (!(this.level() instanceof ServerLevel serverLevel) || this.isRemoved())
             return;
 
@@ -794,12 +796,12 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         this.level().playSound(null, this.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.NEUTRAL, 1.0F, pitch);
         this.level().playSound(null, this.blockPosition(), SoundRegistry.DRY_BONES_DEATH.get(), SoundSource.HOSTILE, 1.0F, pitch);
-        this.dropAllDeathLoot(serverLevel, this.damageSources().generic());
-        this.crumbleParts(serverLevel);
+        this.dropAllDeathLoot(serverLevel, source);
+        this.crumbleParts(serverLevel, source);
         this.discard();
     }
 
-    private void crumbleParts(ServerLevel serverLevel) {
+    private void crumbleParts(ServerLevel serverLevel, DamageSource source) {
         if (this.ownerUUID == null)
             return;
 
@@ -808,7 +810,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         for (DryBonesPartEntity part : parts) {
             part.spawnShards(serverLevel);
-            part.dropAllDeathLoot(serverLevel, part.damageSources().generic());
+            part.dropAllDeathLoot(serverLevel, source);
             part.discard();
         }
     }

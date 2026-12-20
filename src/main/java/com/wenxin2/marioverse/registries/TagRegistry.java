@@ -207,6 +207,7 @@ public class TagRegistry {
     public static final TagKey<DamageType> IS_STOMP = damageTypeTags("is_stomp");
     public static final TagKey<DamageType> IS_SUPER_STAR = damageTypeTags("is_super_star");
     public static final TagKey<DamageType> PREVENTS_DRY_BONES_RESURRECTION = damageTypeTags("prevents_dry_bones_resurrection");
+    public static final TagKey<DamageType> SHATTERS_DRY_BONES_SHELL = damageTypeTags("shatters_dry_bones_shell");
     public static final TagKey<DamageType> SHIELD_BLOCKS = damageTypeTags("shield_blocks");
     public static final TagKey<DamageType> STOPS_KOOPA_SHELL = damageTypeTags("stops_koopa_shell");
 

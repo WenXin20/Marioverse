@@ -15,6 +15,17 @@
                 {
                   "condition": "minecraft:random_chance",
                   "chance": 0.1
+                },
+                {
+                  "condition": "minecraft:damage_source_properties",
+                  "predicate": {
+                    "tags": [
+                      {
+                        "expected": false,
+                        "id": "marioverse:shatters_dry_bones_shell"
+                      }
+                    ]
+                  }
                 }
               ]
             },
