@@ -440,6 +440,7 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> DEEP_CHEEP_CAN_ATTACK = entityTypeTags("deep_cheep_can_attack");
     public static final TagKey<EntityType<?>> DRY_BONES_BONES = entityTypeTags("dry_bones_bones");
     public static final TagKey<EntityType<?>> DRY_BONES_CAN_ATTACK = entityTypeTags("dry_bones_can_attack");
+    public static final TagKey<EntityType<?>> DRY_BONES_SHELL_CAN_INSTAKILL = entityTypeTags("dry_bones_shell_can_instakill");
     public static final TagKey<EntityType<?>> EEP_CHEEP_AVOIDS = entityTypeTags("eep_cheep_avoids");
     public static final TagKey<EntityType<?>> EEP_CHEEP_CAN_ATTACK = entityTypeTags("eep_cheep_can_attack");
     public static final TagKey<EntityType<?>> EQUIP_COSTUMES_IN_ARMOR_SLOTS = entityTypeTags("equip_costumes_in_armor_slots");

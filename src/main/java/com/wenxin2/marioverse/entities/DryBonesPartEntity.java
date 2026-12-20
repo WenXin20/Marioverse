@@ -793,7 +793,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             return;
         }
 
-        boolean instaKill = target.getType().is(TagRegistry.GREEN_KOOPA_SHELL_CAN_INSTAKILL);
+        boolean instaKill = target.getType().is(TagRegistry.DRY_BONES_SHELL_CAN_INSTAKILL);
         float damage = instaKill ? target.getHealth() * 1.25F : ConfigRegistry.DRY_BONES_SHELL_DAMAGE.get().floatValue();
 
         target.hurt(DamageSourceRegistry.spinningShell(target, thrower != null ? thrower : this), damage);

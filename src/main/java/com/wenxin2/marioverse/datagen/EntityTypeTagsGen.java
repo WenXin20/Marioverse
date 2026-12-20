@@ -638,6 +638,17 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(FEMALE_VILLAGER)
                 .addOptional(MALE_VILLAGER);
 
+        tag(TagRegistry.DRY_BONES_SHELL_CAN_INSTAKILL)
+                .addTag(TagRegistry.CHEEP_CHEEPS)
+                .addTag(TagRegistry.GOOMBA_ENTITIES)
+                .addTag(TagRegistry.KOOPA_SHELL_ENTITIES)
+                .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
+                .addTag(TagRegistry.POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
+                .add(EntityRegistry.DRY_BONES.get())
+                .add(EntityRegistry.PIRANHA_PLANT.get());
+
         tag(TagRegistry.EEP_CHEEP_AVOIDS)
                 .add(EntityRegistry.PORCUPUFFER.get())
                 .add(EntityType.DOLPHIN)

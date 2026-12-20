@@ -38,6 +38,7 @@
 - Fixed mobs getting stuck on brick pedestals
 - Fixed burning mobs not droping coins
 - Fixed red shells targeting your own shells
+- Fixed dry bones shells not using its own instakill tag
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

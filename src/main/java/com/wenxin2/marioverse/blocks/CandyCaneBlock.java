@@ -166,7 +166,7 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         boolean destroyed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
 
-        if (destroyed && !level.isClientSide && state.getValue(LAYERS) > 0 && CandyCaneBlock.canHoldSnow(state, level, pos))
+        if (destroyed && state.getValue(LAYERS) > 0 && CandyCaneBlock.canHoldSnow(state, level, pos))
             level.setBlock(pos, Blocks.SNOW.defaultBlockState()
                     .setValue(SnowLayerBlock.LAYERS, state.getValue(LAYERS)), Block.UPDATE_ALL);
         return destroyed;
