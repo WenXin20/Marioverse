@@ -28,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -161,16 +162,22 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float HAND_SIDE_OFFSET = 0.6F;
     private static final float TURN_SPEED = 30.0F;
 
+    private static final List<SnowmanExpression> CALM_EXPRESSIONS = List.of(SnowmanExpression.HAPPY, SnowmanExpression.GRIN,
+            SnowmanExpression.SMILE, SnowmanExpression.NEUTRAL);
+    private static final float DEFAULT_EXPRESSION_CHANCE = 0.7F;
     private static final float GRIN_CHANCE = 0.25F;
     private static final float SAD_HEALTH_FRACTION = 0.25F;
     private static final float SMILE_CHANCE = 0.25F;
     private static final double IDLE_SPEED = 0.001;
+    private static final int CALM_EXPRESSION_TICKS = 100;
     private static final int IDLE_NEUTRAL_TICKS = 60;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;
     private int lastStompTick = -STOMP_COOLDOWN_TICKS;
+    @Nullable private SnowmanExpression calmExpression;
     @Nullable private SnowmanExpression defaultExpression;
+    private int calmExpressionTicks;
     private int idleTicks;
     private boolean display;
 
@@ -1108,6 +1115,17 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     public void setDefaultExpression(@Nullable SnowmanExpression expression) {
         this.defaultExpression = expression;
+        this.calmExpression = expression;
+        this.calmExpressionTicks = CALM_EXPRESSION_TICKS;
+    }
+
+    private SnowmanExpression tickCalmExpression(SnowmanExpression defaultExpression) {
+        if (this.calmExpression == null || --this.calmExpressionTicks <= 0) {
+            this.calmExpression = this.getRandom().nextFloat() < DEFAULT_EXPRESSION_CHANCE ? defaultExpression
+                    : Util.getRandom(CALM_EXPRESSIONS.stream().filter(expression -> expression != defaultExpression).toList(), this.getRandom());
+            this.calmExpressionTicks = CALM_EXPRESSION_TICKS + this.getRandom().nextInt(CALM_EXPRESSION_TICKS);
+        }
+        return this.calmExpression;
     }
 
     private boolean isMelting() {
@@ -1140,7 +1158,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         else if (this.getHealth() < this.getMaxHealth() * SAD_HEALTH_FRACTION)
             expression = SnowmanExpression.SAD;
         else if (this.defaultExpression != null)
-            expression = this.defaultExpression;
+            expression = this.tickCalmExpression(this.defaultExpression);
         else if (this.idleTicks >= IDLE_NEUTRAL_TICKS)
             expression = SnowmanExpression.NEUTRAL;
         else expression = current.isCheerful() ? current : SnowmanEntity.rollCheerfulExpression(this.getRandom());
