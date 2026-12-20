@@ -23,7 +23,7 @@ public abstract class PistonHeadRendererMixin {
     @Final
     private BlockRenderDispatcher blockRenderer;
 
-    @Inject(method = "renderBlock", at = @At("HEAD"))
+    @Inject(method = "renderBlock", at = @At("HEAD"), require = 0)
     private void mv$renderEnchantedCandyCane(BlockPos pos, BlockState state, PoseStack poseStack, MultiBufferSource bufferSource,
                                              Level level, boolean checkSides, int packedOverlay, CallbackInfo ci) {
         if (state.getBlock() instanceof EnchantedCandyCaneBlock)

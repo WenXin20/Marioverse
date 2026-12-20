@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -24,6 +26,10 @@ public class EnchantedCandyCaneBlockEntityRenderer implements BlockEntityRendere
     @Override
     public void render(EnchantedCandyCaneBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
                        int packedLight, int packedOverlay) {
+        Level level = blockEntity.getLevel();
+
+        if (level != null && level.getBlockState(blockEntity.getBlockPos()).is(Blocks.MOVING_PISTON))
+            return;
         EnchantedCandyCaneBlockEntityRenderer.renderCane(this.blockRenderer, blockEntity.getBlockState(), poseStack, bufferSource,
                 packedLight, packedOverlay);
     }

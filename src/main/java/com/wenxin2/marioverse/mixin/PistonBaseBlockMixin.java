@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonBaseBlockMixin {
     @WrapOperation(method = "isPushable", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;hasBlockEntity()Z"))
+            target = "Lnet/minecraft/world/level/block/state/BlockState;hasBlockEntity()Z"), require = 0)
     private static boolean mv$pushEnchantedCandyCane(BlockState state, Operation<Boolean> original) {
         return !(state.getBlock() instanceof EnchantedCandyCaneBlock) && original.call(state);
     }
 
     @WrapOperation(method = "moveBlocks", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/piston/MovingPistonBlock;newMovingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;ZZ)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
+            target = "Lnet/minecraft/world/level/block/piston/MovingPistonBlock;newMovingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;ZZ)Lnet/minecraft/world/level/block/entity/BlockEntity;"), require = 0)
     private BlockEntity mv$breakCandyCaneSnow(BlockPos movedPos, BlockState movingState, BlockState movedState, Direction facing,
                                               boolean extending, boolean isSourcePiston, Operation<BlockEntity> original, Level level) {
         if (movedState.getBlock() instanceof CandyCaneBlock && movedState.getValue(CandyCaneBlock.LAYERS) > 0) {
