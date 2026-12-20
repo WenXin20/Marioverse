@@ -36,6 +36,8 @@
 - Fixed always scaled to half height if max hearts are less than 5
 - Fixed clear pipe sounds clogging the sound cap
 - Fixed mobs getting stuck on brick pedestals
+- Fixed burning mobs not droping coins
+- Fixed red shells targeting your own shells
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
