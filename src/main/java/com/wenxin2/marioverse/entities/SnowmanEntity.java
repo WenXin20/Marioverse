@@ -13,6 +13,7 @@ import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
+import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -27,12 +28,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -41,6 +45,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -128,12 +133,17 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final int SNOW_PARTICLE_COUNT = 20;
     private static final int STOMP_COOLDOWN_TICKS = 5;
 
+    private static final float CANDY_CANE_NOSE_CHANCE = 0.4F;
     private static final float CHRISTMAS_HAT_CHANCE = 0.4F;
     private static final float HALLOWEEN_PUMPKIN_CHANCE = 0.25F;
 
     private static final float ARMS_CHANCE = 0.5F;
-    private static final float CARROT_NOSE_CHANCE = 0.6F;
-    private static final float GOLDEN_NOSE_CHANCE = 0.1F;
+    private static final float APPLE_NOSE_CHANCE = 0.3F;
+    private static final float CARROT_NOSE_CHANCE = 0.3F;
+    private static final float ENCHANTED_APPLE_NOSE_CHANCE = 0.01F;
+    private static final float GOLDEN_APPLE_NOSE_CHANCE = 0.05F;
+    private static final float GOLDEN_CARROT_NOSE_CHANCE = 0.05F;
+    private static final float MODDED_NOSE_CHANCE = 0.05F;
 
     private static final float BLUE_BUCKET_CHANCE = 0.75F;
     private static final float OTHER_BUCKET_CHANCE = 0.08F;
@@ -291,7 +301,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
             @Override
             public boolean canContinueToUse() {
-                return !SnowmanEntity.this.hasMeleeWeapon() && !SnowmanEntity.this.hasBow() && super.canContinueToUse();
+                return SnowmanEntity.this.getTarget() != null && !SnowmanEntity.this.hasMeleeWeapon()
+                        && !SnowmanEntity.this.hasBow() && super.canContinueToUse();
             }
         });
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -451,6 +462,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 head.knockOffBottomSegment(source);
             return true;
         }
+
+        if (this.isDeadlyShellHit(source, damage))
+            this.invulnerableTime = 0;
         return super.hurt(source, source.is(DamageTypeTags.IS_FIRE) ? damage * FIRE_DAMAGE_MULTIPLIER : damage);
     }
 
@@ -579,7 +593,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (target instanceof ShellEntity shell && (shell.getOwner() instanceof Player || shell.getHolder() instanceof Player))
+        if (target instanceof HoldableEntity holdable && holdable.belongsToPlayer())
             return false;
         if (target.getType().is(TagRegistry.SNOWMAN_NEVER_ATTACKS))
             return false;
@@ -623,6 +637,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     @Override
     protected float getDamageAfterArmorAbsorb(DamageSource source, float damage) {
+        if (this.isDeadlyShellHit(source, damage))
+            return damage;
+
         SnowmanEntity head = this.getHeadSegment();
         return head != null && head != this ? head.getDamageAfterArmorAbsorb(source, damage) : super.getDamageAfterArmorAbsorb(source, damage);
     }
@@ -1075,6 +1092,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return true;
     }
 
+    private boolean isDeadlyShellHit(DamageSource source, float damage) {
+        return source.is(TagRegistry.IS_SPINNING_SHELL) && damage >= this.getHealth();
+    }
+
     private void knockOffBottomSegment(DamageSource source) {
         SnowmanEntity bottom = this.getBottomSegment();
 
@@ -1176,11 +1197,32 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     private static ItemStack rollNose(RandomSource random) {
+        if (SnowmanEntity.isChristmas() && random.nextFloat() < CANDY_CANE_NOSE_CHANCE)
+            return new ItemStack(BlockRegistry.CANDY_CANE.get());
+
         float roll = random.nextFloat();
 
-        if (roll < GOLDEN_NOSE_CHANCE)
+        if ((roll -= CARROT_NOSE_CHANCE) < 0.0F)
+            return new ItemStack(Items.CARROT);
+        if ((roll -= APPLE_NOSE_CHANCE) < 0.0F)
+            return new ItemStack(Items.APPLE);
+        if ((roll -= GOLDEN_CARROT_NOSE_CHANCE) < 0.0F)
             return new ItemStack(Items.GOLDEN_CARROT);
-        return roll < GOLDEN_NOSE_CHANCE + CARROT_NOSE_CHANCE ? new ItemStack(Items.CARROT) : ItemStack.EMPTY;
+        if ((roll -= GOLDEN_APPLE_NOSE_CHANCE) < 0.0F)
+            return new ItemStack(Items.GOLDEN_APPLE);
+        if ((roll -= ENCHANTED_APPLE_NOSE_CHANCE) < 0.0F)
+            return new ItemStack(Items.ENCHANTED_GOLDEN_APPLE);
+        return roll < MODDED_NOSE_CHANCE ? SnowmanEntity.rollModdedNose(random) : ItemStack.EMPTY;
+    }
+
+    private static ItemStack rollModdedNose(RandomSource random) {
+        List<Item> noses = Stream.of(TagRegistry.SNOWMAN_APPLE_NOSES, TagRegistry.SNOWMAN_CARROT_NOSES)
+                .flatMap(tag -> BuiltInRegistries.ITEM.getOrCreateTag(tag).stream())
+                .filter(holder -> !holder.is(id -> id.location().getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)
+                        || id.location().getPath().contains("candy_cane")))
+                .map(Holder::value).distinct().toList();
+
+        return noses.isEmpty() ? ItemStack.EMPTY : new ItemStack(Util.getRandom(noses, random));
     }
 
     private static ItemStack rollHeadItem(RandomSource random, DifficultyInstance difficulty) {

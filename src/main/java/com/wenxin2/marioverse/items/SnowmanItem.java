@@ -17,6 +17,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import org.jetbrains.annotations.NotNull;
 
 public class SnowmanItem extends Item {
@@ -43,7 +44,9 @@ public class SnowmanItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         BlockPlaceContext placeContext = new BlockPlaceContext(context);
         Level level = context.getLevel();
-        BlockPos pos = placeContext.getClickedPos();
+        BlockPos clickedPos = context.getClickedPos();
+        BlockPos pos = SnowmanBlock.getBuildPos(level, level.getBlockState(clickedPos).getBlock() instanceof SnowLayerBlock
+                ? clickedPos : placeContext.getClickedPos());
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
 
