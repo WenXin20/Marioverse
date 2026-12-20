@@ -14,6 +14,7 @@ import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
+import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
@@ -605,7 +606,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 return super.mobInteract(player, hand);
 
             if (!this.level().isClientSide) {
-                this.spawnAtLocation(this.shearNext(), this.getBbHeight() * 0.5F);
+                ItemStack removed = this.shearNext();
+
+                SnowmanDecorations.triggerNoseCriteria(player, removed, CriteriaTriggerRegistry.SNOWMAN_NOSE_STOLEN.get());
+                this.spawnAtLocation(removed, this.getBbHeight() * 0.5F);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 SnowmanDecorations.playSound(this.level(), this.position(), SoundEvents.SNOW_GOLEM_SHEAR, SoundSource.PLAYERS);
                 this.gameEvent(GameEvent.SHEAR, player);
@@ -646,6 +650,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (!this.level().isClientSide) {
             SnowmanDecorations.playDecorateSound(this.level(), target.position(), stack, SoundSource.NEUTRAL);
             SnowmanDecorations.decorate(target, target.getSnowmanPart(), stack, false, this.getClickedSide(player));
+            SnowmanDecorations.triggerNoseCriteria(player, stack, CriteriaTriggerRegistry.SNOWMAN_NOSE_ADDED.get());
             stack.consume(1, player);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);

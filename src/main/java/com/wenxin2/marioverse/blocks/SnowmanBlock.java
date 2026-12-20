@@ -11,6 +11,7 @@ import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.BlockRegistry;
+import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.ArrayList;
@@ -320,7 +321,10 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
             if (!level.isClientSide) {
-                Block.popResourceFromFace(level, pos, hitResult.getDirection(), SnowmanBlock.shearSnowman(level, pos, state));
+                ItemStack removed = SnowmanBlock.shearSnowman(level, pos, state);
+
+                SnowmanDecorations.triggerNoseCriteria(player, removed, CriteriaTriggerRegistry.SNOWMAN_NOSE_STOLEN.get());
+                Block.popResourceFromFace(level, pos, hitResult.getDirection(), removed);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 SnowmanDecorations.playSound(level, pos.getCenter(), SoundEvents.SNOW_GOLEM_SHEAR, SoundSource.PLAYERS);
                 level.gameEvent(player, GameEvent.SHEAR, pos);
@@ -337,6 +341,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             SnowmanDecorations.playDecorateSound(level, pos.getCenter(), stack, SoundSource.BLOCKS);
             SnowmanBlock.decorateSnowman(level, pos, facingState, stack, false,
                     SnowmanDecorations.getClickedSide(pos.getCenter(), facingState.getValue(FACING).toYRot(), hitResult.getLocation()));
+            SnowmanDecorations.triggerNoseCriteria(player, stack, CriteriaTriggerRegistry.SNOWMAN_NOSE_ADDED.get());
             stack.consume(1, player);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
@@ -730,7 +735,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         SnowmanDecorations.playSound(level, segmentEntities.getLast().position(), SoundEvents.SNOW_GOLEM_AMBIENT, SoundSource.NEUTRAL);
 
         if (builder instanceof ServerPlayer player)
-            CriteriaTriggers.SUMMONED_ENTITY.trigger(player, segmentEntities.getFirst());
+            CriteriaTriggers.SUMMONED_ENTITY.trigger(player, segmentEntities.getLast());
         return true;
     }
 

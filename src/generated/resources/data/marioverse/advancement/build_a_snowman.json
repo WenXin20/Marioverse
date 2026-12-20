@@ -1,0 +1,40 @@
+{
+  "parent": "marioverse:got_your_nose",
+  "criteria": {
+    "build_a_snowman": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "marioverse:snowman"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:summoned_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.marioverse.build_a_snowman.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "marioverse:snowman"
+    },
+    "title": {
+      "translate": "advancements.marioverse.build_a_snowman.title"
+    }
+  },
+  "requirements": [
+    [
+      "build_a_snowman"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}
