@@ -90,6 +90,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     @Nullable private UUID ownerUUID;
     @Nullable private UUID angerTargetUUID;
     @Nullable private Entity cachedOwner;
+    private boolean launched;
     private boolean leftOwner;
     private int holdTicks;
     private int lastBounceDamageTick = -1;
@@ -203,6 +204,9 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         if (this.isDeadOrDying())
             this.slidingMovement = Vec3.ZERO;
 
+        if (this.onGround() && !ClearPipeNetwork.isTravelingInPipe(this))
+            this.launched = false;
+
         if (!this.level().isClientSide) {
             boolean sliding = this.isMovingShell() && !this.isHeld() && this.isAlive();
             if (sliding != this.isSliding())
@@ -300,10 +304,18 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
         if (ClearPipeNetwork.isTravelingInPipe(this)) {
             this.slidingMovement = HoldableEntity.travelInClearPipe(this, this.slidingMovement, this.getSlideSpeed());
+            if (!ClearPipeNetwork.isTravelingInPipe(this))
+                this.launched = !this.isMovingShell();
             return;
         }
 
         Vec3 motion = this.getDeltaMovement();
+        Vec3 heading = this.isMovingShell() ? this.slidingMovement : motion;
+
+        if (this.canEnterClearPipes() && HoldableEntity.enterClearPipe(this,
+                new Vec3(heading.x, motion.y - this.getGravity(), heading.z), this.getSlideSpeed()))
+            return;
+
         boolean inFluid = !this.level().getFluidState(this.blockPosition()).isEmpty();
         boolean moving = this.isMovingShell();
         double fluidScale = inFluid ? 0.5 : 1.0;
@@ -652,7 +664,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
     @Override
     public boolean canEnterClearPipes() {
-        return this.isMovingShell() && !this.isHeld() && this.isAlive();
+        return !this.isHeld() && this.isAlive() && (this.isMovingShell() || this.launched || this.getDeltaMovement().y > 0.1);
     }
 
     @Override
@@ -661,6 +673,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
             this.releaseHold();
 
         this.slidingMovement = HoldableEntity.launch(this, thrower);
+        this.launched = true;
         this.onStartMoving();
         this.setOwner(thrower);
         this.leftOwner = false;

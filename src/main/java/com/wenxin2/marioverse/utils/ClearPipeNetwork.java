@@ -2,6 +2,8 @@ package com.wenxin2.marioverse.utils;
 
 import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.registries.ConfigRegistry;
+import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -17,10 +19,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,6 +40,8 @@ public class ClearPipeNetwork {
     private static final double APPROACH_HEIGHT_TOLERANCE = 0.6;
     private static final double APPROACH_REACHED_DISTANCE = 0.5;
     private static final int MAX_EXIT_DROP = 4;
+    private static final double ENTRANCE_REACH = 0.1;
+    private static final int ENTRANCE_PATH_SAMPLES = 4;
     private static final Map<Level, Map<BlockPos, Cached<List<ExitLink>>>> EXIT_CACHE = new WeakHashMap<>();
     private static final Map<Level, Map<BlockPos, Cached<Map<BlockPos, Integer>>>> DISTANCE_CACHE = new WeakHashMap<>();
     private static final Map<Level, Map<BlockPos, Cached<Double>>> SPAN_CACHE = new WeakHashMap<>();
@@ -50,6 +57,15 @@ public class ClearPipeNetwork {
     public static boolean isTravelingInPipe(Entity entity) {
         return entity.getPersistentData().contains(ClearWarpPipeBlock.PIPE_ROUTE_TIME)
                 && entity.level().getGameTime() - entity.getPersistentData().getLong(ClearWarpPipeBlock.PIPE_ROUTE_TIME) <= ROUTE_GRACE_TICKS;
+    }
+
+    public static boolean wasRoutedThisTick(Entity entity) {
+        return ClearPipeNetwork.isTravelingInPipe(entity)
+                && entity.getPersistentData().getLong(ClearWarpPipeBlock.PIPE_ROUTE_TIME) == entity.level().getGameTime();
+    }
+
+    public static void endTravel(Entity entity) {
+        entity.getPersistentData().putLong(ClearWarpPipeBlock.PIPE_ROUTE_TIME, entity.level().getGameTime() - ROUTE_GRACE_TICKS - 1);
     }
 
     public static boolean canPathThroughClearPipes(Mob mob) {
@@ -264,6 +280,55 @@ public class ClearPipeNetwork {
         return facing.getAxis().isHorizontal()
                 ? center.add(facing.getStepX() * -0.25, 0.0, facing.getStepZ() * -0.25)
                 : center;
+    }
+
+    @Nullable
+    public static BlockPos findEntranceAhead(Entity entity, Vec3 motion) {
+        if (!ConfigRegistry.ALLOW_FAST_TRAVEL.get() || entity.getType().is(TagRegistry.CANNOT_QUICK_TRAVEL) || entity.getBbWidth() > 1.0F)
+            return null;
+
+        Level level = entity.level();
+        AABB path = entity.getBoundingBox().expandTowards(motion).inflate(ENTRANCE_REACH);
+
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(path.minX, path.minY, path.minZ),
+                BlockPos.containing(path.maxX, path.maxY, path.maxZ))) {
+            BlockState state = level.getBlockState(pos);
+
+            if (ClearPipeNetwork.isOpenEntrance(state) && ClearPipeNetwork.hasConnection(state)
+                    && ClearPipeNetwork.reachesEntrance(entity, motion, pos, state.getValue(ClearWarpPipeBlock.FACING)))
+                return pos.immutable();
+        }
+        return null;
+    }
+
+    public static Vec3 getEntranceMouth(BlockPos pos, Direction facing) {
+        return Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5));
+    }
+
+    private static boolean hasConnection(BlockState state) {
+        return ClearWarpPipeBlock.PROPERTY_BY_DIRECTION.values().stream().anyMatch(state::getValue);
+    }
+
+    private static boolean reachesEntrance(Entity entity, Vec3 motion, BlockPos pos, Direction facing) {
+        Vec3 outward = Vec3.atLowerCornerOf(facing.getNormal());
+        Vec3 mouth = ClearPipeNetwork.getEntranceMouth(pos, facing);
+        Vec3 center = entity.getBoundingBox().getCenter();
+        double halfLength = (facing.getAxis() == Direction.Axis.Y ? entity.getBbHeight() : entity.getBbWidth()) * 0.5;
+
+        if (motion.dot(outward) >= 0.0 || center.subtract(mouth).dot(outward) < 0.0)
+            return false;
+
+        for (int sample = 0; sample <= ENTRANCE_PATH_SAMPLES; sample++) {
+            Vec3 offset = center.add(motion.scale((double) sample / ENTRANCE_PATH_SAMPLES)).subtract(mouth);
+            double distance = offset.dot(outward);
+            Vec3 sideways = offset.subtract(outward.scale(distance));
+
+            if (distance - halfLength <= ENTRANCE_REACH && Math.abs(sideways.x) <= 0.5
+                    && Math.abs(sideways.y) <= 0.5 && Math.abs(sideways.z) <= 0.5)
+                return entity.level().clip(new ClipContext(center, mouth.add(outward.scale(0.05)),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
+        }
+        return false;
     }
 
     @Nullable

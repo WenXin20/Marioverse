@@ -3,6 +3,8 @@ package com.wenxin2.marioverse.blocks;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.wenxin2.marioverse.blocks.entities.WarpPipeBlockEntity;
+import com.wenxin2.marioverse.entities.DryBonesPartEntity;
+import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -215,7 +217,8 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
             if (facing == Direction.UP && !entering)
                 return this.voxelShape(state.setValue(CLOSED, Boolean.TRUE));
 
-            if (!entering || !ClearPipeNetwork.fitsEntrance(mob.level(), pos, state, mob))
+            if (!entering || !ClearPipeNetwork.fitsEntrance(mob.level(), pos, state, mob)
+                    || (ClearWarpPipeBlock.isShell(mob) && ClearPipeNetwork.isTravelingInPipe(mob)))
                 return this.voxelShape(state);
 
             if (facing.getAxis() == Direction.Axis.Y)
@@ -661,12 +664,12 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
                 && state.hasProperty(CLOSED) && !state.getValue(CLOSED);
         boolean continuingRoute = tag.contains(PIPE_DIRECTION) && gameTime - tag.getLong(PIPE_ROUTE_TIME) <= PIPE_ROUTE_TIMEOUT;
 
-        if (continuingRoute && openEntrance && state.getValue(FACING).getAxis().isHorizontal()
+        if (continuingRoute && openEntrance && (state.getValue(FACING).getAxis().isHorizontal() || ClearWarpPipeBlock.isShell(entity))
                 && Direction.from3DDataValue(tag.getInt(PIPE_DIRECTION)) == state.getValue(FACING)) {
             Direction facing = state.getValue(FACING);
             Vec3 approach = onSubLevel ? SableProvider.toLocalDirection(entity.level(), pos, entity.getDeltaMovement()) : entity.getDeltaMovement();
 
-            if (approach.x * facing.getStepX() + approach.z * facing.getStepZ() < -0.05)
+            if (approach.dot(Vec3.atLowerCornerOf(facing.getNormal())) < -0.05)
                 continuingRoute = false;
         }
         Direction direction;
@@ -699,10 +702,10 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
                 ClearPipeNetwork.assignTravelExit(mob);
         }
 
-        if (openEntrance && direction.getAxis() != state.getValue(FACING).getAxis())
-            direction = state.getValue(FACING).getOpposite();
-
         Direction nextDirection = direction;
+
+        if (openEntrance)
+            nextDirection = ClearWarpPipeBlock.chooseEntranceDirection(entity.level(), pos, connections, direction, state.getValue(FACING), continuingRoute);
 
         if (!openEntrance && !connections.contains(direction))
             nextDirection = ClearWarpPipeBlock.chooseNextDirection(entity, pos, connections, direction, previousDirection, entryDirection);
@@ -725,7 +728,17 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
             tag.putInt(PIPE_PREVIOUS_DIRECTION, previousDirection.get3DDataValue());
         else tag.remove(PIPE_PREVIOUS_DIRECTION);
 
+        boolean shell = ClearWarpPipeBlock.isShell(entity);
+        boolean snapToCenter = shell && !onSubLevel && entity.getBbWidth() <= 1.0F;
         Vec3 motion = entity.getDeltaMovement();
+
+        if (shell) {
+            Vec3 forward = Vec3.atLowerCornerOf(nextDirection.getNormal());
+            if (onSubLevel)
+                forward = SableProvider.toWorldDirection(entity.level(), pos, forward).normalize();
+            motion = forward.scale(Math.max(0.0, motion.dot(forward)));
+        }
+
         Vec3 forwardMotion = new Vec3(nextDirection.getStepX() * speed,
                 nextDirection.getStepY() * speed,
                 nextDirection.getStepZ() * speed);
@@ -738,8 +751,14 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
         double pushY = travelAxis == Direction.Axis.Y ? 0.0 : Mth.clamp(-centerY * PIPE_WALL_CENTERING, -wallStrength, wallStrength);
         double pushZ = travelAxis == Direction.Axis.Z ? 0.0 : Mth.clamp(-centerZ * PIPE_WALL_CENTERING, -wallStrength, wallStrength);
 
+        if (snapToCenter) {
+            pushX = travelAxis == Direction.Axis.X ? 0.0 : -centerX;
+            pushY = travelAxis == Direction.Axis.Y ? 0.0 : -centerY;
+            pushZ = travelAxis == Direction.Axis.Z ? 0.0 : -centerZ;
+        }
+
         Vec3 pipeMotion = forwardMotion.add(pushX, pushY, pushZ);
-        if (openEntrance && state.getValue(FACING) == Direction.UP && nextDirection == Direction.UP)
+        if (!shell && openEntrance && state.getValue(FACING) == Direction.UP && nextDirection == Direction.UP)
             pipeMotion = pipeMotion.add(ClearWarpPipeBlock.getExitSidePush(entity.level(), pos, state, localPos));
 
         if (onSubLevel)
@@ -847,6 +866,24 @@ public class ClearWarpPipeBlock extends WarpPipeBlock implements EntityBlock, Si
                 return possibleDirections.get(entity.level().random.nextInt(possibleDirections.size()));
         }
         return direction.getOpposite();
+    }
+
+    private static Direction chooseEntranceDirection(Level level, BlockPos pos, List<Direction> connections, Direction direction,
+                                                     Direction facing, boolean continuingRoute) {
+        if (direction == facing)
+            return facing;
+
+        Direction inner = connections.stream()
+                .filter(connected -> connected != facing && !ClearWarpPipeBlock.isSameEntranceGroup(level, pos, connected, facing))
+                .findFirst().orElse(facing.getOpposite());
+
+        if (continuingRoute && direction == inner.getOpposite())
+            return facing;
+        return inner;
+    }
+
+    private static boolean isShell(Entity entity) {
+        return entity instanceof ShellEntity || entity instanceof DryBonesPartEntity;
     }
 
     @Nullable

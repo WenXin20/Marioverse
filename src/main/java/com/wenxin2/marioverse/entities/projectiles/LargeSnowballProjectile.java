@@ -72,11 +72,12 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.FLOAT);
-    private static final float AIR_ROLL_DRAG = 0.98F;
+    private static final float AIR_ROLL_DRAG = 0.995F;
+    private static final float AIR_SPIN = 0.6F;
     private static final float DAMAGE_PER_SIZE = 0.5F;
     private static final float GROWTH_PER_SPEED = 0.02F;
     private static final float HIT_SPEED = 0.1F;
-    private static final float MAX_ROLL_SPEED = 1.2F;
+    private static final float MAX_ROLL_SPEED = 0.6F;
     private static final float RAM_SPEED = 0.2F;
     private static final float ROLL_SLOWDOWN = 0.8F;
     private static final float ROLL_SMOOTHING = 0.35F;
@@ -141,7 +142,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
     @Override
     protected double getDefaultGravity() {
-        if (this.getDeltaMovement().y() <= 0.0 && !this.level().noCollision(this, this.getBoundingBox().move(0.0, -0.01, 0.0)))
+        if (this.isSupported())
             return 0.0;
         return super.getDefaultGravity();
     }
@@ -488,6 +489,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
         if (player.isShiftKeyDown() && heldStack.is(ItemRegistry.LARGE_SNOWBALL.get())
                 && this.getDeltaMovement().horizontalDistance() < 0.1) {
+            if (!SnowmanBlock.canBuildSnowman(player.level(), this.blockPosition(), 2))
+                return InteractionResult.CONSUME;
             if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), this.blockPosition(),
                     player.getDirection().getOpposite())) {
                 heldStack.consume(1, player);
@@ -781,19 +784,26 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             return;
 
         float targetYaw = (float) Math.atan2(motion.x, motion.z);
+
+        if (this.tickCount <= 1) {
+            this.visualYaw = targetYaw;
+            this.prevVisualYaw = targetYaw;
+            return;
+        }
+
         float difference = Mth.wrapDegrees((targetYaw - this.visualYaw) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
         this.visualYaw += difference * TURN_SPEED;
     }
 
     private void updateRoll() {
-        float radius = this.getBbHeight() * 0.5F;
         Vec3 travelled = this.position().subtract(this.xo, this.yo, this.zo);
         float distance = (float) travelled.horizontalDistance();
+        float rollingSpeed = Math.min(distance * Mth.HALF_PI / this.getBbHeight(), MAX_ROLL_SPEED);
 
-        if (this.isSliding() && distance > 0.005F)
-            this.rollVelocity = Mth.lerp(ROLL_SMOOTHING, this.rollVelocity, Math.min(distance / radius, MAX_ROLL_SPEED));
-        else if (!this.isSliding())
-            this.rollVelocity *= AIR_ROLL_DRAG;
+        if (!this.isSupported())
+            this.rollVelocity = Math.max(this.rollVelocity * AIR_ROLL_DRAG, rollingSpeed * AIR_SPIN);
+        else if (distance > 0.005F)
+            this.rollVelocity = Mth.lerp(ROLL_SMOOTHING, this.rollVelocity, rollingSpeed);
         else if (this.rollVelocity > 0.02F)
             this.rollVelocity *= ROLL_SLOWDOWN;
         else {
@@ -858,5 +868,10 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     public void discardAfterSnowmanBuilt() {
         this.snowmanDiscardTicks = SNOWMAN_DISCARD_DELAY;
         this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private boolean isSupported() {
+        return this.getDeltaMovement().y() <= 0.0
+                && !this.level().noCollision(this, this.getBoundingBox().move(0.0, -0.01, 0.0));
     }
 }

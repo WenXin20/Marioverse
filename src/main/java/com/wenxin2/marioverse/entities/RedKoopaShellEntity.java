@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.ClearPipeNetwork;
 import java.util.List;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -83,6 +84,9 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
     }
 
     public void targetEntity() {
+        if (ClearPipeNetwork.isTravelingInPipe(this))
+            return;
+
         Entity target = null;
         double closestDistance = Double.MAX_VALUE;
         double speed = this.getDeltaMovement().horizontalDistance();

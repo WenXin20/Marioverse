@@ -84,6 +84,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     private boolean leftOwner;
     public Vec3 slidingMovement = Vec3.ZERO;
     @Nullable private UUID throwerUUID;
+    private boolean launched;
     @Nullable private UUID angerTargetUUID;
     private int holdTicks;
 
@@ -198,6 +199,9 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         int deathDuration = this.getData(DataAttachmentRegistry.DEATH_DURATION);
         int reassembleDuration = this.getData(DataAttachmentRegistry.REASSEMBLE_DURATION);
 
+        if (this.onGround() && !ClearPipeNetwork.isTravelingInPipe(this))
+            this.launched = false;
+
         if (!this.leftOwner)
             this.leftOwner = this.checkLeftOwner();
 
@@ -238,17 +242,30 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         if (this.isHeld())
             return;
 
-        if (!this.isMovingShell() || !this.isControlledByLocalInstance()) {
+        if (!this.isControlledByLocalInstance()) {
             super.travel(vec3);
             return;
         }
 
-        if (ClearPipeNetwork.isTravelingInPipe(this)) {
+        if (this.isThrown() && ClearPipeNetwork.isTravelingInPipe(this)) {
             this.slidingMovement = HoldableEntity.travelInClearPipe(this, this.slidingMovement, SLIDE_SPEED);
+            if (!ClearPipeNetwork.isTravelingInPipe(this))
+                this.launched = !this.isMovingShell();
             return;
         }
 
         Vec3 motion = this.getDeltaMovement();
+        Vec3 heading = this.isMovingShell() ? this.slidingMovement : motion;
+
+        if (this.canEnterClearPipes() && HoldableEntity.enterClearPipe(this,
+                new Vec3(heading.x, motion.y - this.getGravity(), heading.z), SLIDE_SPEED))
+            return;
+
+        if (!this.isMovingShell()) {
+            super.travel(vec3);
+            return;
+        }
+
         boolean inFluid = !this.level().getFluidState(this.blockPosition()).isEmpty();
         double fluidScale = inFluid ? 0.5 : 1.0;
 
@@ -457,7 +474,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
     @Override
     public boolean canEnterClearPipes() {
-        return this.isThrown() && this.isMovingShell() && this.isAlive();
+        return this.isThrown() && this.isAlive() && (this.isMovingShell() || this.launched || this.getDeltaMovement().y > 0.1);
     }
 
     @Override
@@ -466,6 +483,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             this.releaseHold();
 
         this.slidingMovement = HoldableEntity.launch(this, thrower);
+        this.launched = true;
         this.throwerUUID = thrower.getUUID();
     }
 
