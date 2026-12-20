@@ -75,7 +75,7 @@ public interface HoldableEntity {
     default Vec3 getHoldPosition(Entity holder, float partialTick) {
         Entity self = (Entity) this;
         Vec3 forward = Vec3.directionFromRotation(0.0F, HoldableEntity.getHolderYaw(holder, partialTick));
-        double distance = holder.getBbWidth() * 0.5 + self.getBbWidth() * 0.5 + 0.35;
+        double distance = holder.getBbWidth() * 0.5 + self.getBbWidth() * 0.5 + 0.05;
 
         return holder.getEyePosition(partialTick).add(forward.scale(distance))
                 .subtract(0.0, 0.45 + self.getBbHeight() * 0.5, 0.0);

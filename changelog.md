@@ -18,6 +18,7 @@
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning
 - Nerfed Hefty & Mega Goomba movement speeds
+- Adjusted arm pose when holding shells & large snowballs
 - Fixed hats rendering below the player skin hat layer
 - Fixed costumes sometimes rendering too small on the arm on first login
 - Fixed pokeys suffocating the head above it inside blocks
