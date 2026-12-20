@@ -26,8 +26,8 @@ public class GoombaSleepGoal extends Goal {
         if (this.cooldown > 0 && !this.goomba.isSleeping())
             this.cooldown--;
 
-        if (this.cooldown == 0 && !this.goomba.isInWater() && !this.goomba.isSleeping()) {
-            if (this.goomba.getRandom().nextInt() < this.chanceToSleep) {
+        if (this.cooldown == 0 && this.goomba.onGround() && !this.goomba.isInWater() && !this.goomba.isSleeping()) {
+            if (this.goomba.getRandom().nextFloat() < this.chanceToSleep) {
                 this.cooldown = ticksBeforeSleepingAgain;
                 return true;
             } else this.cooldown = ticksBeforeSleepingAgain / 2;

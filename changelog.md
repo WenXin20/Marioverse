@@ -30,6 +30,7 @@
   - Block light still prevents spawning
 - Nerfed Hefty & Mega Goomba movement speeds
 - Adjusted arm pose when holding shells & large snowballs
+- Improved Mega & Hefty Goomba splitting
 - Fixed hats rendering below the player skin hat layer
 - Fixed costumes sometimes rendering too small on the arm on first login
 - Fixed pokeys suffocating the head above it inside blocks
@@ -41,6 +42,9 @@
 - Fixed unable to hold empty koopa shells, shift-right-click to return it to an item
 - Fixed Hefty & Mega Goombas pausing before splitting & launching too far
 - Fixed Hefty & Mega Goomba split counts not matching the config
+- Fixed goombas freezing midair when sitting or sleeping
+- Fixed goombas sitting & sleeping far more often than intended
+- Softened the knockback from bumping into sitting or sleeping goombas
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag
 

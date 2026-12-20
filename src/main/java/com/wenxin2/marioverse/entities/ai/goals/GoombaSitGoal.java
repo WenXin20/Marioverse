@@ -28,8 +28,8 @@ public class GoombaSitGoal extends Goal {
         if (this.cooldown > 0 && !this.goomba.isSitting())
             this.cooldown--;
 
-        if (this.cooldown == 0 && !this.goomba.isInWater() && !this.goomba.isSitting()) {
-            if (this.goomba.getRandom().nextInt() < chanceToSit) {
+        if (this.cooldown == 0 && this.goomba.onGround() && !this.goomba.isInWater() && !this.goomba.isSitting()) {
+            if (this.goomba.getRandom().nextFloat() < this.chanceToSit) {
                 this.cooldown = ticksBeforeSittingAgain;
                 return true;
             } else this.cooldown = ticksBeforeSittingAgain / 2;
