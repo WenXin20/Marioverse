@@ -22,6 +22,7 @@
     "PathFinderMixin",
     "PathNavigationAccessor",
     "PiglinAiMixin",
+    "PistonBaseBlockMixin",
     "PlayerMixin",
     "PowderSnowBlockMixin",
     "ProjectileMixin",
@@ -51,6 +52,7 @@
     "LivingEntityRendererAccessor",
     "LivingEntityRendererMixin",
     "PaintingRendererMixin",
+    "PistonHeadRendererMixin",
     "PlayerRendererMixin",
     "SnowGolemHeadLayerMixin",
     "twilightforest.MagicPaintingRendererMixin"

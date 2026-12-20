@@ -108,11 +108,6 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
                 .setValue(WATERLOGGED, context.getLevel().getFluidState(pos).getType() == Fluids.WATER);
     }
 
-    @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return Block.canSupportCenter(level, pos.below(), Direction.UP);
-    }
-
     @NotNull
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
@@ -120,8 +115,8 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
         if (state.getValue(WATERLOGGED))
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 
-        if (direction == Direction.DOWN && !state.canSurvive(level, pos))
-            return Blocks.AIR.defaultBlockState();
+        if (neighborState.is(Blocks.MOVING_PISTON))
+            return state;
         if (direction == Direction.DOWN && !CandyCaneBlock.canHoldSnow(state, level, pos))
             return state.setValue(LAYERS, 0);
         if (direction == Direction.UP && !(neighborState.getBlock() instanceof CandyCaneBlock))
@@ -138,6 +133,22 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
 
         if (!level.isClientSide && !sneaking && belowState.getBlock() instanceof CandyCaneBlock)
             level.setBlock(belowPos, belowState.setValue(TOP, false), Block.UPDATE_ALL);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+
+        if (!oldState.is(Blocks.MOVING_PISTON))
+            return;
+
+        BlockPos belowPos = pos.below();
+        BlockState belowState = level.getBlockState(belowPos);
+
+        if (belowState.getBlock() instanceof CandyCaneBlock && belowState.getValue(TOP))
+            level.setBlock(belowPos, belowState.setValue(TOP, false), Block.UPDATE_ALL);
+        if (state.getValue(TOP) && level.getBlockState(pos.above()).getBlock() instanceof CandyCaneBlock)
+            level.setBlock(pos, state.setValue(TOP, false), Block.UPDATE_ALL);
     }
 
     @NotNull

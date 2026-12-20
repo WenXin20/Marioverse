@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "marioverse:chests/candy_canes_in_snowy_village",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/village/village_snowy_house"
+    }
+  ]
+}

@@ -24,10 +24,16 @@ public class EnchantedCandyCaneBlockEntityRenderer implements BlockEntityRendere
     @Override
     public void render(EnchantedCandyCaneBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource,
                        int packedLight, int packedOverlay) {
-        BlockState state = BlockRegistry.CANDY_CANE.get().withPropertiesOf(blockEntity.getBlockState());
+        EnchantedCandyCaneBlockEntityRenderer.renderCane(this.blockRenderer, blockEntity.getBlockState(), poseStack, bufferSource,
+                packedLight, packedOverlay);
+    }
+
+    public static void renderCane(BlockRenderDispatcher blockRenderer, BlockState enchantedState, PoseStack poseStack,
+                                  MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockState state = BlockRegistry.CANDY_CANE.get().withPropertiesOf(enchantedState);
         VertexConsumer buffer = ItemRenderer.getFoilBuffer(bufferSource, Sheets.cutoutBlockSheet(), true, true);
 
-        this.blockRenderer.getModelRenderer().renderModel(poseStack.last(), buffer, state, this.blockRenderer.getBlockModel(state),
+        blockRenderer.getModelRenderer().renderModel(poseStack.last(), buffer, state, blockRenderer.getBlockModel(state),
                 1.0F, 1.0F, 1.0F, packedLight, packedOverlay, ModelData.EMPTY, RenderType.cutoutMipped());
     }
 }
