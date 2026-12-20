@@ -137,6 +137,9 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP);
             add(event, ItemRegistry.COOKED_PORCUPUFFER);
 
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+
             add(event, ItemRegistry.PIRANHA_PLANT_POD);
             add(event, ItemRegistry.PIRANHA_PLANT_POD, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.TROPICAL);
             add(event, ItemRegistry.PIRANHA_PLANT_POD, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.CAVE);
