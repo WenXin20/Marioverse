@@ -210,6 +210,18 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
+        List<Integer> layers = SnowmanBlock.getSnowLayers(level, bottomPos, state.getValue(SEGMENTS));
+        boolean destroyed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+
+        if (destroyed && !level.isClientSide)
+            for (int i = 0; i < layers.size(); i++)
+                SnowmanBlock.placeSnowLayers(level, bottomPos.above(i), layers.get(i));
+        return destroyed;
+    }
+
+    @Override
     protected boolean isRandomlyTicking(BlockState state) {
         return SnowmanBlock.getPartOffset(state) == 0;
     }
@@ -317,7 +329,8 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         }
 
         if (!SnowmanBlock.decorateSnowman(level, pos, state, stack, true, null))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return SnowmanDecorations.getTargetPart(stack, SnowmanBlock.getSnowmanPart(state)) == null
+                    ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.CONSUME;
 
         if (!level.isClientSide) {
             BlockState facingState = SnowmanBlock.faceClickedSide(level, pos, state, player, hitResult);
@@ -362,7 +375,14 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         for (int i = 0; i < segments; i++)
             if (!SnowmanBlock.canPlacePart(level, pos.above(i)))
                 return false;
-        return Block.canSupportCenter(level, pos.below(), Direction.UP);
+        return !(level.getBlockState(pos.below()).getBlock() instanceof SnowmanBlock)
+                && Block.canSupportCenter(level, pos.below(), Direction.UP);
+    }
+
+    public static boolean canGrowSnowman(Level level, BlockPos pos, BlockState state) {
+        int segments = state.getValue(SEGMENTS);
+
+        return segments < MAX_SEGMENTS && SnowmanBlock.canPlacePart(level, SnowmanBlock.getBottomPos(state, pos).above(segments));
     }
 
     public static boolean buildSnowman(Level level, BlockPos pos, Direction facing) {
@@ -376,7 +396,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         BlockState replaced = level.getBlockState(pos);
         int layers = replaced.getBlock() instanceof SnowLayerBlock ? replaced.getValue(SnowLayerBlock.LAYERS) : 0;
 
-        SnowmanBlock.placeParts(level, pos, facing, segments, layers);
+        SnowmanBlock.placeParts(level, pos, facing, segments, List.of(layers));
         SnowmanBlock.playBuildEffects(level, pos.above(segments - 1));
         return true;
     }
@@ -386,10 +406,10 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         BlockPos bottomPos = SnowmanBlock.getBottomPos(state, pos);
         List<CompoundTag> data = SnowmanBlock.savePartData(level, bottomPos, segments);
 
-        if (segments >= MAX_SEGMENTS || data == null || !SnowmanBlock.canPlacePart(level, bottomPos.above(segments)))
+        if (data == null || !SnowmanBlock.canGrowSnowman(level, pos, state))
             return false;
 
-        SnowmanBlock.placeParts(level, bottomPos, state.getValue(FACING), segments + 1, 0);
+        SnowmanBlock.placeParts(level, bottomPos, state.getValue(FACING), segments + 1, List.of());
         SnowmanBlock.loadPart(level, bottomPos, new CompoundTag());
 
         for (int i = 0; i < segments; i++)
@@ -421,15 +441,19 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         if (segments <= 1 || data == null || !(level.getBlockEntity(bottomPos) instanceof SnowmanBlockEntity bottom))
             return false;
 
+        List<Integer> layers = SnowmanBlock.getSnowLayers(level, bottomPos, segments);
+
         bottom.dropContents(level, bottomPos);
         SnowmanBlock.loadPart(level, topPos, new CompoundTag());
-        SnowmanBlock.placeParts(level, bottomPos, state.getValue(FACING), segments - 1, 0);
+        SnowmanBlock.placeParts(level, bottomPos, state.getValue(FACING), segments - 1, layers);
 
         for (int i = 1; i < segments; i++)
             SnowmanBlock.loadPart(level, bottomPos.above(i - 1), data.get(i));
 
         if (level.getBlockState(topPos).getBlock() instanceof SnowmanBlock)
             level.removeBlock(topPos, false);
+        if (layers.size() == segments)
+            SnowmanBlock.placeSnowLayers(level, topPos, layers.getLast());
         return true;
     }
 
@@ -515,7 +539,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 && level.isUnobstructed(BlockRegistry.SNOWMAN.get().defaultBlockState(), pos, CollisionContext.empty());
     }
 
-    private static void placeParts(Level level, BlockPos bottomPos, Direction facing, int segments, int layers) {
+    private static void placeParts(Level level, BlockPos bottomPos, Direction facing, int segments, List<Integer> layers) {
         List<TripleBlockStates> parts = switch (segments) {
             case 1 -> List.of(TripleBlockStates.TOP);
             case 2 -> List.of(TripleBlockStates.BOTTOM, TripleBlockStates.TOP);
@@ -528,12 +552,27 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             boolean waterlogged = level.getFluidState(partPos).getType() == Fluids.WATER;
 
             level.setBlock(partPos, snowman.setValue(PART, parts.get(i)).setValue(WATERLOGGED, waterlogged)
-                            .setValue(LAYERS, i == 0 && !waterlogged ? layers : 0),
+                            .setValue(LAYERS, i < layers.size() && !waterlogged ? layers.get(i) : 0),
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
 
         for (int i = 0; i < parts.size(); i++)
             level.getBlockState(bottomPos.above(i)).updateNeighbourShapes(level, bottomPos.above(i), Block.UPDATE_ALL);
+    }
+
+    private static List<Integer> getSnowLayers(Level level, BlockPos bottomPos, int segments) {
+        List<Integer> layers = new ArrayList<>();
+
+        for (int i = segments == MAX_SEGMENTS ? 1 : 0; i < segments; i++)
+            layers.add(level.getBlockState(bottomPos.above(i)).getOptionalValue(LAYERS).orElse(0));
+        return layers;
+    }
+
+    private static void placeSnowLayers(Level level, BlockPos pos, int layers) {
+        BlockState snow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.max(layers, 1));
+
+        if (layers > 0 && level.getBlockState(pos).isAir() && snow.canSurvive(level, pos))
+            level.setBlock(pos, snow, Block.UPDATE_ALL);
     }
 
     private static void playBuildEffects(Level level, BlockPos pos) {
@@ -670,10 +709,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         for (int i = segments - 1; i >= 0; i--)
             level.removeBlock(bottomPos.above(i), false);
 
-        BlockState snow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.max(layers, 1));
-
-        if (layers > 0 && level.getBlockState(bottomPos).isAir() && snow.canSurvive(level, bottomPos))
-            level.setBlock(bottomPos, snow, Block.UPDATE_ALL);
+        SnowmanBlock.placeSnowLayers(level, bottomPos, layers);
 
         VoxelShape ground = level.getBlockState(bottomPos).getCollisionShape(level, bottomPos);
         double y = bottomPos.getY() + (ground.isEmpty() ? 0.0 : ground.max(Direction.Axis.Y));
