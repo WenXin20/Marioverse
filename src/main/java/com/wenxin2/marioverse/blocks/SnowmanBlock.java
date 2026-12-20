@@ -216,7 +216,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         List<Integer> layers = SnowmanBlock.getSnowLayers(level, bottomPos, state.getValue(SEGMENTS));
         boolean destroyed = super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
 
-        if (destroyed && !level.isClientSide)
+        if (destroyed)
             for (int i = 0; i < layers.size(); i++)
                 SnowmanBlock.placeSnowLayers(level, bottomPos.above(i), layers.get(i));
         return destroyed;
