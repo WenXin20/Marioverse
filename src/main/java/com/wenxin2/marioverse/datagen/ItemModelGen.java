@@ -46,6 +46,8 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicBlockItem(BlockRegistry.SHROOMGRASS.asItem());
 
         this.basicItem(BlockRegistry.BLUE_ON_OFF_MUSHROOM_TRAMPOLINE_CAP.asItem());
+        this.basicItem(BlockRegistry.CANDY_CANE.asItem());
+        this.waxedItem(BlockRegistry.ENCHANTED_CANDY_CANE.asItem(), BlockRegistry.CANDY_CANE.asItem());
         this.basicItem(BlockRegistry.COIN.asItem());
         this.basicItem(BlockRegistry.DANGO_BLOSSOM.asItem());
         this.basicItem(BlockRegistry.HEDGE.asItem());

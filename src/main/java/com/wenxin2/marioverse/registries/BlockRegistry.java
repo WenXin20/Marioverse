@@ -1,6 +1,8 @@
 package com.wenxin2.marioverse.registries;
 
+import com.wenxin2.marioverse.blocks.CandyCaneBlock;
 import com.wenxin2.marioverse.blocks.CoarseShroomsoilBlock;
+import com.wenxin2.marioverse.blocks.EnchantedCandyCaneBlock;
 import com.wenxin2.marioverse.blocks.LogBridgeStairBlock;
 import com.wenxin2.marioverse.blocks.ScrewBlock;
 import com.wenxin2.marioverse.blocks.SnowmanBlock;
@@ -112,6 +114,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -280,6 +283,8 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> CALCITE_CHECKERED_TILE_STAIRS;
     public static final DeferredBlock<Block> CALCITE_CHECKERED_TILE_WALL;
     public static final DeferredBlock<Block> CALCITE_QUESTION_BLOCK;
+    public static final DeferredBlock<Block> CANDY_CANE;
+    public static final DeferredBlock<Block> CANDY_CANE_BLOCK;
     public static final DeferredBlock<Block> CHERRY_ARROW_SIGN;
     public static final DeferredBlock<Block> CHERRY_HANGING_ARROW_SIGN;
     public static final DeferredBlock<Block> CHERRY_LOG_BRIDGE;
@@ -376,6 +381,7 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> DEEP_WET_MUD;
     public static final DeferredBlock<Block> DIAMOND_SCREW;
     public static final DeferredBlock<Block> DIORITE_BRIDGE;
+    public static final DeferredBlock<Block> ENCHANTED_CANDY_CANE;
     public static final DeferredBlock<Block> END_STONE_BRICK_LOOPHOLE;
     public static final DeferredBlock<Block> END_STONE_BRICK_PEDESTAL;
     public static final DeferredBlock<Block> END_STONE_BRIDGE;
@@ -1113,6 +1119,24 @@ public class BlockRegistry {
                 () -> new ScrewBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WAXED_WEATHERED_COPPER)));
         WAXED_OXIDIZED_COPPER_SCREW = registerBlock("waxed_oxidized_copper_screw",
                 () -> new ScrewBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WAXED_OXIDIZED_COPPER)));
+
+
+        CANDY_CANE = registerBlock("candy_cane",
+                () -> new CandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.3F).noOcclusion().randomTicks()
+                        .isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
+                        .pushReaction(PushReaction.DESTROY)),
+                new Item.Properties().food(FoodRegistry.CANDY_CANE));
+        ENCHANTED_CANDY_CANE = registerBlock("enchanted_candy_cane",
+                () -> new EnchantedCandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.3F).noOcclusion().randomTicks()
+                        .isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
+                        .pushReaction(PushReaction.DESTROY)),
+                new Item.Properties().food(FoodRegistry.ENCHANTED_CANDY_CANE)
+                        .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+        CANDY_CANE_BLOCK = registerBlock("candy_cane_block",
+                () -> new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.8F)));
 
 
         IRON_SPIKE = registerBlock("iron_spike",

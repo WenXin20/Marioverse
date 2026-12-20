@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-11T20:27:23.1810688	Tags for minecraft:damage_type mod id marioverse
+// 1.21.1	2026-12-20T02:34:04.736032	Tags for minecraft:damage_type mod id marioverse
 9df933466eba740757aa754b14a781a3889e1692 data/marioverse/tags/damage_type/bypasses_boo_invulnerability.json
 a0111efea3a965dc3739dcb594e0a67d3c35c264 data/marioverse/tags/damage_type/bypasses_mega_mushroom.json
 664f58c06681c01c00040be881da7374b6bad6df data/marioverse/tags/damage_type/bypasses_super_star.json
@@ -17,6 +17,7 @@ ce9c860ae5eb372d2f0ff25cf6db665ebd70f01b data/marioverse/tags/damage_type/is_shr
 61e7ec6d44a7741b68ab80d3c0e643f4cda61168 data/marioverse/tags/damage_type/is_stomp.json
 57cc73e219d6d846a77b7d763520b0b5d40b9df0 data/marioverse/tags/damage_type/is_super_star.json
 246cac33dbadfb22eed0dafe0a808669a359806d data/marioverse/tags/damage_type/prevents_dry_bones_resurrection.json
+560684528f3ce66ad737dccb2c8247889ef41c17 data/marioverse/tags/damage_type/shatters_dry_bones_shell.json
 38393c5a3661030ab81d0eb3f0b1af3c84bb6fa7 data/marioverse/tags/damage_type/shield_blocks.json
 692569cbc82b8f1f15efe3e49780724150461423 data/marioverse/tags/damage_type/stops_koopa_shell.json
 c1532ff9af7195a0931e4d1636ecab712bc4f9ac data/minecraft/tags/damage_type/bypasses_armor.json

@@ -204,6 +204,8 @@ public class RecipeGen extends RecipeUtils {
         plusRecipe(1, "spikes", BlockRegistry.IRON_SPIKE, Tags.Items.NUGGETS_IRON, Tags.Items.INGOTS_IRON, false, output);
         plusRecipe(1, "storage_bricks", BlockRegistry.STORAGE_RED_NETHER_BRICKS, Items.NETHER_WART, BlockRegistry.STORAGE_NETHER_BRICKS, true, output);
         plusRecipe(4, "glow_block", BlockRegistry.GLOW_BLOCK, Tags.Items.GLASS_BLOCKS_COLORLESS, Blocks.GLOWSTONE, false, output);
+        candyCaneRecipe(4, "candy_canes", BlockRegistry.CANDY_CANE, RecipeCategory.FOOD, Items.SUGAR, Items.HONEY_BOTTLE, Tags.Items.DYES_RED, output);
+        twoByTwoRecipe(1, BlockRegistry.CANDY_CANE_BLOCK, RecipeCategory.BUILDING_BLOCKS, BlockRegistry.CANDY_CANE, output);
         screwRecipe(8, "screws", BlockRegistry.COPPER_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_COPPER, Tags.Items.INGOTS_COPPER, false, output);
         screwRecipe(8, "screws", BlockRegistry.DIAMOND_SCREW, RecipeCategory.REDSTONE, Tags.Items.GEMS_DIAMOND, Tags.Items.GEMS_DIAMOND, false, output);
         screwRecipe(4, "screws", BlockRegistry.GOLD_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_GOLD, Tags.Items.NUGGETS_GOLD, false, output);

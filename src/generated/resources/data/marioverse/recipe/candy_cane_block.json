@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "marioverse:candy_cane_block",
+  "key": {
+    "#": {
+      "item": "marioverse:candy_cane"
+    }
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 1,
+    "id": "marioverse:candy_cane_block"
+  }
+}

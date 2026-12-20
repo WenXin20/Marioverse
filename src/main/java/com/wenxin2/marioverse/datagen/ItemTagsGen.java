@@ -245,6 +245,10 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(Tags.Items.FENCES_WOODEN)
                 .addTag(TagRegistry.WOODEN_PICKET_FENCE_ITEMS);
 
+        tag(Tags.Items.FOODS_CANDY)
+                .add(BlockRegistry.CANDY_CANE.asItem())
+                .add(BlockRegistry.ENCHANTED_CANDY_CANE.asItem());
+
         tag(Tags.Items.FOODS_COOKED_FISH)
                 .add(ItemRegistry.COOKED_CHEEP_CHEEP.get())
                 .add(ItemRegistry.COOKED_PORCUPUFFER.get())
@@ -668,6 +672,8 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
                 .add(Items.GOLDEN_CARROT)
+                .add(BlockRegistry.CANDY_CANE.asItem())
+                .add(BlockRegistry.ENCHANTED_CANDY_CANE.asItem())
                 .addOptional(AETHER_CANDY_CANE)
                 .addOptional(CONFLUENCE_BANANA)
                 .addOptional(CONFLUENCE_MANGO)

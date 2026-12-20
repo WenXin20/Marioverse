@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-13T19:47:04.1012308	Tags for minecraft:worldgen/biome mod id marioverse
+// 1.21.1	2026-12-20T02:34:04.5755288	Tags for minecraft:worldgen/biome mod id marioverse
 45e2314b6fbf2e847bd70c163e678e0e756a1640 data/marioverse/tags/worldgen/biome/cave_piranha_plant_cannot_spawn.json
 45e2314b6fbf2e847bd70c163e678e0e756a1640 data/marioverse/tags/worldgen/biome/deep_cave_piranha_plant_cannot_spawn.json
 7acd972b7a034b9ad9e174b14c2d0693c3d4481d data/marioverse/tags/worldgen/biome/has_boo.json
@@ -31,3 +31,4 @@ b020f6cdcd2d955793278b2f89a178a1d31e599a data/marioverse/tags/worldgen/biome/has
 ebf8fcf19de8793fb2f5aab5b14d1b39b9746809 data/marioverse/tags/worldgen/biome/has_trampoline_caps.json
 40c32276a71acbba542072cfc7916d61f7656107 data/marioverse/tags/worldgen/biome/has_tropical_piranha_plant.json
 ada57d03764fe71c940471ac4773c2ed996e7897 data/marioverse/tags/worldgen/biome/has_warm_cheep_cheep.json
+690bfe740697af59edf6743c86b32bdecda854e7 data/marioverse/tags/worldgen/biome/melts_snowman.json

@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.blocks.entities.ArrowSignBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.BlockSpawnerBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.CheckpointFlagBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.CoinBlockEntity;
+import com.wenxin2.marioverse.blocks.entities.EnchantedCandyCaneBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.GoalPoleBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.PottedPiranhaPlantBlockEntity;
 import com.wenxin2.marioverse.blocks.entities.QuestionBlockEntity;
@@ -29,6 +30,7 @@ public class BlockEntityRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockSpawnerBlockEntity>> BLOCK_SPAWNER_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoinBlockEntity>> COIN_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CheckpointFlagBlockEntity>> CHECKPOINT_FLAG_BLOCK_ENTITY;
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnchantedCandyCaneBlockEntity>> ENCHANTED_CANDY_CANE_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GoalPoleBlockEntity>> GOAL_POLE_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuestionBlockEntity>> INVISIBLE_QUESTION_BLOCK_ENTITY;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PottedPiranhaPlantBlockEntity>> POTTED_PIRANHA_PLANT_BLOCK_ENTITY;
@@ -119,6 +121,10 @@ public class BlockEntityRegistry {
         COIN_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("coin",
                 () -> BlockEntityType.Builder.of(CoinBlockEntity::new,
                                 BlockRegistry.COIN.get()).build(null));
+
+        ENCHANTED_CANDY_CANE_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("enchanted_candy_cane",
+                () -> BlockEntityType.Builder.of(EnchantedCandyCaneBlockEntity::new,
+                                BlockRegistry.ENCHANTED_CANDY_CANE.get()).build(null));
 
         POTTED_PIRANHA_PLANT_BLOCK_ENTITY = Marioverse.BLOCK_ENTITIES.register("potted_piranha_plant",
                 () -> BlockEntityType.Builder.of(PottedPiranhaPlantBlockEntity::new,

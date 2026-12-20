@@ -40,7 +40,10 @@
   "block_type.marioverse.stripped_log_bridge": "Stripped %s Log Bridge",
   "block_type.marioverse.stripped_log_bridge_stairs": "Stripped %s Log Bridge Stairs",
 
+  "block.marioverse.candy_cane": "Candy Cane",
+  "block.marioverse.candy_cane_block": "Candy Cane Block",
   "block.marioverse.coin": "Coin",
+  "block.marioverse.enchanted_candy_cane": "Enchanted Candy Cane",
   "block.marioverse.glow_block": "Glow Block",
   "block.marioverse.iron_spike": "Iron Spike",
   "block.marioverse.pipe_bubbles": "管道气泡",

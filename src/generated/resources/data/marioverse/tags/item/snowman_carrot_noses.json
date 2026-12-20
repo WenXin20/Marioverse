@@ -3,6 +3,8 @@
     "#c:crops/carrot",
     "minecraft:carrot",
     "minecraft:golden_carrot",
+    "marioverse:candy_cane",
+    "marioverse:enchanted_candy_cane",
     {
       "id": "aether:candy_cane",
       "required": false

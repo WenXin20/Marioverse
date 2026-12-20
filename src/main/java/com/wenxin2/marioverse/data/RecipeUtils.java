@@ -545,6 +545,18 @@ public class RecipeUtils extends RecipeProvider {
                 .save(output);
     }
 
+    public void candyCaneRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                                ItemLike inputItem, ItemLike inputItem2, TagKey<Item> dyeTag, RecipeOutput output) {
+        ShapelessRecipeBuilder.shapeless(category, outputItem, outputAmt)
+                .requires(inputItem)
+                .requires(inputItem2)
+                .requires(dyeTag)
+                .unlockedBy(getHasName(inputItem), has(inputItem))
+                .unlockedBy(getHasName(inputItem2), has(inputItem2))
+                .group(Marioverse.MOD_ID + ":" + groupName)
+                .save(output);
+    }
+
     public void checkpointFlagRecipe(int outputAmt, ItemLike outputItem, TagKey<Item> inputItemTag,
                                TagKey<Item> inputItemTag2, ItemLike inputItem, ItemLike inputItem2, RecipeOutput output) {
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, outputItem, outputAmt)

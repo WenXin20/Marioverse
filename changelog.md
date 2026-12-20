@@ -14,6 +14,17 @@
   - Turn it into the mob by right-clicking with a carved pumpkin
   - If built by the player, it will protect the player and anyone on the team.
   - Wild snowmen are hostile to players
+- Added the Candy Cane
+  - Can be eaten for 1 hunger
+  - Can be placed multiple blocks tall, like super mushrooms
+  - Works as a snowman nose
+  - Craftable
+- Added the Enchanted Candy Cane
+  - Can be eaten for 1.5 hunger, granting speed III
+  - Can be placed multiple blocks tall, like super mushrooms
+  - Works as a snowman nose
+- Added the Candy Cane Block
+  - Crafted from 4 candy canes 
 - Changed plastic buckets to be dyeable
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning

@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.datagen;
 
 import com.google.gson.JsonObject;
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.blocks.CandyCaneBlock;
 import com.wenxin2.marioverse.blocks.HangingArrowSignBlock;
 import com.wenxin2.marioverse.blocks.LargeStandingArrowSignBlock;
 import com.wenxin2.marioverse.blocks.LargeWallArrowSignBlock;
@@ -278,6 +279,7 @@ public class BlockStateGen extends BlockStateProvider {
                 BlockRegistry.DEAD_FIRE_CORAL_TOWER.get(),
                 BlockRegistry.DEAD_HORN_CORAL_TOWER.get(),
                 BlockRegistry.DEAD_TUBE_CORAL_TOWER.get());
+        this.logBlocks(BlockRegistry.CANDY_CANE_BLOCK.get());
         this.logBlocks(BlockRegistry.MUSHROOT_LOG.get(),
                 BlockRegistry.STRIPPED_MUSHROOT_LOG.get());
         this.logBlocks(BlockRegistry.SPOOKROOT_LOG.get(),
@@ -342,6 +344,8 @@ public class BlockStateGen extends BlockStateProvider {
         this.cubeInnerOverlayModel(quicksand, texture(quicksand, "_top"), blockTexture(quicksand), texture(quicksand, "_top"));
         this.cubeInnerOverlayModel(redQuicksand, texture(redQuicksand, "_top"), blockTexture(redQuicksand), texture(redQuicksand, "_top"));
         this.cubeMirroredNSModel(BlockRegistry.CALCITE_CHECKERED_TILES.get(), blockTexture(BlockRegistry.CALCITE_CHECKERED_TILES.get()));
+        this.candyCaneModel(BlockRegistry.CANDY_CANE.get(), blockTexture(BlockRegistry.CANDY_CANE.get()));
+        this.enchantedCandyCaneModel(BlockRegistry.ENCHANTED_CANDY_CANE.get(), blockTexture(BlockRegistry.CANDY_CANE.get()));
         this.dottedLineBlockModel(blueDotted, texture(blueDotted, "_off"), blockTexture(blueDotted), false);
         this.dottedLineBlockModel(redDotted, blockTexture(redDotted), texture(redDotted, "_off"), true);
         this.emptyModel(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get(), modLoc("item/" + name(BlockRegistry.CLASSIC_CHECKPOINT_FLAG.get())));
@@ -2437,6 +2441,50 @@ public class BlockStateGen extends BlockStateProvider {
 
         VariantBlockStateBuilder variantBuilder = this.getVariantBuilder(block);
         variantBuilder.partialState().addModels(new ConfiguredModel(model));
+    }
+
+    private void candyCaneModel(Block block, ResourceLocation texture) {
+        String modelName = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        MultiPartBlockStateBuilder builder = this.getMultipartBuilder(block);
+
+        ModelFile model = models()
+                .withExistingParent(modelName, modLoc("block/template_candy_cane"))
+                .texture("particle", texture).texture("top", texture);
+
+        builder.part().modelFile(model).addModel().condition(CandyCaneBlock.TOP, false)
+                .condition(CandyCaneBlock.LAYERS, 0, 1, 2, 3, 4, 5, 6, 7).end();
+
+        for (String suffix : new String[]{"_top", "_top_height12", "_top_height14"}) {
+            ModelFile modelTop = models()
+                    .withExistingParent(modelName + suffix, modLoc("block/template_candy_cane" + suffix))
+                    .texture("particle", texture).texture("top", texture);
+            Integer[] layers = switch (suffix) {
+                case "_top_height12" -> new Integer[]{6};
+                case "_top_height14" -> new Integer[]{7};
+                default -> new Integer[]{0, 1, 2, 3, 4, 5};
+            };
+
+            for (Direction facing : Direction.Plane.HORIZONTAL)
+                builder.part().modelFile(modelTop).rotationY(((int) facing.toYRot() + 180) % 360).addModel()
+                        .condition(CandyCaneBlock.TOP, true).condition(CandyCaneBlock.FACING, facing)
+                        .condition(CandyCaneBlock.LAYERS, layers).end();
+        }
+        this.snowLayerParts(builder);
+    }
+
+    private void enchantedCandyCaneModel(Block block, ResourceLocation particleTexture) {
+        MultiPartBlockStateBuilder builder = this.getMultipartBuilder(block);
+        ModelFile empty = models().getBuilder(this.name(block)).texture("particle", particleTexture).renderType("cutout_mipped");
+
+        builder.part().modelFile(empty).addModel().end();
+        this.snowLayerParts(builder);
+    }
+
+    private void snowLayerParts(MultiPartBlockStateBuilder builder) {
+        for (int layers = 1; layers <= SnowLayerBlock.MAX_HEIGHT; layers++)
+            builder.part().modelFile(models().getExistingFile(mcLoc(layers == SnowLayerBlock.MAX_HEIGHT
+                            ? "block/snow_block" : "block/snow_height" + layers * 2))).addModel()
+                    .condition(CandyCaneBlock.LAYERS, layers).end();
     }
 
     private void screwModel(Block block, ResourceLocation texture) {

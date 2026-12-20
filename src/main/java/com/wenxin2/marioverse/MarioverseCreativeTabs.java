@@ -930,6 +930,10 @@ public class MarioverseCreativeTabs {
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_SLAB);
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_STAIRS);
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_WALL);
+
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+            add(event, BlockRegistry.CANDY_CANE_BLOCK);
         }
 
         if (tab == MARIOVERSE_FUNCTIONAL_TAB.getKey() && !disableModTabs) {
@@ -1123,6 +1127,10 @@ public class MarioverseCreativeTabs {
             add(event, BlockRegistry.WAXED_EXPOSED_COPPER_SCREW);
             add(event, BlockRegistry.WAXED_WEATHERED_COPPER_SCREW);
             add(event, BlockRegistry.WAXED_OXIDIZED_COPPER_SCREW);
+
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+            add(event, BlockRegistry.CANDY_CANE_BLOCK);
 
             add(event, BlockRegistry.FUNGAL_BRIDGE);
             add(event, BlockRegistry.DEEP_FUNGAL_BRIDGE);
@@ -1670,6 +1678,9 @@ public class MarioverseCreativeTabs {
                 addAfter(event, ItemRegistry.SPINY_CHEEP_CHEEP, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP);
                 addAfter(event, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP, ItemRegistry.PORCUPUFFER);
                 addAfter(event, ItemRegistry.PORCUPUFFER, ItemRegistry.COOKED_PORCUPUFFER);
+
+                addAfter(event, Items.PUMPKIN_PIE, BlockRegistry.CANDY_CANE);
+                addAfter(event, BlockRegistry.CANDY_CANE, BlockRegistry.ENCHANTED_CANDY_CANE);
             }
 
             if (tab == CreativeModeTabs.COMBAT) {
@@ -2430,6 +2441,10 @@ public class MarioverseCreativeTabs {
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_PEDESTAL, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_LOOPHOLE);
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_LOOPHOLE, BlockRegistry.WAXED_OXIDIZED_COPPER_BRIDGE);
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_COPPER_BRIDGE, BlockRegistry.SMASHABLE_WAXED_OXIDIZED_CUT_COPPER);
+
+                add(event, BlockRegistry.CANDY_CANE);
+                add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+                add(event, BlockRegistry.CANDY_CANE_BLOCK);
             }
 
             if (tab == CreativeModeTabs.FUNCTIONAL_BLOCKS) {

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-15T19:23:16.0271275	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-20T02:34:04.6877548	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -107,6 +107,7 @@ aeb24f4da760ca691b7300c18413c7baaa27aafe data/marioverse/tags/entity_type/red_ko
 6ea081ba5ae3d243c4206256eeb037b9a84f06ca data/marioverse/tags/entity_type/snowman.json
 544e2ee00b9167499cf35ead543c687cf0423ca8 data/marioverse/tags/entity_type/snowman_can_attack.json
 dbb70dd49de04356cbf59de35c41bb88d587c97e data/marioverse/tags/entity_type/snowman_defends_against.json
+da9ec5f7ed64a0d225e00ee60b8e6d6408b431fb data/marioverse/tags/entity_type/snowman_never_attacks.json
 c923c56ac30dbd17b4c64c0310356b47f160132e data/marioverse/tags/entity_type/snow_pokeys.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/snow_pokey_can_attack.json
 659f755db95cec7ee3f93718a8d2c79e50583b3e data/marioverse/tags/entity_type/spike_panel_immune.json

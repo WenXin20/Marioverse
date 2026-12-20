@@ -28,6 +28,7 @@ import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityR
 import com.wenxin2.marioverse.client.renderers.entities.SnowmanRenderer;
 import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.blocks.EnchantedCandyCaneBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.GoalPoleBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.PottedPiranhaPlantBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.StarCoinBlockEntityRenderer;
@@ -421,6 +422,7 @@ public class MarioverseClient {
         event.registerBlockEntityRenderer(BlockEntityRegistry.BLOCK_SPAWNER_BLOCK_ENTITY.get(), BlockSpawnerBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.CHECKPOINT_FLAG_BLOCK_ENTITY.get(), CheckpointFlagBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.COIN_BLOCK_ENTITY.get(), CoinBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityRegistry.ENCHANTED_CANDY_CANE_BLOCK_ENTITY.get(), EnchantedCandyCaneBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.GOAL_POLE_BLOCK_ENTITY.get(), GoalPoleBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.POTTED_PIRANHA_PLANT_BLOCK_ENTITY.get(), PottedPiranhaPlantBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.SNOWMAN_BLOCK_ENTITY.get(), SnowmanBlockEntityRenderer::new);

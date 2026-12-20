@@ -1,0 +1,49 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"render_type": "cutout_mipped",
+	"textures": {
+		"particle": "marioverse:block/candy_cane",
+		"top": "marioverse:block/candy_cane"
+	},
+	"elements": [
+		{
+			"from": [7, 0, 7],
+			"to": [9, 16, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 16], "texture": "#top"},
+				"east": {"uv": [0, 0, 2, 16], "texture": "#top"},
+				"south": {"uv": [0, 0, 2, 16], "texture": "#top"},
+				"west": {"uv": [0, 0, 2, 16], "texture": "#top"},
+				"up": {"uv": [0, 0, 2, 2], "texture": "#top", "cullface": "up"},
+				"down": {"uv": [0, 14, 2, 16], "texture": "#top", "cullface": "down"}
+			}
+		},
+		{
+			"from": [0, 14, 7],
+			"to": [7, 16, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 15, 8]},
+			"faces": {
+				"north": {"uv": [2, 0, 9, 2], "texture": "#top"},
+				"south": {"uv": [9, 0, 2, 2], "texture": "#top"},
+				"west": {"uv": [0, 0, 2, 2], "texture": "#top"},
+				"up": {"uv": [9, 0, 2, 2], "texture": "#top"},
+				"down": {"uv": [9, 0, 2, 2], "texture": "#top"}
+			}
+		},
+		{
+			"from": [0, 10, 7],
+			"to": [2, 14, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [1, 14, 8]},
+			"faces": {
+				"north": {"uv": [7, 2, 9, 6], "texture": "#top"},
+				"east": {"uv": [7, 2, 9, 6], "texture": "#top"},
+				"south": {"uv": [7, 2, 9, 6], "texture": "#top"},
+				"west": {"uv": [7, 2, 9, 6], "texture": "#top"},
+				"down": {"uv": [7, 4, 9, 6], "texture": "#top"}
+			}
+		}
+	]
+}

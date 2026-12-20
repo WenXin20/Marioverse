@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-15T17:51:09.4332207	Item Models: marioverse
+// 1.21.1	2026-12-20T02:34:04.6914671	Item Models: marioverse
 8bd87ae7519cde96400637a2aeaf3080bb83cbc4 assets/marioverse/models/item/acacia_arrow_sign.json
 96bc850d49ace0d977d0027c8480c77f881abfa6 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_black.json
 ee66d8a0ceddd7dd8d6a34a951464f31fd089ec4 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_blue.json
@@ -407,6 +407,7 @@ fbf0b237a4a3cfc045dc55fc6ee39359c16c6265 assets/marioverse/models/item/brain_cor
 bfc68262a560ac9d8e543df686eb8e5b212d83a7 assets/marioverse/models/item/brown_checkpoint_flag.json
 392376251cf5da22e0fd32a36fc57ff65f56ee0d assets/marioverse/models/item/brown_goal_pole.json
 0a2cb029abd84212f183d5886c136c0ae0cdcc88 assets/marioverse/models/item/bubble_coral_tower.json
+311861187994db227de331a17171d4aad65cb3b7 assets/marioverse/models/item/candy_cane.json
 3978c37ab81dbc8fc2fcaf34818931fc92ab93bc assets/marioverse/models/item/cave_piranha_plant_pod.json
 dac2afd5c07743681bbe6955b76e0eda251dacc3 assets/marioverse/models/item/cave_piranha_plant_spawn_egg.json
 4a7b3be9fd35c70ebd79afbfb96594b68c31bae0 assets/marioverse/models/item/cheep_cheep.json
@@ -836,6 +837,7 @@ ee376cd5ff494d5458fa9e37b4141c7caade1007 assets/marioverse/models/item/dry_bones
 72b6e0a4cb544f2192d3a8b0b3ccf61b561cf0ac assets/marioverse/models/item/eep_cheep.json
 907586e11470848824c730e933926fc2c29939ed assets/marioverse/models/item/eep_cheep_bucket.json
 79027647ffa6ff07996301383f5559267b9c8e21 assets/marioverse/models/item/eep_cheep_spawn_egg.json
+311861187994db227de331a17171d4aad65cb3b7 assets/marioverse/models/item/enchanted_candy_cane.json
 3924c6a2a0f9c8a3c0681665c421be00da0e2c8d assets/marioverse/models/item/exposed_copper_screw.json
 842795da3d83992d1f0e903cbce275ef4268042d assets/marioverse/models/item/fire_bodice.json
 6630052072c5c0258d45444f93ffd4cad129da4d assets/marioverse/models/item/fire_coral_tower.json

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_candy_cane": {
+      "conditions": {
+        "items": [
+          {
+            "items": "marioverse:candy_cane"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "marioverse:candy_cane_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_candy_cane"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "marioverse:candy_cane_block"
+    ]
+  }
+}
