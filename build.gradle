@@ -91,6 +91,7 @@ dependencies {
     compileOnly "curse.maven:deep-aether-852465:6839619"
     implementation "curse.maven:gardens-of-the-dead-683174:5640395"
     implementation "curse.maven:guard-villagers-360203:6066966"
+    implementation "maven.modrinth:haunted-harvest:GdJA2UIU" // Requires Moonlight
     implementation "curse.maven:hole-filler-mod-440585:6583948"
     compileOnly "curse.maven:immersive-paintings-639584:7583940" // Requires Fzzy Config
     implementation "curse.maven:inspectability-1312917:6805145"

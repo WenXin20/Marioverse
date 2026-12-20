@@ -2,6 +2,42 @@
   "values": [
     "#c:crops/carrot",
     "minecraft:carrot",
-    "minecraft:golden_carrot"
+    "minecraft:golden_carrot",
+    {
+      "id": "confluence:banana",
+      "required": false
+    },
+    {
+      "id": "confluence:mango",
+      "required": false
+    },
+    {
+      "id": "create:bar_of_chocolate",
+      "required": false
+    },
+    {
+      "id": "hauntedharvest:candy_corn",
+      "required": false
+    },
+    {
+      "id": "hauntedharvest:corn",
+      "required": false
+    },
+    {
+      "id": "hauntedharvest:corn_on_the_cob",
+      "required": false
+    },
+    {
+      "id": "quark:enchanted_fruit",
+      "required": false
+    },
+    {
+      "id": "snowyspirit:candy_cane",
+      "required": false
+    },
+    {
+      "id": "twilightforest:skyberry",
+      "required": false
+    }
   ]
 }

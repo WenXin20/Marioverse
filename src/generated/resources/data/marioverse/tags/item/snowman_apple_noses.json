@@ -16,7 +16,39 @@
       "required": false
     },
     {
+      "id": "confluence:apricot",
+      "required": false
+    },
+    {
       "id": "confluence:blessed_apple",
+      "required": false
+    },
+    {
+      "id": "confluence:blood_orange",
+      "required": false
+    },
+    {
+      "id": "confluence:grapefruit",
+      "required": false
+    },
+    {
+      "id": "confluence:lemon",
+      "required": false
+    },
+    {
+      "id": "confluence:peach",
+      "required": false
+    },
+    {
+      "id": "confluence:plum",
+      "required": false
+    },
+    {
+      "id": "confluence:pomegranate",
+      "required": false
+    },
+    {
+      "id": "confluence:spicy_pepper",
       "required": false
     },
     {
@@ -29,6 +61,18 @@
     },
     {
       "id": "hauntedharvest:rotten_apple",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:hanging_earlight_fruit",
+      "required": false
+    },
+    {
+      "id": "twilightforest:blueberry",
+      "required": false
+    },
+    {
+      "id": "twilightforest:maloberry",
       "required": false
     }
   ]

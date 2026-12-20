@@ -39,7 +39,8 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
     private static final ResourceLocation HH_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
     private static final ResourceLocation HH_CANDY_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "candy_corn");
-    private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
+    private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn");
+    private static final ResourceLocation HH_CORN_ON_THE_COB = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
     private static final ResourceLocation HH_ROTTEN_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "rotten_apple");
     private static final ResourceLocation QUARK_ENCHANTED_FRUIT = ResourceLocation.fromNamespaceAndPath("quark", "enchanted_fruit");
     private static final ResourceLocation RU_EARLIGHT_FRUIT = ResourceLocation.fromNamespaceAndPath("regions_unexplored", "hanging_earlight_fruit");
@@ -634,12 +635,21 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptional(AETHER_WHITE_APPLE)
                 .addOptional(BURNT_BAKED_APPLE)
                 .addOptional(CONFLUENCE_AEGIS_APPLE)
+                .addOptional(CONFLUENCE_APRICOT)
                 .addOptional(CONFLUENCE_BLESSED_APPLE)
+                .addOptional(CONFLUENCE_BLOOD_ORANGE)
+                .addOptional(CONFLUENCE_GRAPEFRUIT)
+                .addOptional(CONFLUENCE_LEMON)
+                .addOptional(CONFLUENCE_PEACH)
+                .addOptional(CONFLUENCE_PLUM)
+                .addOptional(CONFLUENCE_POMEGRANATE)
                 .addOptional(CONFLUENCE_SPICY_PEPPER)
                 .addOptional(CREATE_HONEYED_APPLE)
                 .addOptional(HH_BAKED_APPLE)
                 .addOptional(HH_ROTTEN_APPLE)
-                .addOptional(QUARK_ENCHANTED_FRUIT);
+                .addOptional(RU_EARLIGHT_FRUIT)
+                .addOptional(TF_BLUEBERRY)
+                .addOptional(TF_MALOBERRY);
 
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
@@ -648,9 +658,15 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
                 .add(Items.GOLDEN_CARROT)
+                .addOptional(CONFLUENCE_BANANA)
+                .addOptional(CONFLUENCE_MANGO)
+                .addOptional(CREATE_CHOCOLATE)
                 .addOptional(HH_CANDY_CORN)
                 .addOptional(HH_CORN)
-                .addOptional(SS_CANDY_CANE);
+                .addOptional(HH_CORN_ON_THE_COB)
+                .addOptional(QUARK_ENCHANTED_FRUIT)
+                .addOptional(SS_CANDY_CANE)
+                .addOptional(TF_SKYBERRY);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
                 .addOptionalTag(TF_TROPHIES)
