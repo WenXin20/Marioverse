@@ -376,6 +376,14 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         };
     }
 
+    public static BlockPos getBuildPos(Level level, BlockPos pos) {
+        return SnowmanBlock.isFullSnow(level.getBlockState(pos)) ? pos.above() : pos;
+    }
+
+    private static boolean isFullSnow(BlockState state) {
+        return state.getBlock() instanceof SnowLayerBlock && state.getValue(SnowLayerBlock.LAYERS) == SnowLayerBlock.MAX_HEIGHT;
+    }
+
     public static boolean canBuildSnowman(Level level, BlockPos pos, int segments) {
         for (int i = 0; i < segments; i++)
             if (!SnowmanBlock.canPlacePart(level, pos.above(i)))
@@ -401,7 +409,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         BlockState replaced = level.getBlockState(pos);
         int layers = replaced.getBlock() instanceof SnowLayerBlock ? replaced.getValue(SnowLayerBlock.LAYERS) : 0;
 
-        SnowmanBlock.placeParts(level, pos, facing, segments, List.of(layers));
+        SnowmanBlock.placeParts(level, pos, facing, segments, segments == MAX_SEGMENTS ? List.of() : List.of(layers));
         SnowmanBlock.playBuildEffects(level, pos.above(segments - 1));
         return true;
     }
@@ -542,7 +550,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     private static boolean canPlacePart(Level level, BlockPos pos) {
-        return level.getBlockState(pos).canBeReplaced()
+        return level.getBlockState(pos).canBeReplaced() && !SnowmanBlock.isFullSnow(level.getBlockState(pos))
                 && level.isUnobstructed(BlockRegistry.SNOWMAN.get().defaultBlockState(), pos, CollisionContext.empty());
     }
 
@@ -632,7 +640,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     public static boolean canShearSnowman(BlockState state, SnowmanBlockEntity snowmanBE) {
-        return SnowmanDecorations.canShear(snowmanBE, SnowmanBlock.getSnowmanPart(state)) || SnowmanBlock.canShrink(state);
+        return SnowmanDecorations.canShear(snowmanBE, SnowmanBlock.getSnowmanPart(state)) || SnowmanBlock.canShearSegment(state);
     }
 
     public static ItemStack shearSnowman(Level level, BlockPos pos, BlockState state) {
@@ -642,7 +650,7 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         SnowmanPart part = SnowmanBlock.getSnowmanPart(state);
 
         if (!SnowmanDecorations.canShear(snowmanBE, part))
-            return SnowmanBlock.canShrink(state) && SnowmanBlock.shrinkSnowman(level, pos, state)
+            return SnowmanBlock.canShearSegment(state) && SnowmanBlock.removeBottomSegment(level, pos, state)
                     ? new ItemStack(ItemRegistry.LARGE_SNOWBALL.get()) : ItemStack.EMPTY;
 
         ItemStack removed = SnowmanDecorations.shear(snowmanBE, part);
@@ -652,8 +660,18 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         return removed;
     }
 
-    private static boolean canShrink(BlockState state) {
-        return state.getValue(SEGMENTS) > 1 && SnowmanBlock.getPartOffset(state) == 0;
+    private static boolean canShearSegment(BlockState state) {
+        return SnowmanBlock.getPartOffset(state) == 0;
+    }
+
+    private static boolean removeBottomSegment(Level level, BlockPos pos, BlockState state) {
+        if (state.getValue(SEGMENTS) > 1)
+            return SnowmanBlock.shrinkSnowman(level, pos, state);
+        if (!level.removeBlock(pos, false))
+            return false;
+
+        SnowmanBlock.placeSnowLayers(level, pos, state.getValue(LAYERS));
+        return true;
     }
 
     @Nullable
