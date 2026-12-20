@@ -908,7 +908,7 @@ public class ClientEventHandlers {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
         poseStack.pushPose();
-        poseStack.translate(0.1F, 0.08F, side * 0.34F);
+        poseStack.translate(0.35F, 0.08F, side * 0.34F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * -6.0F));
