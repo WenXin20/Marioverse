@@ -499,6 +499,10 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(ItemTags.FOOT_ARMOR).addTag(TagRegistry.SHOES);
 
+        tag(TagRegistry.ANIMATES_SNOWMAN)
+                .addTag(Tags.Items.PUMPKINS_CARVED)
+                .addTag(Tags.Items.PUMPKINS_JACK_O_LANTERNS);
+
         tag(TagRegistry.ARROW_ERASERS)
                 .addTag(Tags.Items.TOOLS_BRUSH)
                 .addTag(Tags.Items.TOOLS_SHEAR)
@@ -655,6 +659,11 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(TagRegistry.SNOWMAN_ARMS)
                 .addTag(Tags.Items.RODS_WOODEN);
 
+        tag(TagRegistry.SNOWMAN_BUTTONS)
+                .addTag(ItemTags.COALS);
+
+        tag(TagRegistry.SNOWMAN_CANNOT_WEAR);
+
         tag(TagRegistry.SNOWMAN_CARROT_NOSES)
                 .addTag(Tags.Items.CROPS_CARROT)
                 .add(Items.CARROT)
@@ -669,6 +678,8 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptional(QUARK_ENCHANTED_FRUIT)
                 .addOptional(SS_CANDY_CANE)
                 .addOptional(TF_SKYBERRY);
+
+        tag(TagRegistry.SNOWMAN_EQUIPMENT);
 
         tag(TagRegistry.SNOWMAN_HIDES_HEAD)
                 .addOptionalTag(TF_TROPHIES)

@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -35,6 +36,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,7 +44,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -70,7 +71,6 @@ import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
@@ -145,13 +145,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float TRIM_CHANCE = 0.1F;
 
     private static final float BOW_CHANCE = 0.5F;
-    private static final float HARD_WEAPON_CHANCE = 0.05F;
-    private static final float LARGE_SNOWBALL_CHANCE = 0.1F;
-    private static final float WEAPON_CHANCE = 0.01F;
+    private static final float HARD_WEAPON_MULTIPLIER = 5.0F;
 
     private static final float FIRE_DAMAGE_MULTIPLIER = 2.0F;
     private static final float MELT_DAMAGE = 1.0F;
-    private static final float SNOWBALL_DAMAGE = 1.0F;
     private static final float SNOWBALL_INACCURACY = 5.0F;
     private static final float SNOWBALL_VELOCITY = 1.6F;
 
@@ -290,16 +287,22 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.goalSelector.addGoal(3, new LookAtEntityTagGoal(this, TagRegistry.SNOWMAN_CAN_ATTACK, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new ProtectOwnerGoal<>(this));
+        this.targetSelector.addGoal(2, new ProtectOwnerGoal<>(this) {
+            @Override
+            public boolean canUse() {
+                return ConfigRegistry.SNOWMAN_PROTECTS_OWNER.get() && super.canUse();
+            }
+        });
         this.targetSelector.addGoal(3, new NearestAttackableTagGoal(this, TagRegistry.SNOWMAN_DEFENDS_AGAINST, 10, true, false,
-                target -> this.getOwnerUUID() != null && !(target instanceof Creeper)) {
+                target -> this.getOwnerUUID() != null) {
             @Override
             protected boolean isPotentialTarget(LivingEntity entity) {
                 return entity instanceof Enemy || super.isPotentialTarget(entity);
             }
         });
         this.targetSelector.addGoal(3, new NearestAttackableTagGoal(this, TagRegistry.SNOWMAN_CAN_ATTACK, 10, true, false,
-                target -> this.getOwnerUUID() == null));
+                target -> this.getOwnerUUID() == null
+                        && (!(target instanceof Player) || ConfigRegistry.SNOWMAN_ATTACKS_PLAYERS.get())));
     }
 
     @Override
@@ -412,7 +415,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                     this.setLeftArm(new ItemStack(Items.STICK));
                     this.setRightArm(new ItemStack(Items.STICK));
 
-                    if (random.nextFloat() < (difficulty.getDifficulty() == Difficulty.HARD ? HARD_WEAPON_CHANCE : WEAPON_CHANCE))
+                    if (random.nextFloat() < ConfigRegistry.SNOWMAN_WEAPON_CHANCE.get()
+                            * (difficulty.getDifficulty() == Difficulty.HARD ? HARD_WEAPON_MULTIPLIER : 1.0F))
                         this.setSpawnEquipment(EquipmentSlot.MAINHAND, new ItemStack(random.nextFloat() < BOW_CHANCE
                                 ? Items.BOW : Items.IRON_SWORD), random);
                 }
@@ -523,9 +527,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
         InteractionHand hand = body == null ? null : body.getThrowingHand();
         Vec3 origin = hand == null ? this.getEyePosition().subtract(0.0, 0.1, 0.0) : body.getHandPosition(hand);
-        ThrowableProjectile projectile = this.getRandom().nextFloat() < LARGE_SNOWBALL_CHANCE
+        ThrowableProjectile projectile = this.getRandom().nextFloat() < ConfigRegistry.SNOWMAN_LARGE_SNOWBALL_CHANCE.get()
                 ? new LargeSnowballProjectile(this.level(), origin.x, origin.y, origin.z)
-                : new DamagingSnowball(this.level(), origin.x, origin.y, origin.z, SNOWBALL_DAMAGE);
+                : new DamagingSnowball(this.level(), origin.x, origin.y, origin.z,
+                        ConfigRegistry.SNOWMAN_SNOWBALL_DAMAGE.get().floatValue());
         Vec3 aim = this.getSnowballAim(target, origin, projectile.getGravity());
 
         projectile.setOwner(this);
@@ -564,6 +569,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     @Override
     public boolean canAttack(LivingEntity target) {
         if (target instanceof ShellEntity shell && (shell.getOwner() instanceof Player || shell.getHolder() instanceof Player))
+            return false;
+        if (target.getType().is(TagRegistry.SNOWMAN_NEVER_ATTACKS))
             return false;
         return !(target instanceof SnowmanEntity) && !target.getUUID().equals(this.getOwnerUUID()) && super.canAttack(target);
     }
@@ -790,6 +797,17 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         return current;
     }
 
+    public List<SnowmanEntity> getEntireStack() {
+        List<SnowmanEntity> stack = new ArrayList<>();
+        SnowmanEntity segment = this.getBottomSegment();
+
+        while (segment != null) {
+            stack.add(segment);
+            segment = segment.getFirstPassenger() instanceof SnowmanEntity passenger ? passenger : null;
+        }
+        return stack;
+    }
+
     protected <E extends GeoAnimatable> PlayState walkController(final AnimationState<E> event) {
         SnowmanEntity bottom = this.getBottomSegment();
 
@@ -1003,7 +1021,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     private void setSpawnEquipment(EquipmentSlot slot, ItemStack stack, RandomSource random) {
-        if (stack.isEmpty())
+        if (stack.isEmpty() || stack.is(TagRegistry.SNOWMAN_CANNOT_WEAR))
             return;
 
         if (stack.is(ItemTags.TRIMMABLE_ARMOR) && random.nextFloat() < TRIM_CHANCE)
@@ -1038,6 +1056,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (this.isPersistenceRequired())
             body.setPersistenceRequired();
 
+        body.setCustomName(this.getCustomName());
+        body.setCustomNameVisible(this.isCustomNameVisible());
         body.setOwnerUUID(this.getOwnerUUID());
         this.level().addFreshEntity(body);
         this.startRiding(body, true);
@@ -1062,10 +1082,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     }
 
     private void tickSnowEffects() {
-        if (this.level().getBiome(this.blockPosition()).is(BiomeTags.SNOW_GOLEM_MELTS))
+        if (this.isMelting())
             this.hurt(this.damageSources().onFire(), MELT_DAMAGE);
 
-        if (this.isPassenger() || !EventHooks.canEntityGrief(this.level(), this))
+        if (this.isPassenger() || !ConfigRegistry.SNOWMAN_TRAIL.get() || !EventHooks.canEntityGrief(this.level(), this))
             return;
 
         BlockState snow = Blocks.SNOW.defaultBlockState();
@@ -1080,6 +1100,10 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 this.level().gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(this, snow));
             }
         }
+    }
+
+    private boolean isMelting() {
+        return ConfigRegistry.SNOWMAN_MELTS.get() && this.level().getBiome(this.blockPosition()).is(TagRegistry.MELTS_SNOWMAN);
     }
 
     private void tickExpression() {
@@ -1099,7 +1123,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         SnowmanExpression current = this.getExpression();
         SnowmanExpression expression;
 
-        if (this.isOnFire() || this.level().getBiome(this.blockPosition()).is(BiomeTags.SNOW_GOLEM_MELTS))
+        if (this.isOnFire() || this.isMelting())
             expression = SnowmanExpression.SAD;
         else if (hurt)
             expression = SnowmanExpression.SHOCKED;

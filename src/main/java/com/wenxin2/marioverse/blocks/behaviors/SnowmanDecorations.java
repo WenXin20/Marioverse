@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.SwordItem;
@@ -51,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
 public class SnowmanDecorations {
     @Nullable
     public static SnowmanPart getTargetPart(ItemStack stack, SnowmanPart clicked) {
-        if (stack.is(ItemTags.COALS))
+        if (stack.is(TagRegistry.SNOWMAN_BUTTONS))
             return clicked;
         if (stack.getItem() instanceof DyeItem)
             return clicked == SnowmanPart.HEAD ? SnowmanPart.HEAD : SnowmanPart.BODY;
@@ -64,7 +64,7 @@ public class SnowmanDecorations {
 
     public static boolean decorate(SnowmanDecoratable snowman, SnowmanPart part, ItemStack stack, boolean simulate,
                                    @Nullable HumanoidArm side) {
-        if (stack.is(ItemTags.COALS)) {
+        if (stack.is(TagRegistry.SNOWMAN_BUTTONS)) {
             if (part == SnowmanPart.HEAD) {
                 if (snowman.hasFullFace())
                     return false;
@@ -285,20 +285,29 @@ public class SnowmanDecorations {
     }
 
     public static boolean isHeadItem(ItemStack stack) {
+        if (stack.is(TagRegistry.SNOWMAN_CANNOT_WEAR))
+            return false;
         return stack.is(ItemRegistry.PLASTIC_BUCKET)
                 || (Equipable.get(stack) instanceof Equipable equipable && equipable.getEquipmentSlot() == EquipmentSlot.HEAD);
     }
 
     public static boolean isHandItem(ItemStack stack) {
-        return SnowmanDecorations.isMeleeWeapon(stack) || SnowmanDecorations.isBow(stack) || stack.getItem() instanceof ShieldItem
-                || stack.is(Items.TOTEM_OF_UNDYING) || stack.is(Tags.Items.TOOLS_SHIELD);
+        if (stack.is(TagRegistry.SNOWMAN_CANNOT_WEAR))
+            return false;
+        return SnowmanDecorations.isMeleeWeapon(stack) || SnowmanDecorations.isBow(stack) || SnowmanDecorations.isDefensiveItem(stack)
+                || stack.is(TagRegistry.SNOWMAN_EQUIPMENT);
     }
 
     public static boolean isMeleeWeapon(ItemStack stack) {
         Item item = stack.getItem();
 
         return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || item instanceof MaceItem
-                || stack.is(Tags.Items.MELEE_WEAPON_TOOLS);
+                || stack.is(Tags.Items.MELEE_WEAPON_TOOLS) || (stack.is(TagRegistry.SNOWMAN_EQUIPMENT)
+                && !(item instanceof ProjectileWeaponItem) && !SnowmanDecorations.isBow(stack) && !SnowmanDecorations.isDefensiveItem(stack));
+    }
+
+    public static boolean isDefensiveItem(ItemStack stack) {
+        return stack.getItem() instanceof ShieldItem || stack.is(Tags.Items.TOOLS_SHIELD) || stack.is(Items.TOTEM_OF_UNDYING);
     }
 
     public static boolean isBow(ItemStack stack) {
@@ -310,7 +319,8 @@ public class SnowmanDecorations {
     }
 
     public static boolean isAnimatingItem(ItemStack stack) {
-        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof CarvedPumpkinBlock;
+        return stack.is(TagRegistry.ANIMATES_SNOWMAN)
+                || (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof CarvedPumpkinBlock);
     }
 
     public static void playDecorateSound(Level level, Vec3 pos, ItemStack stack, SoundSource source) {

@@ -11,9 +11,11 @@ import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.registries.BlockRegistry;
+import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -27,7 +29,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -471,12 +472,14 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     private static boolean isMelting(Level level, BlockPos bottomPos, BlockPos topPos) {
-        return level.getBiome(bottomPos).is(BiomeTags.SNOW_GOLEM_MELTS)
+        if (!ConfigRegistry.SNOWMAN_MELTS.get())
+            return false;
+        return level.getBiome(bottomPos).is(TagRegistry.MELTS_SNOWMAN)
                 || Math.max(level.getBrightness(LightLayer.BLOCK, bottomPos), level.getBrightness(LightLayer.BLOCK, topPos)) > 11;
     }
 
     private static boolean isSnowingOn(Level level, BlockPos bottomPos, BlockPos topPos) {
-        return level.isRaining() && level.canSeeSky(topPos.above())
+        return ConfigRegistry.SNOWMAN_SNOW_ACCUMULATION.get() && level.isRaining() && level.canSeeSky(topPos.above())
                 && level.getBiome(bottomPos).value().getPrecipitationAt(bottomPos) == Biome.Precipitation.SNOW;
     }
 

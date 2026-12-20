@@ -988,6 +988,9 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
         tag(TagRegistry.SNOWMAN_DEFENDS_AGAINST)
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
+        tag(TagRegistry.SNOWMAN_NEVER_ATTACKS)
+                .add(EntityType.CREEPER);
+
         tag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.SNOWMAN.get())
                 .add(EntityRegistry.SNOWMAN_BODY.get())

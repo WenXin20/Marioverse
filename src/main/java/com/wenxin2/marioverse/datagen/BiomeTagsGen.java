@@ -116,6 +116,10 @@ public class BiomeTagsGen extends BiomeTagsProvider {
                 .add(Biomes.LUSH_CAVES);
 
 
+        tag(TagRegistry.MELTS_SNOWMAN)
+                .addTag(BiomeTags.SNOW_GOLEM_MELTS);
+
+
         tag(TagRegistry.HAS_BRICK_LANES)
                 .addTag(Tags.Biomes.IS_MUSHROOM)
                 .addTag(Tags.Biomes.IS_PLAINS)

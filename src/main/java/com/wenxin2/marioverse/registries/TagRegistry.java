@@ -49,6 +49,7 @@ public class TagRegistry {
     public static final TagKey<Biome> HAS_TRAMPOLINE_CAPS = biomeTags("has_trampoline_caps");
     public static final TagKey<Biome> HAS_TROPICAL_PIRANHA_PLANT = biomeTags("has_tropical_piranha_plant");
     public static final TagKey<Biome> HAS_WARM_CHEEP_CHEEP = biomeTags("has_warm_cheep_cheep");
+    public static final TagKey<Biome> MELTS_SNOWMAN = biomeTags("melts_snowman");
 
     public static final TagKey<Block> ABILITY_BLOCKS = blockTags("ability_blocks");
     public static final TagKey<Block> ARROW_SIGNS = blockTags("arrow_signs");
@@ -220,6 +221,7 @@ public class TagRegistry {
     public static final TagKey<Fluid> FREEZES_INTO_OBSIDIAN = fluidTags("freezes_into_obsidian");
 
     public static final TagKey<Item> ABILITY_BLOCK_ITEMS = itemTags("ability_blocks");
+    public static final TagKey<Item> ANIMATES_SNOWMAN = itemTags("animates_snowman");
     public static final TagKey<Item> ARROW_ERASERS = itemTags("arrow_erasers");
     public static final TagKey<Item> ARROW_SIGN_ITEMS = itemTags("arrow_signs");
     public static final TagKey<Item> BLOCK_SPAWNER_CANNOT_DISPLAY = itemTags("block_spawner_cannot_display");
@@ -340,7 +342,10 @@ public class TagRegistry {
     public static final TagKey<Item> SMASHABLE_BLOCK_ITEMS = itemTags("smashable_blocks");
     public static final TagKey<Item> SNOWMAN_APPLE_NOSES = itemTags("snowman_apple_noses");
     public static final TagKey<Item> SNOWMAN_ARMS = itemTags("snowman_arms");
+    public static final TagKey<Item> SNOWMAN_BUTTONS = itemTags("snowman_buttons");
+    public static final TagKey<Item> SNOWMAN_CANNOT_WEAR = itemTags("snowman_cannot_wear");
     public static final TagKey<Item> SNOWMAN_CARROT_NOSES = itemTags("snowman_carrot_noses");
+    public static final TagKey<Item> SNOWMAN_EQUIPMENT = itemTags("snowman_equipment");
     public static final TagKey<Item> SNOWMAN_HIDES_HEAD = itemTags("snowman_hides_head");
     public static final TagKey<Item> SPOOKROOT_LOG_ITEMS = itemTags("spookroot_logs");
     public static final TagKey<Item> SPOOKROOT_PLANK_ITEMS = itemTags("spookroot_planks");
@@ -488,6 +493,7 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> SNOWMAN_ENTITIES = entityTypeTags("snowman");
     public static final TagKey<EntityType<?>> SNOWMAN_CAN_ATTACK = entityTypeTags("snowman_can_attack");
     public static final TagKey<EntityType<?>> SNOWMAN_DEFENDS_AGAINST = entityTypeTags("snowman_defends_against");
+    public static final TagKey<EntityType<?>> SNOWMAN_NEVER_ATTACKS = entityTypeTags("snowman_never_attacks");
     public static final TagKey<EntityType<?>> SPIKE_PANEL_IMMUNE = entityTypeTags("spike_panel_immune");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_AVOIDS = entityTypeTags("spiny_cheep_cheep_avoids");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_CAN_ATTACK = entityTypeTags("spiny_cheep_cheep_can_attack");

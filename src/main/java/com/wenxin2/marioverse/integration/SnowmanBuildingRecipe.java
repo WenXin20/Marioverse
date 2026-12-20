@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 
 public record SnowmanBuildingRecipe(List<List<ItemStack>> inputs, ItemStack output, int startSegments, int endSegments,
@@ -45,7 +44,7 @@ public record SnowmanBuildingRecipe(List<List<ItemStack>> inputs, ItemStack outp
     }
 
     public static List<ItemStack> getCoal() {
-        return SnowmanBuildingRecipe.items(stack -> stack.is(ItemTags.COALS));
+        return SnowmanBuildingRecipe.items(stack -> stack.is(TagRegistry.SNOWMAN_BUTTONS));
     }
 
     public static List<ItemStack> getHats() {
