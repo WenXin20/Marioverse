@@ -42,6 +42,10 @@
       "required": false
     },
     {
+      "id": "supplementaries:candy",
+      "required": false
+    },
+    {
       "id": "twilightforest:skyberry",
       "required": false
     }

@@ -47,6 +47,7 @@ public class ItemTagsGen extends ItemTagsProvider {
     private static final ResourceLocation RU_EARLIGHT_FRUIT = ResourceLocation.fromNamespaceAndPath("regions_unexplored", "hanging_earlight_fruit");
     private static final ResourceLocation SIMULATED_HONEY_GLUE = ResourceLocation.fromNamespaceAndPath("simulated", "honey_glue");
     private static final ResourceLocation SS_CANDY_CANE = ResourceLocation.fromNamespaceAndPath("snowyspirit", "candy_cane");
+    private static final ResourceLocation SUPP_CANDY = ResourceLocation.fromNamespaceAndPath("supplementaries", "candy");
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
     private static final ResourceLocation SUPP_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
@@ -683,6 +684,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptional(HH_CORN_ON_THE_COB)
                 .addOptional(QUARK_ENCHANTED_FRUIT)
                 .addOptional(SS_CANDY_CANE)
+                .addOptional(SUPP_CANDY)
                 .addOptional(TF_SKYBERRY);
 
         tag(TagRegistry.SNOWMAN_EQUIPMENT);
