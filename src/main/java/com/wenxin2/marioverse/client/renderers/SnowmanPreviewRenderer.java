@@ -11,6 +11,7 @@ import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.entities.SnowmanDecoratable;
 import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.integration.SnowmanBuildingRecipe;
+import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import java.util.Collections;
@@ -33,7 +34,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public class SnowmanPreviewRenderer {
@@ -76,6 +77,7 @@ public class SnowmanPreviewRenderer {
         Entity snowball = SnowmanPreviewRenderer.getEntity(EntityRegistry.LARGE_SNOWBALL.get(), level, true);
         PoseStack poseStack = graphics.pose();
         MultiBufferSource.BufferSource bufferSource = graphics.bufferSource();
+        Matrix4f basePose = new Matrix4f(poseStack.last().pose());
         Vector3f itemPosition = null;
         float top;
 
@@ -89,7 +91,7 @@ public class SnowmanPreviewRenderer {
 
         poseStack.pushPose();
         poseStack.translate(-0.5F, -1.0F, -0.5F);
-        minecraft.getBlockRenderer().renderSingleBlock(Blocks.SNOW_BLOCK.defaultBlockState(), poseStack, bufferSource,
+        minecraft.getBlockRenderer().renderSingleBlock(BlockRegistry.SHROOMGRASS_BLOCK.get().defaultBlockState(), poseStack, bufferSource,
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
 
@@ -123,7 +125,7 @@ public class SnowmanPreviewRenderer {
 
             if (addedItem.is(ItemRegistry.LARGE_SNOWBALL))
                 SnowmanPreviewRenderer.renderEntity(snowball, poseStack, bufferSource, dropY);
-            else itemPosition = poseStack.last().pose().transformPosition(0.0F, dropY, 0.0F, new Vector3f());
+            else itemPosition = basePose.invert().mul(poseStack.last().pose()).transformPosition(0.0F, dropY, 0.0F, new Vector3f());
         }
 
         graphics.flush();
