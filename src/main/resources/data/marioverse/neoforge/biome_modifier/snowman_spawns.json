@@ -4,13 +4,13 @@
   "spawners": [
     {
       "type": "marioverse:snowman_body",
-      "weight": 40,
+      "weight": 30,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "marioverse:snowman_large_body",
-      "weight": 20,
+      "weight": 25,
       "minCount": 1,
       "maxCount": 1
     }
