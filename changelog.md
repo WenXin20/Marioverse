@@ -1,4 +1,4 @@
-## Update 1.12.4
+## Update 1.13.0
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
 - Added the scarf
   - Worn in the curios necklace slot or in the chestplate slot
@@ -14,6 +14,7 @@
   - Turn it into the mob by right-clicking with a carved pumpkin
   - If built by the player, it will protect the player and anyone on the team.
   - Wild snowmen are hostile to players
+  - Spawns in snowy biomes
 - Added the Candy Cane
   - Can be eaten for 1 hunger
   - Can be placed multiple blocks tall, like super mushrooms
