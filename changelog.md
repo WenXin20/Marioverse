@@ -25,6 +25,7 @@
   - Works as a snowman nose
 - Added the Candy Cane Block
   - Crafted from 4 candy canes 
+- Added snowy textures to shroomgrass blocks and grassy stones
 - Changed plastic buckets to be dyeable
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning
@@ -43,7 +44,10 @@
 - Fixed Hefty & Mega Goombas pausing before splitting & launching too far
 - Fixed Hefty & Mega Goomba split counts not matching the config
 - Fixed goombas freezing midair when sitting or sleeping
-- Fixed goombas sitting & sleeping far more often than intended
+- Reworked goomba sitting & sleeping
+  - Goombas only rest when idle on the ground, and sleep more often in the dark
+  - Sitting goombas may doze off, and sleeping goombas stay asleep until you get close
+  - Sneak to get closer without waking them
 - Softened the knockback from bumping into sitting or sleeping goombas
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag

@@ -409,13 +409,13 @@ public class BlockStateGen extends BlockStateProvider {
         this.spikePanelModel(BlockRegistry.SPIKE_PANEL.get(), blockTexture(BlockRegistry.SPIKE_PANEL.get()));
         this.shrubroomModel(BlockRegistry.SHRUBROOM.get());
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_DEEP_FUNGAL_STONE.get(), 1, blockTexture(BlockRegistry.DEEP_FUNGAL_STONE.get()),
-                modLoc("block/grassy_deep_fungal_stone_top"), "grassy_deep_fungal_stone", "grassy_deep_fungal_stone_overlay");
+                modLoc("block/grassy_deep_fungal_stone_top"), "grassy_deep_fungal_stone", "grassy_deep_fungal_stone_overlay", "grassy_fungal_stone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_FORTSTONE.get(), 1, modLoc("block/fortstone_top"),
-                modLoc("block/grassy_fortstone_top"), "grassy_fortstone", "grassy_fortstone_overlay");
+                modLoc("block/grassy_fortstone_top"), "grassy_fortstone", "grassy_fortstone_overlay", "grassy_fungal_stone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_FUNGAL_STONE.get(), 1, blockTexture(BlockRegistry.FUNGAL_STONE.get()),
-                modLoc("block/grassy_fungal_stone_top"), "grassy_fungal_stone", "grassy_fungal_stone_overlay");
+                modLoc("block/grassy_fungal_stone_top"), "grassy_fungal_stone", "grassy_fungal_stone_overlay", "grassy_fungal_stone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.SHROOMGRASS_BLOCK.get(), 4, modLoc("block/shroomsoil_top"),
-                modLoc("block/shroomgrass_block_top"), "shroomgrass_block", "shroomgrass_block_overlay");
+                modLoc("block/shroomgrass_block_top"), "shroomgrass_block", "shroomgrass_block_overlay", "shroomgrass_block_snowy");
         this.farmlandModel(BlockRegistry.SHROOMSOIL_FARMLAND.get(), modLoc("block/shroomsoil_farmland_side"),
                 modLoc("block/shroomsoil_top"), modLoc("block/shroomsoil_farmland"),
                 modLoc("block/shroomsoil_farmland_moist_side"), modLoc("block/shroomsoil_farmland_moist"));
@@ -1998,35 +1998,44 @@ public class BlockStateGen extends BlockStateProvider {
     }
 
     private void shroomgrassBlockModel(Block block, int sideTexturesCount, ResourceLocation bottomTexture, ResourceLocation topTexture,
-                                       String sideTexture, String overlayTexture) {
+                                       String sideTexture, String overlayTexture, String snowySideTexture) {
         String modelName = BuiltInRegistries.BLOCK.getKey(block).getPath();
 
         ModelFile[] sideVariants = new ModelFile[sideTexturesCount];
+        ModelFile[] snowyVariants = new ModelFile[sideTexturesCount];
         for (int i = 0; i < sideVariants.length; i++) {
-            String variantName = i == 0 ? modelName : modelName + "_" + i;
-            ResourceLocation sideTextureNum = modLoc("block/" + (i == 0 ? sideTexture : sideTexture + "_" + i));
-            ResourceLocation overlayTextureNum = modLoc("block/" + (i == 0 ? overlayTexture : overlayTexture + "_" + i));
+            String suffix = i == 0 ? "" : "_" + i;
 
             sideVariants[i] = models()
-                    .withExistingParent(variantName, mcLoc("minecraft:block/grass_block"))
+                    .withExistingParent(modelName + suffix, mcLoc("minecraft:block/grass_block"))
                     .texture("bottom", bottomTexture)
-                    .texture("side", sideTextureNum)
+                    .texture("side", modLoc("block/" + sideTexture + suffix))
                     .texture("top", topTexture)
-                    .texture("overlay", overlayTextureNum)
+                    .texture("overlay", modLoc("block/" + overlayTexture + suffix))
                     .renderType("cutout_mipped");
+
+            snowyVariants[i] = snowySideTexture == null ? sideVariants[i] : models()
+                    .withExistingParent(modelName + "_snowy" + suffix, mcLoc("minecraft:block/cube_bottom_top"))
+                    .texture("bottom", bottomTexture)
+                    .texture("side", modLoc("block/" + snowySideTexture + suffix))
+                    .texture("top", topTexture)
+                    .texture("particle", bottomTexture);
         }
 
-        this.grassLikeBlockState(block, sideVariants);
+        this.grassLikeBlockState(block, sideVariants, snowyVariants);
     }
 
-    private void grassLikeBlockState(Block block, ModelFile[] sideVariants) {
+    private void grassLikeBlockState(Block block, ModelFile[] sideVariants, ModelFile[] snowyVariants) {
         ConfiguredModel[] configuredVariants = new ConfiguredModel[sideVariants.length];
-        for (int i = 0; i < sideVariants.length; i++)
+        ConfiguredModel[] configuredSnowyVariants = new ConfiguredModel[snowyVariants.length];
+        for (int i = 0; i < sideVariants.length; i++) {
             configuredVariants[i] = new ConfiguredModel(sideVariants[i]);
+            configuredSnowyVariants[i] = new ConfiguredModel(snowyVariants[i]);
+        }
 
         VariantBlockStateBuilder variantBuilder = this.getVariantBuilder(block);
         variantBuilder.partialState().with(GrassBlock.SNOWY, false).addModels(configuredVariants);
-        variantBuilder.partialState().with(GrassBlock.SNOWY, true).addModels(configuredVariants);
+        variantBuilder.partialState().with(GrassBlock.SNOWY, true).addModels(configuredSnowyVariants);
 
         this.simpleBlockItem(block, sideVariants[0]);
     }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "marioverse:block/deep_fungal_stone",
+    "particle": "marioverse:block/deep_fungal_stone",
+    "side": "marioverse:block/grassy_fungal_stone_snowy",
+    "top": "marioverse:block/grassy_deep_fungal_stone_top"
+  }
+}

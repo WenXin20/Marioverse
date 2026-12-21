@@ -16,16 +16,16 @@
     ],
     "snowy=true": [
       {
-        "model": "marioverse:block/shroomgrass_block"
+        "model": "marioverse:block/shroomgrass_block_snowy"
       },
       {
-        "model": "marioverse:block/shroomgrass_block_1"
+        "model": "marioverse:block/shroomgrass_block_snowy_1"
       },
       {
-        "model": "marioverse:block/shroomgrass_block_2"
+        "model": "marioverse:block/shroomgrass_block_snowy_2"
       },
       {
-        "model": "marioverse:block/shroomgrass_block_3"
+        "model": "marioverse:block/shroomgrass_block_snowy_3"
       }
     ]
   }
