@@ -9,6 +9,7 @@ import com.wenxin2.marioverse.entities.ai.goals.ShootBouncingFireballGoal;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -52,6 +53,11 @@ public class FireGoombaEntity extends GoombaEntity implements GeoEntity {
         this.goalSelector.addGoal(8, new GoombaRideGoal(this, 0.01F));
         this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, TagRegistry.FIRE_GOOMBA_CAN_ATTACK, true));
+    }
+
+    @Override
+    protected TagKey<EntityType<?>> getCanAttackTag() {
+        return TagRegistry.FIRE_GOOMBA_CAN_ATTACK;
     }
 
     public static boolean checkFireGoombaSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor serverWorld,

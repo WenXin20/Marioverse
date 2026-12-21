@@ -30,6 +30,12 @@
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning
 - Nerfed Hefty & Mega Goomba movement speeds
+- Nerfed goombas to only bite on collision, so stomping is easier
+- Reworked goomba sitting & sleeping
+  - Goombas only rest when idle on the ground, and sleep more often in the dark
+  - Sitting goombas may doze off, and sleeping goombas stay asleep until you get close
+  - Sneak to get closer without waking them
+  - Reduced the knockback from bumping into sitting or sleeping goombas
 - Adjusted arm pose when holding shells & large snowballs
 - Improved Mega & Hefty Goomba splitting
 - Fixed hats rendering below the player skin hat layer
@@ -44,11 +50,6 @@
 - Fixed Hefty & Mega Goombas pausing before splitting & launching too far
 - Fixed Hefty & Mega Goomba split counts not matching the config
 - Fixed goombas freezing midair when sitting or sleeping
-- Reworked goomba sitting & sleeping
-  - Goombas only rest when idle on the ground, and sleep more often in the dark
-  - Sitting goombas may doze off, and sleeping goombas stay asleep until you get close
-  - Sneak to get closer without waking them
-- Softened the knockback from bumping into sitting or sleeping goombas
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag
 

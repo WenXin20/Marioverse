@@ -193,6 +193,11 @@ public class MiniGoombaEntity extends GoombaEntity implements GeoEntity {
         return false;
     }
 
+    @Override
+    protected boolean canBiteOnContact() {
+        return false;
+    }
+
     public void attachToEntity(Entity entity) {
         float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
 

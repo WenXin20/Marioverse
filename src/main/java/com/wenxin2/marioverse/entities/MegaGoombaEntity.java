@@ -13,6 +13,7 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -77,6 +78,11 @@ public class MegaGoombaEntity extends SplittingGoombaEntity implements GeoEntity
         this.goalSelector.addGoal(6, new GoombaRideGoal(this, 0.01F));
         this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, TagRegistry.MEGA_GOOMBA_CAN_ATTACK, true));
+    }
+
+    @Override
+    protected TagKey<EntityType<?>> getCanAttackTag() {
+        return TagRegistry.MEGA_GOOMBA_CAN_ATTACK;
     }
 
     @Override

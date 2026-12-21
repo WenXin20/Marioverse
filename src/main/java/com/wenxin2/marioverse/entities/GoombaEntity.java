@@ -37,6 +37,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -110,6 +111,7 @@ public class GoombaEntity extends Monster implements GeoEntity {
     private static final double WAKE_DISTANCE = 3.0D;
     private static final double SNEAKING_WAKE_DISTANCE = 1.5D;
     private static final int DROWSY_LIGHT_LEVEL = 8;
+    private static final int BITE_COOLDOWN = 20;
     public static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlayAndHold("goomba.death");
     public static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("goomba.idle");
     public static final RawAnimation IDLE_SWIM_ANIM = RawAnimation.begin().thenLoop("goomba.idle_swim");
@@ -123,6 +125,7 @@ public class GoombaEntity extends Monster implements GeoEntity {
     public static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("goomba.walk");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public boolean wasSleeping;
+    private int biteCooldown;
 
     public GoombaEntity(EntityType<? extends GoombaEntity> type, Level world) {
         super(type, world);
@@ -343,6 +346,9 @@ public class GoombaEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+
+        if (this.biteCooldown > 0)
+            this.biteCooldown--;
 
         if (this.isScared()) {
             float scaleFactor = this.getBbHeight() * this.getBbWidth();
@@ -646,6 +652,11 @@ public class GoombaEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return false;
+    }
+
+    @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && this.isSleeping()) {
             if (!this.isCloseEnoughToWake(target))
@@ -679,6 +690,7 @@ public class GoombaEntity extends Monster implements GeoEntity {
     @Override
     protected void doPush(Entity entity) {
         this.checkForCollisionsAndWakeUp(entity);
+        this.biteOnContact(entity);
         super.doPush(entity);
     }
 
@@ -841,6 +853,32 @@ public class GoombaEntity extends Monster implements GeoEntity {
 
     protected int getDeathTransitionTicks() {
         return 5;
+    }
+
+    protected TagKey<EntityType<?>> getCanAttackTag() {
+        return TagRegistry.GOOMBA_CAN_ATTACK;
+    }
+
+    protected boolean canBiteOnContact() {
+        return true;
+    }
+
+    private void biteOnContact(Entity entity) {
+        if (this.level().isClientSide() || !this.canBiteOnContact() || this.biteCooldown > 0 || !this.isAlive()
+                || this.isSleeping() || this.isSitting() || this.isScared()
+                || this.level().getDifficulty() == Difficulty.PEACEFUL)
+            return;
+
+        if (!(entity instanceof LivingEntity target) || this.isAlliedTo(target) || !this.canAttack(target)
+                || (target != this.getTarget() && !target.getType().is(this.getCanAttackTag())))
+            return;
+
+        if (target.getBoundingBox().minY > this.getY() + this.getBbHeight() * 0.5D)
+            return;
+
+        this.swing(InteractionHand.MAIN_HAND);
+        this.doHurtTarget(target);
+        this.biteCooldown = BITE_COOLDOWN;
     }
 
     public boolean canRest() {
