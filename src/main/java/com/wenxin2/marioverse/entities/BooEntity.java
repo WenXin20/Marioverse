@@ -118,8 +118,8 @@ public class BooEntity extends Monster implements GeoEntity {
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(3, new RandomMoveGoal(this));
         this.goalSelector.addGoal(4, new LookAtEntityTagGoal(this, TagRegistry.BOO_CAN_ATTACK, 16.0F, 1.0F));
-        this.targetSelector.addGoal(0, new NearestAttackableTagGoal(this, TagRegistry.BOO_CAN_ATTACK, false));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, TagRegistry.BOO_CAN_ATTACK, false));
     }
 
     @Override

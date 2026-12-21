@@ -13,7 +13,7 @@ public final class HeldEntityRendering {
     private HeldEntityRendering() {}
 
     public static <T extends Entity & HoldableEntity> void applyHoldTransform(PoseStack poseStack, T held, LivingEntity holder, float partialTick) {
-        Vec3 holdPosition = !held.isHeldOverhead() && HeldEntityRendering.isFirstPersonHolder(holder)
+        Vec3 holdPosition = HeldEntityRendering.isFirstPersonHolder(holder)
                 ? HeldEntityRendering.getFirstPersonHoldPosition(held, holder, partialTick)
                 : held.getHoldPosition(holder, partialTick);
         Vec3 offset = holdPosition.subtract(held.getPosition(partialTick));
@@ -31,12 +31,17 @@ public final class HeldEntityRendering {
     }
 
     private static <T extends Entity & HoldableEntity> Vec3 getFirstPersonHoldPosition(T held, LivingEntity holder, float partialTick) {
+        Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+
+        if (held.isHeldOverhead())
+            return held.getHoldPosition(holder, partialTick).add(cameraPosition.subtract(holder.getEyePosition(partialTick)));
+
         float pitch = holder.getViewXRot(partialTick);
         float yaw = HoldableEntity.getHolderYaw(holder, partialTick);
         Vec3 forward = Vec3.directionFromRotation(pitch, yaw);
         Vec3 up = Vec3.directionFromRotation(pitch - 90.0F, yaw);
         double distance = holder.getBbWidth() * 0.5 + held.getBbWidth() * 0.5 + 0.35;
 
-        return holder.getEyePosition(partialTick).add(forward.scale(distance)).subtract(up.scale(0.45 + held.getBbHeight() * 0.5));
+        return cameraPosition.add(forward.scale(distance)).subtract(up.scale(0.45 + held.getBbHeight() * 0.5));
     }
 }

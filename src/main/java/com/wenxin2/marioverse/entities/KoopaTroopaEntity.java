@@ -159,7 +159,7 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
         this.goalSelector.addGoal(3, new LookAtEntityTagGoal(this, this.getCanAttackTag(), 8.0F, 1.0F));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
     }
 
     public TagKey<EntityType<?>> getCanAttackTag() {

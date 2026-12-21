@@ -50,8 +50,8 @@ public class FireGoombaEntity extends GoombaEntity implements GeoEntity {
         this.goalSelector.addGoal(6, new GoombaSitGoal(this, 0.1F, 1200, 3000, 300));
         this.goalSelector.addGoal(7, new GoombaSleepGoal(this, 0.05F, 2400, 6000));
         this.goalSelector.addGoal(8, new GoombaRideGoal(this, 0.01F));
-        this.targetSelector.addGoal(0, new NearestAttackableTagGoal(this, TagRegistry.FIRE_GOOMBA_CAN_ATTACK, true));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, TagRegistry.FIRE_GOOMBA_CAN_ATTACK, true));
     }
 
     public static boolean checkFireGoombaSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor serverWorld,
