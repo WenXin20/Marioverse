@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-20T21:58:42.8270231	Block States: marioverse
+// 1.21.1	2026-12-21T00:23:11.0544613	Block States: marioverse
 d00d3714b3e4b5ed4eb6d3325a538a623cb12b35 assets/marioverse/blockstates/acacia_arrow_sign.json
 265ca289dc5996911bd5c734cce1550006f8f70f assets/marioverse/blockstates/acacia_hanging_arrow_sign.json
 e080e325aabf26b487369608c280d7f6125b56c4 assets/marioverse/blockstates/acacia_log_bridge.json
@@ -2532,9 +2532,9 @@ ffaea45f58647276857b4e2fd1d8879d178c351c assets/marioverse/models/block/gold_scr
 8b6b0e6f6bedaf634f4170369581381d938fd246 assets/marioverse/models/block/granite_bridge.json
 d9c604451c61382e3d9a620358ffe8d7ae5606b7 assets/marioverse/models/block/granite_bridge_top.json
 1d5f9cc682e43e944b9dd71602177ee1586adb41 assets/marioverse/models/block/grassy_deep_fungal_stone.json
-b56db733f7652378f231a97b717093a5a1100e3d assets/marioverse/models/block/grassy_deep_fungal_stone_snowy.json
+96d3a6f6614628ec112f90e11ef885530c494593 assets/marioverse/models/block/grassy_deep_fungal_stone_snowy.json
 e71e33aa3d17e17e769ba55e6c214f94e5f26d70 assets/marioverse/models/block/grassy_fortstone.json
-e5f0a0f5e96919199562eb321c300bab7e56aadc assets/marioverse/models/block/grassy_fortstone_snowy.json
+05c4abcbcee74dd7ab255de8687adcaff330b85b assets/marioverse/models/block/grassy_fortstone_snowy.json
 f20c14b24808e50c0ace6cb03e9d0452fe75a059 assets/marioverse/models/block/grassy_fungal_stone.json
 957a517699fbff050805c1225dd598bc48fde63c assets/marioverse/models/block/grassy_fungal_stone_snowy.json
 600e27a4fd6fa77d5e08945145a5d1ab01fe2679 assets/marioverse/models/block/gray_calcite.json

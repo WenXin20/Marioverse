@@ -409,9 +409,9 @@ public class BlockStateGen extends BlockStateProvider {
         this.spikePanelModel(BlockRegistry.SPIKE_PANEL.get(), blockTexture(BlockRegistry.SPIKE_PANEL.get()));
         this.shrubroomModel(BlockRegistry.SHRUBROOM.get());
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_DEEP_FUNGAL_STONE.get(), 1, blockTexture(BlockRegistry.DEEP_FUNGAL_STONE.get()),
-                modLoc("block/grassy_deep_fungal_stone_top"), "grassy_deep_fungal_stone", "grassy_deep_fungal_stone_overlay", "grassy_fungal_stone_snowy");
+                modLoc("block/grassy_deep_fungal_stone_top"), "grassy_deep_fungal_stone", "grassy_deep_fungal_stone_overlay", "grassy_deep_fungal_stone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_FORTSTONE.get(), 1, modLoc("block/fortstone_top"),
-                modLoc("block/grassy_fortstone_top"), "grassy_fortstone", "grassy_fortstone_overlay", "grassy_fungal_stone_snowy");
+                modLoc("block/grassy_fortstone_top"), "grassy_fortstone", "grassy_fortstone_overlay", "grassy_fortstone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.GRASSY_FUNGAL_STONE.get(), 1, blockTexture(BlockRegistry.FUNGAL_STONE.get()),
                 modLoc("block/grassy_fungal_stone_top"), "grassy_fungal_stone", "grassy_fungal_stone_overlay", "grassy_fungal_stone_snowy");
         this.shroomgrassBlockModel(BlockRegistry.SHROOMGRASS_BLOCK.get(), 4, modLoc("block/shroomsoil_top"),
