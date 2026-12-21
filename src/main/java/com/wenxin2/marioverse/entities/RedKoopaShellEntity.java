@@ -157,9 +157,10 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
         }
 
         if (target == null) {
-            List<Monster> monsters = this.level().getEntitiesOfClass(Monster.class, this.getBoundingBox()
-                    .inflate(this.getMobDetectionRadius(), 3, this.getMobDetectionRadius()));
-            for (Monster monster : monsters) {
+            List<Mob> monsters = this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox()
+                    .inflate(this.getMobDetectionRadius(), 3, this.getMobDetectionRadius()),
+                    mob -> mob instanceof Monster || mob instanceof SnowmanEntity);
+            for (Mob monster : monsters) {
                 if (monster.isAlive() && !monster.is(this) && !monster.isNoAi() && !monster.isInvisible()
                         && !monster.getType().is(TagRegistry.RED_KOOPA_SHELL_CANNOT_ATTACK)) {
                     double dist = this.distanceToSqr(monster);
@@ -168,7 +169,9 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
                         continue;
                     if (this.getOwner() != null && this.getOwner().isAlliedTo(monster))
                         continue;
-                    if (monsters instanceof PiranhaPlantEntity piranhaPlant && piranhaPlant.isHiding())
+                    if (monster instanceof SnowmanEntity snowman && this.getOwner() != null && snowman.isAlliedTo(this.getOwner()))
+                        continue;
+                    if (monster instanceof PiranhaPlantEntity piranhaPlant && piranhaPlant.isHiding())
                         continue;
 
                     if (dist < closestDistance) {
@@ -253,6 +256,7 @@ public class RedKoopaShellEntity extends KoopaShellEntity implements CrackableEn
             return false;
         if (target instanceof PartEntity<?> part)
             return owner.equals(part.getParent().getUUID());
-        return owner.equals(target.getUUID()) || (target instanceof DryBonesPartEntity bones && bones.belongsTo(owner));
+        return owner.equals(target.getUUID()) || (target instanceof DryBonesPartEntity bones && bones.belongsTo(owner))
+                || (target instanceof SnowmanEntity snowman && owner.equals(snowman.getOwnerUUID()));
     }
 }

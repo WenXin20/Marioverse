@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.network.server_bound.handler;
 
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.network.server_bound.data.ThrowHeldShellPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +26,9 @@ public class ThrowHeldShellPacket {
                 if (shell == null || shell.getHoldTicks() < HoldableEntity.THROW_DELAY_TICKS)
                     return;
 
-                if (payload.place()) {
+                if (payload.place() && shell instanceof ShellEntity shellEntity && shellEntity.isEmptyShell()) {
+                    shellEntity.pickUpAsItem(player);
+                } else if (payload.place()) {
                     Entity target = payload.targetId() != -1 ? player.level().getEntity(payload.targetId()) : null;
 
                     if (target != null) {

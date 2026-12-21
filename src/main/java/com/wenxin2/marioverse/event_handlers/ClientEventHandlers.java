@@ -30,6 +30,7 @@ import com.wenxin2.marioverse.client.renderers.SuperStarRenderType;
 import com.wenxin2.marioverse.client.renderers.costumes.CostumeArmRenderer;
 import com.wenxin2.marioverse.client.renderers.entities.layers.SnowmanNoseLayer;
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.entities.variants.PorcupufferVariants;
@@ -671,6 +672,9 @@ public class ClientEventHandlers {
                 && blockHit.getType() == HitResult.Type.BLOCK) {
             PacketDistributor.sendToServer(new ThrowHeldShellPayload(true,
                     blockHit.getBlockPos().relative(blockHit.getDirection()), blockHit.getBlockPos(), -1));
+            player.swing(InteractionHand.MAIN_HAND);
+        } else if (heldShell instanceof ShellEntity) {
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(true, BlockPos.ZERO, BlockPos.ZERO, -1));
             player.swing(InteractionHand.MAIN_HAND);
         }
     }

@@ -216,10 +216,16 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
     @NotNull
     @Override
+    public InteractionResult interactAt(Player player, Vec3 hitPos, InteractionHand hand) {
+        if (!this.level().isClientSide && player.isSecondaryUseActive() && this.isEmptyShell() && this.canBePickedUpBy(player, hand))
+            return this.pickUpAsItem(player);
+        return super.interactAt(player, hitPos, hand);
+    }
+
+    @NotNull
+    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || this.isHeld()
-                || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) || !this.canBeHeldBy(player)
-                || this.getDeltaMovement().horizontalDistance() >= 0.1)
+        if (!this.canBePickedUpBy(player, hand))
             return InteractionResult.PASS;
 
         boolean canHold = player.getMainHandItem().isEmpty() && HoldableEntity.getHeldEntity(player) == null;
@@ -229,9 +235,6 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
         if (this.level().isClientSide)
             return InteractionResult.SUCCESS;
-
-        if (player.isSecondaryUseActive() && this.isEmptyShell())
-            return this.pickUpAsItem(player);
 
         if (!canHold)
             return InteractionResult.PASS;
@@ -715,7 +718,13 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         return true;
     }
 
-    private InteractionResult pickUpAsItem(Player player) {
+    private boolean canBePickedUpBy(Player player, InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND && !this.isHeld() && this.isAlive()
+                && player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && this.canBeHeldBy(player)
+                && this.getDeltaMovement().horizontalDistance() < 0.1;
+    }
+
+    public InteractionResult pickUpAsItem(Player player) {
         float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
 
         if (!(SpawnEggItem.byId(this.getType()) instanceof SpawnEggItem spawnEggItem))
