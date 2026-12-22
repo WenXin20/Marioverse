@@ -332,9 +332,12 @@ public class SnowmanBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        if (!SnowmanBlock.decorateSnowman(level, pos, state, stack, true, null))
-            return SnowmanDecorations.getTargetPart(stack, SnowmanBlock.getSnowmanPart(state)) == null
-                    ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.CONSUME;
+        if (!SnowmanBlock.decorateSnowman(level, pos, state, stack, true, null)) {
+            if (SnowmanDecorations.getTargetPart(stack, SnowmanBlock.getSnowmanPart(state)) == null)
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return this.useWithoutItem(state, level, pos, player, hitResult).consumesAction()
+                    ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.CONSUME;
+        }
 
         if (!level.isClientSide) {
             BlockState facingState = SnowmanBlock.faceClickedSide(level, pos, state, player, hitResult);
