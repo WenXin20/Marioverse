@@ -95,7 +95,7 @@ public class WaterSpoutBlock extends Block implements BucketPickup {
                         || (player.getItemInHand(player.getUsedItemHand()).getItem() instanceof PlasticBucketItem
                             && ConfigRegistry.WATER_SPOUTS_BUCKETABLE.get())
                         || player.getItemInHand(player.getUsedItemHand()).is(TagRegistry.CAN_SELECT_WATER_SPOUTS)))) {
-                return this.shapes.get(state);
+                return this.shapes.getOrDefault(state, Shapes.block());
             }
         }
         // Shapes.empty() causes a crash, use a tiny bounding box instead

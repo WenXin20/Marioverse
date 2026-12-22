@@ -1,8 +1,8 @@
 package com.wenxin2.marioverse.blocks;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -55,8 +55,8 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
 
     private static final VoxelShape POLE = Block.box(7, 0, 7, 9, 16, 9);
 
-    private final ImmutableMap<BlockState, VoxelShape> shapes;
-    private final ImmutableMap<BlockState, VoxelShape> collisionShapes;
+    private final Map<BlockState, VoxelShape> shapes;
+    private final Map<BlockState, VoxelShape> collisionShapes;
 
     @NotNull
     @Override
@@ -81,13 +81,13 @@ public class CandyCaneBlock extends HorizontalDirectionalBlock implements Simple
     @NotNull
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.shapes.get(state);
+        return this.shapes.getOrDefault(state, POLE);
     }
 
     @NotNull
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.collisionShapes.get(state);
+        return this.collisionShapes.getOrDefault(state, POLE);
     }
 
     @Override
