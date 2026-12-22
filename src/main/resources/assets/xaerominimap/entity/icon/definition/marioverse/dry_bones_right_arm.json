@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 1.0,
+      "rotationX": 90,
+      "rotationZ": 180
+    }
+  ]
+}

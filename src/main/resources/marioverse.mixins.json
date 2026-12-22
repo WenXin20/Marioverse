@@ -55,7 +55,9 @@
     "PistonHeadRendererMixin",
     "PlayerRendererMixin",
     "SnowGolemHeadLayerMixin",
-    "twilightforest.MagicPaintingRendererMixin"
+    "twilightforest.MagicPaintingRendererMixin",
+    "xaero.RadarIconCreatorMixin",
+    "xaero.RadarIconManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

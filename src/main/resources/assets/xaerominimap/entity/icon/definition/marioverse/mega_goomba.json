@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 0.234375,
+      "modelPartsFields": [
+        "head",
+        "!bubble",
+        "!x_eyes",
+        "!eyelids",
+        "!mouth_open"
+      ]
+    }
+  ]
+}

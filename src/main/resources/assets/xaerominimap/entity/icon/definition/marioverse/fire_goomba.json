@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 0.75,
+      "modelPartsFields": [
+        "head",
+        "!bubble",
+        "!x_eyes",
+        "!eyelids",
+        "!mouth_open"
+      ],
+      "offsetY": -2
+    }
+  ]
+}

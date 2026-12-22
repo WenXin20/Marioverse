@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 0.375,
+      "modelPartsFields": [
+        "head"
+      ],
+      "modelMainPartFieldAliases": [
+        "right_jaw",
+        "left_jaw"
+      ]
+    }
+  ]
+}

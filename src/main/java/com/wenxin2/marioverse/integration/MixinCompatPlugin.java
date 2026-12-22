@@ -14,7 +14,8 @@ public class MixinCompatPlugin implements IMixinConfigPlugin {
             "fastpaintings.", List.of("fastpaintings"),
             "iris.", List.of("iris", "oculus"),
             "immersive_paintings.", List.of("immersive_paintings"),
-            "twilightforest.", List.of("twilightforest"));
+            "twilightforest.", List.of("twilightforest"),
+            "xaero.", List.of("xaerominimap"));
 
     @Override
     public void onLoad(String mixinPackage) {

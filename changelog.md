@@ -27,6 +27,7 @@
 - Added the Candy Cane Block
   - Crafted from 4 candy canes 
 - Added snowy textures to shroomgrass blocks and grassy stones
+- Added Xaero Minimap compat for map icons
 - Changed plastic buckets to be dyeable
 - Changed koopas, goombas, and pokeys to spawn during the day.
   - Block light still prevents spawning
