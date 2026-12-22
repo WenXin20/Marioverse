@@ -319,7 +319,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                 target -> this.getOwnerUUID() != null) {
             @Override
             protected boolean isPotentialTarget(LivingEntity entity) {
-                return entity instanceof Enemy || super.isPotentialTarget(entity);
+                return entity instanceof Enemy || SnowmanEntity.this.isWildSnowmanAttackingOwner(entity) || super.isPotentialTarget(entity);
             }
         });
         this.targetSelector.addGoal(3, new NearestAttackableTagGoal(this, TagRegistry.SNOWMAN_CAN_ATTACK, 10, true, false,
@@ -597,7 +597,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
             return false;
         if (target.getType().is(TagRegistry.SNOWMAN_NEVER_ATTACKS))
             return false;
-        return !(target instanceof SnowmanEntity) && !target.getUUID().equals(this.getOwnerUUID()) && super.canAttack(target);
+        if (target instanceof SnowmanEntity snowman && !this.canFightSnowman(snowman))
+            return false;
+        return !target.getUUID().equals(this.getOwnerUUID()) && super.canAttack(target);
     }
 
     @Override
@@ -1090,6 +1092,16 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         this.level().addFreshEntity(body);
         this.startRiding(body, true);
         return true;
+    }
+
+    private boolean canFightSnowman(SnowmanEntity snowman) {
+        LivingEntity otherOwner = snowman.getOwner();
+        return !Objects.equals(this.getOwnerUUID(), snowman.getOwnerUUID()) && (otherOwner == null || !this.isAlliedTo(otherOwner));
+    }
+
+    private boolean isWildSnowmanAttackingOwner(LivingEntity entity) {
+        return entity instanceof SnowmanEntity snowman && snowman.getOwnerUUID() == null && snowman.getTarget() != null
+                && snowman.getTarget().getUUID().equals(this.getOwnerUUID());
     }
 
     private boolean isDeadlyShellHit(DamageSource source, float damage) {
