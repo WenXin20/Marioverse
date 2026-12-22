@@ -355,10 +355,13 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         double posTop = hitPos.getY() + shape.max(Direction.Axis.Y);
         double stepHeight = posTop - entityBottomY;
 
-        if (state.getBlock() instanceof SnowmanBlock && hit.getDirection().getAxis().isHorizontal()
-                && horizontal.length() > RAM_SPEED) {
-            if (!level.isClientSide)
+        if (state.getBlock() instanceof SnowmanBlock && hit.getDirection().getAxis().isHorizontal()) {
+            if (horizontal.length() <= RAM_SPEED)
+                this.discardEffectsOnSideHit(level, hitPos, hit.getDirection());
+            else if (!level.isClientSide) {
                 SnowmanBlock.ramSnowman(level, hitPos, state);
+                this.discardEffects(level);
+            }
             return;
         }
 
