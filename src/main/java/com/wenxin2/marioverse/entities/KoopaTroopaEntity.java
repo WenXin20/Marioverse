@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.entities;
 
 import com.mojang.authlib.GameProfile;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.items.KoopaShoesItem;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
@@ -521,6 +522,7 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return serverWorld.getDifficulty() != Difficulty.PEACEFUL
                 && (MobSpawnType.ignoresLightRequirements(spawnType) || serverWorld.getBrightness(LightLayer.BLOCK, pos) == 0)
+                && DaytimeSpawnRules.passesDaytimeChance(serverWorld, spawnType, pos, random)
                 && Monster.checkMobSpawnRules(entityType, serverWorld, spawnType, pos, random);
     }
 

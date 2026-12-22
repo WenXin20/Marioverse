@@ -13,6 +13,7 @@ import com.wenxin2.marioverse.entities.ai.goals.ProtectOwnerGoal;
 import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
 import com.wenxin2.marioverse.entities.projectiles.DamagingSnowball;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
@@ -419,6 +420,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
                                                  MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
                 && (MobSpawnType.ignoresLightRequirements(spawnType) || levelAccessor.getBrightness(LightLayer.BLOCK, pos) == 0)
+                && DaytimeSpawnRules.passesDaytimeChance(levelAccessor, spawnType, pos, random)
                 && Mob.checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
     }
 
