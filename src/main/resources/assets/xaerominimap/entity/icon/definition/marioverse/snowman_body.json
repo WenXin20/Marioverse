@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 0.75,
+      "modelPartsFields": [
+        "!scarf",
+        "!leftArm",
+        "!rightArm",
+        "!buttons_1",
+        "!buttons_2"
+      ]
+    }
+  ]
+}

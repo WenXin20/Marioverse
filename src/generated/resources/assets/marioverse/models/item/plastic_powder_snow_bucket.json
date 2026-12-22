@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "marioverse:item/plastic_powder_snow_bucket"
+    "layer0": "marioverse:item/plastic_powder_snow_bucket",
+    "layer1": "marioverse:item/plastic_powder_snow_bucket_overlay"
   }
 }

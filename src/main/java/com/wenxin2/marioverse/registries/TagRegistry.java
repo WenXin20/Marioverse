@@ -42,12 +42,14 @@ public class TagRegistry {
     public static final TagKey<Biome> HAS_QUICKSAND = biomeTags("has_quicksand");
     public static final TagKey<Biome> HAS_RED_QUICKSAND = biomeTags("has_red_quicksand");
     public static final TagKey<Biome> HAS_SNOW_POKEY = biomeTags("has_snow_pokey");
+    public static final TagKey<Biome> HAS_SNOWMAN = biomeTags("has_snowman");
     public static final TagKey<Biome> HAS_SPINY_CHEEP_CHEEP = biomeTags("has_spiny_cheep_cheep");
     public static final TagKey<Biome> HAS_SPLUNKIN = biomeTags("has_splunkin");
     public static final TagKey<Biome> HAS_SUBMERGED_PIPES = biomeTags("has_submerged_pipes");
     public static final TagKey<Biome> HAS_TRAMPOLINE_CAPS = biomeTags("has_trampoline_caps");
     public static final TagKey<Biome> HAS_TROPICAL_PIRANHA_PLANT = biomeTags("has_tropical_piranha_plant");
     public static final TagKey<Biome> HAS_WARM_CHEEP_CHEEP = biomeTags("has_warm_cheep_cheep");
+    public static final TagKey<Biome> MELTS_SNOWMAN = biomeTags("melts_snowman");
 
     public static final TagKey<Block> ABILITY_BLOCKS = blockTags("ability_blocks");
     public static final TagKey<Block> ARROW_SIGNS = blockTags("arrow_signs");
@@ -206,6 +208,7 @@ public class TagRegistry {
     public static final TagKey<DamageType> IS_STOMP = damageTypeTags("is_stomp");
     public static final TagKey<DamageType> IS_SUPER_STAR = damageTypeTags("is_super_star");
     public static final TagKey<DamageType> PREVENTS_DRY_BONES_RESURRECTION = damageTypeTags("prevents_dry_bones_resurrection");
+    public static final TagKey<DamageType> SHATTERS_DRY_BONES_SHELL = damageTypeTags("shatters_dry_bones_shell");
     public static final TagKey<DamageType> SHIELD_BLOCKS = damageTypeTags("shield_blocks");
     public static final TagKey<DamageType> STOPS_KOOPA_SHELL = damageTypeTags("stops_koopa_shell");
 
@@ -218,6 +221,7 @@ public class TagRegistry {
     public static final TagKey<Fluid> FREEZES_INTO_OBSIDIAN = fluidTags("freezes_into_obsidian");
 
     public static final TagKey<Item> ABILITY_BLOCK_ITEMS = itemTags("ability_blocks");
+    public static final TagKey<Item> ANIMATES_SNOWMAN = itemTags("animates_snowman");
     public static final TagKey<Item> ARROW_ERASERS = itemTags("arrow_erasers");
     public static final TagKey<Item> ARROW_SIGN_ITEMS = itemTags("arrow_signs");
     public static final TagKey<Item> BLOCK_SPAWNER_CANNOT_DISPLAY = itemTags("block_spawner_cannot_display");
@@ -227,18 +231,18 @@ public class TagRegistry {
     public static final TagKey<Item> BRIDGE_ITEMS = itemTags("bridges");
     public static final TagKey<Item> BRIDGE_STAIR_ITEMS = itemTags("bridge_stairs");
     public static final TagKey<Item> CALCITE_BRICK_ITEMS = itemTags("calcite_bricks");
-    public static final TagKey<Item> CALCITE_BRICK_PEDESTAL_ITEMS = itemTags("calcite_brick_pedestals");
     public static final TagKey<Item> CALCITE_BRICK_LOOPHOLE_ITEMS = itemTags("calcite_brick_loopholes");
+    public static final TagKey<Item> CALCITE_BRICK_PEDESTAL_ITEMS = itemTags("calcite_brick_pedestals");
     public static final TagKey<Item> CALCITE_BRICK_SLAB_ITEMS = itemTags("calcite_brick_slabs");
     public static final TagKey<Item> CALCITE_BRICK_STAIR_ITEMS = itemTags("calcite_brick_stairs");
     public static final TagKey<Item> CALCITE_BRICK_WALL_ITEMS = itemTags("calcite_brick_walls");
     public static final TagKey<Item> CALCITE_BRIDGE_ITEMS = itemTags("calcite_bridges");
     public static final TagKey<Item> CALCITE_BUTTON_ITEMS = itemTags("calcite_buttons");
+    public static final TagKey<Item> CALCITE_ITEMS = itemTags("calcite");
     public static final TagKey<Item> CALCITE_PRESSURE_PLATE_ITEMS = itemTags("calcite_pressure_plates");
     public static final TagKey<Item> CALCITE_SLAB_ITEMS = itemTags("calcite_slabs");
     public static final TagKey<Item> CALCITE_STAIR_ITEMS = itemTags("calcite_stairs");
     public static final TagKey<Item> CALCITE_WALL_ITEMS = itemTags("calcite_walls");
-    public static final TagKey<Item> CALCITE_ITEMS = itemTags("calcite");
     public static final TagKey<Item> CANNOT_PLACE_IN_CHECKPOINT_FLAGS = itemTags("cannot_place_in_checkpoint_flags");
     public static final TagKey<Item> CANNOT_PLACE_IN_QUESTION_BLOCKS = itemTags("cannot_place_in_question_blocks");
     public static final TagKey<Item> CAN_SELECT_CLEAR_WARP_PIPES = itemTags("can_select_clear_warp_pipes");
@@ -265,8 +269,9 @@ public class TagRegistry {
     public static final TagKey<Item> DYEABLE_GOAL_POLE_ITEMS = itemTags("dyeable_goal_poles");
     public static final TagKey<Item> DYEABLE_WARP_PIPE_ITEMS = itemTags("dyeable_warp_pipes");
     public static final TagKey<Item> DYED_CALCITE_ITEMS = itemTags("calcite_blocks/dyed");
-    public static final TagKey<Item> DYED_PICKET_FENCE_ITEMS = itemTags("picket_fences/dyed");
     public static final TagKey<Item> DYED_PICKET_FENCE_GATE_ITEMS = itemTags("picket_fence_gates/dyed");
+    public static final TagKey<Item> DYED_PICKET_FENCE_ITEMS = itemTags("picket_fences/dyed");
+    public static final TagKey<Item> DYED_PIPE_JUNCTION_ITEMS = itemTags("dyed_pipe_junctions");
     public static final TagKey<Item> FEMALE_COSTUMES = itemTags("costumes/female");
     public static final TagKey<Item> FLAMMABLE_ARROW_SIGN_ITEMS = itemTags("arrow_signs/flammable");
     public static final TagKey<Item> FLAMMABLE_BRIDGE_ITEMS = itemTags("bridges/flammable");
@@ -276,8 +281,8 @@ public class TagRegistry {
     public static final TagKey<Item> FLAMMABLE_HARD_STAIR_ITEMS = itemTags("hard_stairs/flammable");
     public static final TagKey<Item> FLAMMABLE_HARD_WALL_ITEMS = itemTags("hard_walls/flammable");
     public static final TagKey<Item> FLAMMABLE_LARGE_ARROW_SIGN_ITEMS = itemTags("large_arrow_signs/flammable");
-    public static final TagKey<Item> FLAMMABLE_PICKET_FENCE_ITEMS = itemTags("picket_fences/flammable");
     public static final TagKey<Item> FLAMMABLE_PICKET_FENCE_GATE_ITEMS = itemTags("picket_fence_gates/flammable");
+    public static final TagKey<Item> FLAMMABLE_PICKET_FENCE_ITEMS = itemTags("picket_fences/flammable");
     public static final TagKey<Item> FLAMMABLE_PLATFORM_ITEMS = itemTags("platforms/flammable");
     public static final TagKey<Item> FLAMMABLE_WALL_ITEMS = itemTags("walls/flammable");
     public static final TagKey<Item> FLAMMABLE_WINDOW_ITEMS = itemTags("windows/flammable");
@@ -301,19 +306,18 @@ public class TagRegistry {
     public static final TagKey<Item> KOOPA_SHOES = itemTags("koopa_shoes");
     public static final TagKey<Item> KOOPA_TROOPA_SPAWN_EGGS = itemTags("spawn_eggs/koopa_troopa");
     public static final TagKey<Item> LARGE_ARROW_SIGN_ITEMS = itemTags("large_arrow_signs");
-    public static final TagKey<Item> MALE_COSTUMES = itemTags("costumes/male");;
     public static final TagKey<Item> LOOPHOLE_ITEMS = itemTags("loopholes");
+    public static final TagKey<Item> MALE_COSTUMES = itemTags("costumes/male");;
     public static final TagKey<Item> MEGA_MUSHROOM_ITEMS = itemTags("mega_mushrooms");
     public static final TagKey<Item> MUSHROOM_TRAMPOLINE_BLOCK_ITEMS =itemTags("mushroom_trampoline_blocks");
     public static final TagKey<Item> MUSHROOT_LOG_ITEMS = itemTags("mushroot_logs");
     public static final TagKey<Item> MUSHROOT_PLANK_ITEMS = itemTags("mushroot_planks");
+    public static final TagKey<Item> NECKLACE_CURIO = itemTags("curios", "necklace");
+    public static final TagKey<Item> NORMAL_PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks/normal");
     public static final TagKey<Item> PANTS = itemTags("pants");
     public static final TagKey<Item> PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks");
-    public static final TagKey<Item> NORMAL_PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks/normal");
-    public static final TagKey<Item> RHOMBUS_PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks/rhombus");
-    public static final TagKey<Item> PICKET_FENCE_ITEMS = itemTags("picket_fences");
     public static final TagKey<Item> PICKET_FENCE_GATE_ITEMS = itemTags("picket_fence_gates");
-    public static final TagKey<Item> DYED_PIPE_JUNCTION_ITEMS = itemTags("dyed_pipe_junctions");
+    public static final TagKey<Item> PICKET_FENCE_ITEMS = itemTags("picket_fences");
     public static final TagKey<Item> PIPE_JUNCTION_BLOCK_ITEMS = itemTags("pipe_junctions");
     public static final TagKey<Item> PIRANHA_PLANT_FOOD = itemTags("piranha_plant_food");
     public static final TagKey<Item> PLATFORM_ITEMS = itemTags("platforms");
@@ -331,10 +335,18 @@ public class TagRegistry {
     public static final TagKey<Item> POWER_UP_SPAWN_EGGS = itemTags("power_up_spawn_eggs");
     public static final TagKey<Item> QUESTION_BLOCK_ITEMS = itemTags("question_blocks");
     public static final TagKey<Item> QUESTION_PANELS_ITEMS = itemTags("question_panels");
+    public static final TagKey<Item> RHOMBUS_PARKOUR_BLOCK_ITEMS = itemTags("parkour_blocks/rhombus");
     public static final TagKey<Item> SCREW_ITEMS = itemTags("screws");
     public static final TagKey<Item> SHIRTS = itemTags("shirts");
     public static final TagKey<Item> SHOES = itemTags("shoes");
     public static final TagKey<Item> SMASHABLE_BLOCK_ITEMS = itemTags("smashable_blocks");
+    public static final TagKey<Item> SNOWMAN_APPLE_NOSES = itemTags("snowman_apple_noses");
+    public static final TagKey<Item> SNOWMAN_ARMS = itemTags("snowman_arms");
+    public static final TagKey<Item> SNOWMAN_BUTTONS = itemTags("snowman_buttons");
+    public static final TagKey<Item> SNOWMAN_CANNOT_WEAR = itemTags("snowman_cannot_wear");
+    public static final TagKey<Item> SNOWMAN_CARROT_NOSES = itemTags("snowman_carrot_noses");
+    public static final TagKey<Item> SNOWMAN_EQUIPMENT = itemTags("snowman_equipment");
+    public static final TagKey<Item> SNOWMAN_HIDES_HEAD = itemTags("snowman_hides_head");
     public static final TagKey<Item> SPOOKROOT_LOG_ITEMS = itemTags("spookroot_logs");
     public static final TagKey<Item> SPOOKROOT_PLANK_ITEMS = itemTags("spookroot_planks");
     public static final TagKey<Item> STONE_BRIDGE_ITEMS = itemTags("bridges/stone");
@@ -344,8 +356,8 @@ public class TagRegistry {
     public static final TagKey<Item> STONE_HARD_WALL_ITEMS = itemTags("hard_walls/stone");
     public static final TagKey<Item> STORAGE_BRICK_ITEMS = itemTags("storage_bricks");
     public static final TagKey<Item> STORAGE_CALCITE_BRICK_ITEMS = itemTags("storage_calcite_bricks");
-    public static final TagKey<Item> SUPER_MUSHROOM_ITEMS = itemTags("super_mushrooms");
     public static final TagKey<Item> SUPER_MUSHROOM_CAP_ITEMS = itemTags("super_mushroom_caps");
+    public static final TagKey<Item> SUPER_MUSHROOM_ITEMS = itemTags("super_mushrooms");
     public static final TagKey<Item> SUPER_MUSHROOM_STEM_ITEMS = itemTags("super_mushroom_stems");
     public static final TagKey<Item> WARP_DOOR_ITEMS = itemTags("warp_doors");
     public static final TagKey<Item> WARP_FUEL = itemTags("warp_fuel");
@@ -362,8 +374,8 @@ public class TagRegistry {
     public static final TagKey<Item> WOODEN_HARD_STAIR_ITEMS = itemTags("hard_stairs/wooden");
     public static final TagKey<Item> WOODEN_HARD_WALL_ITEMS = itemTags("hard_walls/wooden");
     public static final TagKey<Item> WOODEN_LARGE_ARROW_SIGN_ITEMS = itemTags("large_arrow_signs/wooden");
-    public static final TagKey<Item> WOODEN_PICKET_FENCE_ITEMS = itemTags("picket_fences/wooden");
     public static final TagKey<Item> WOODEN_PICKET_FENCE_GATE_ITEMS = itemTags("picket_fence_gates/wooden");
+    public static final TagKey<Item> WOODEN_PICKET_FENCE_ITEMS = itemTags("picket_fences/wooden");
     public static final TagKey<Item> WOODEN_PLATFORM_ITEMS = itemTags("platforms/wooden");
     public static final TagKey<Item> WOODEN_WALL_ITEMS = itemTags("walls/wooden");
     public static final TagKey<Item> WOODEN_WINDOW_ITEMS = itemTags("windows/wooden");
@@ -428,6 +440,7 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> DEEP_CHEEP_CAN_ATTACK = entityTypeTags("deep_cheep_can_attack");
     public static final TagKey<EntityType<?>> DRY_BONES_BONES = entityTypeTags("dry_bones_bones");
     public static final TagKey<EntityType<?>> DRY_BONES_CAN_ATTACK = entityTypeTags("dry_bones_can_attack");
+    public static final TagKey<EntityType<?>> DRY_BONES_SHELL_CAN_INSTAKILL = entityTypeTags("dry_bones_shell_can_instakill");
     public static final TagKey<EntityType<?>> EEP_CHEEP_AVOIDS = entityTypeTags("eep_cheep_avoids");
     public static final TagKey<EntityType<?>> EEP_CHEEP_CAN_ATTACK = entityTypeTags("eep_cheep_can_attack");
     public static final TagKey<EntityType<?>> EQUIP_COSTUMES_IN_ARMOR_SLOTS = entityTypeTags("equip_costumes_in_armor_slots");
@@ -478,6 +491,10 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
     public static final TagKey<EntityType<?>> SNOW_POKEY_CAN_ATTACK = entityTypeTags("snow_pokey_can_attack");
     public static final TagKey<EntityType<?>> SNOW_POKEY_ENTITIES = entityTypeTags("snow_pokeys");
+    public static final TagKey<EntityType<?>> SNOWMAN_ENTITIES = entityTypeTags("snowman");
+    public static final TagKey<EntityType<?>> SNOWMAN_CAN_ATTACK = entityTypeTags("snowman_can_attack");
+    public static final TagKey<EntityType<?>> SNOWMAN_DEFENDS_AGAINST = entityTypeTags("snowman_defends_against");
+    public static final TagKey<EntityType<?>> SNOWMAN_NEVER_ATTACKS = entityTypeTags("snowman_never_attacks");
     public static final TagKey<EntityType<?>> SPIKE_PANEL_IMMUNE = entityTypeTags("spike_panel_immune");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_AVOIDS = entityTypeTags("spiny_cheep_cheep_avoids");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_CAN_ATTACK = entityTypeTags("spiny_cheep_cheep_can_attack");

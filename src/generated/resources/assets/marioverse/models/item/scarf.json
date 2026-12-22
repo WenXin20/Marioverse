@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "marioverse:item/scarf",
+    "layer1": "marioverse:item/scarf_overlay"
+  }
+}

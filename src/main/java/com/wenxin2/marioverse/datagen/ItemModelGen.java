@@ -14,6 +14,7 @@ import java.util.Objects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -45,6 +46,8 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicBlockItem(BlockRegistry.SHROOMGRASS.asItem());
 
         this.basicItem(BlockRegistry.BLUE_ON_OFF_MUSHROOM_TRAMPOLINE_CAP.asItem());
+        this.basicItem(BlockRegistry.CANDY_CANE.asItem());
+        this.waxedItem(BlockRegistry.ENCHANTED_CANDY_CANE.asItem(), BlockRegistry.CANDY_CANE.asItem());
         this.basicItem(BlockRegistry.COIN.asItem());
         this.basicItem(BlockRegistry.DANGO_BLOSSOM.asItem());
         this.basicItem(BlockRegistry.HEDGE.asItem());
@@ -104,6 +107,11 @@ public class ItemModelGen extends ItemModelProvider {
         this.largeItem(BlockRegistry.STAR_COIN.asItem());
 
         this.basicTwoLayerItem(ItemRegistry.CHRISTMAS_HAT.get());
+        this.basicTwoLayerItem(ItemRegistry.PLASTIC_MILK_BUCKET.get());
+        this.basicTwoLayerItem(ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get());
+        this.basicTwoLayerItem(ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get());
+        this.basicTwoLayerItem(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get());
+        this.basicTwoLayerItem(ItemRegistry.SCARF.get());
 
         this.twoLayerItem(BlockRegistry.PINK_ROSE_HEDGE.asItem(), "_rose");
         this.twoLayerItem(BlockRegistry.RED_ROSE_HEDGE.asItem(), "_rose");
@@ -166,10 +174,6 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicItem(ItemRegistry.ONE_UP_MUSHROOM_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.PIRANHA_PLANT_POD.get());
         this.basicItem(ItemRegistry.PIRANHA_PLANT_SPAWN_EGG.get());
-        this.basicItem(ItemRegistry.PLASTIC_MILK_BUCKET.get());
-        this.basicItem(ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get());
-        this.basicItem(ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get());
-        this.basicItem(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get());
         this.basicItem(ItemRegistry.PLUMBER_BANNER_PATTERN.get());
         this.basicItem(ItemRegistry.PLUMBER_POTTERY_SHERD.get());
         this.basicItem(ItemRegistry.POKEY_SPAWN_EGG.get());
@@ -180,6 +184,8 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicItem(ItemRegistry.RED_KOOPA_SHOES.get());
         this.basicItem(ItemRegistry.RED_KOOPA_TROOPA_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.RED_QUICKSAND_BUCKET.get());
+        this.basicItem(ItemRegistry.SNOWMAN.get());
+        this.basicItem(ItemRegistry.SNOWMAN_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SNOW_POKEY_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SPINY_CHEEP_CHEEP.get());
         this.basicItem(ItemRegistry.SPINY_CHEEP_CHEEP_BUCKET.get());
@@ -189,6 +195,8 @@ public class ItemModelGen extends ItemModelProvider {
         this.basicItem(ItemRegistry.SUPER_MUSHROOM_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.SUPER_STAR.get());
         this.basicItem(ItemRegistry.SUPER_STAR_SPAWN_EGG.get());
+        this.basicItem(ItemRegistry.TALL_SNOWMAN.get());
+        this.basicItem(ItemRegistry.TALL_SNOWMAN_SPAWN_EGG.get());
         this.basicItem(ItemRegistry.WALUIGI_ARMOR_TRIM_SMITHING_TEMPLATE.get());
         this.basicItem(ItemRegistry.WARIO_ARMOR_TRIM_SMITHING_TEMPLATE.get());
         this.basicItem(ItemRegistry.WARM_CHEEP_CHEEP.get());
@@ -536,8 +544,12 @@ public class ItemModelGen extends ItemModelProvider {
                 .texture("base", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/" + item.getPath()))
                 .texture("fluid", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/mask/" + mask));
 
+        ResourceLocation overlay = ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/" + item.getPath() + "_overlay");
+
         if (coverIsMask)
             builder.texture("cover", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "item/mask/" + mask + "_cover"));
+        else if (this.existingFileHelper.exists(overlay, PackType.CLIENT_RESOURCES, ".png", "textures"))
+            builder.texture("cover", overlay);
 
         builder.customLoader((parent, existingFileHelper) ->
                 DynamicFluidContainerModelBuilder.begin(parent, existingFileHelper)

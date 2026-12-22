@@ -404,15 +404,24 @@ public abstract class LivingEntityMixin extends Entity implements BlockWarpEntit
             ItemStack stackShoes = slotShoes != null ? slotShoes.getStacks().getStackInSlot(0) : ItemStack.EMPTY;
 
             boolean curioCostumeHasIceFlower = (stackHat.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && mv$isCostume(stackHat)
-                    && Boolean.TRUE.equals(stackHat.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER))
+                    && stackHat.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER)
                         || (stackShirt.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && mv$isCostume(stackShirt)
-                            && Boolean.TRUE.equals(stackShirt.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER))
+                            && stackShirt.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER)
                         || (stackPants.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && mv$isCostume(stackPants)
-                            && Boolean.TRUE.equals(stackPants.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER))
+                            && stackPants.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER)
                         || (stackShoes.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && mv$isCostume(stackShoes)
-                            && Boolean.TRUE.equals(stackShoes.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER));
+                            && stackShoes.get(DataComponentRegistry.POWER_UP_TYPE.get()) == PowerUpTypeRegistry.ICE_FLOWER);
 
             hasFreezeImmunity = hasFreezeImmunity || curioCostumeHasIceFlower;
+
+            ICurioStacksHandler slotNecklace = curios.get("necklace");
+            if (slotNecklace != null) {
+                for (int slot = 0; slot < slotNecklace.getStacks().getSlots(); slot++) {
+                    ItemStack stackNecklace = slotNecklace.getStacks().getStackInSlot(slot);
+                    if (stackNecklace.is(ItemTags.FREEZE_IMMUNE_WEARABLES) && !LivingEntityMixin.mv$isCostume(stackNecklace))
+                        hasFreezeImmunity = true;
+                }
+            }
         }
 
         if (hasFreezeImmunity)

@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.entities;
 
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
 import com.wenxin2.marioverse.entities.part_entities.PiranhaPlantPart;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.network.server_bound.data.PiranhaPlantHidePayload;
@@ -490,7 +491,8 @@ public class PiranhaPlantEntity extends AgeableMob implements GeoEntity, Traceab
                                                       MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
                 && (MobSpawnType.ignoresLightRequirements(spawnType)
-                    || isBrightEnoughToSpawn(levelAccessor.getLevel(), pos)
+                    || (isBrightEnoughToSpawn(levelAccessor.getLevel(), pos)
+                        && DaytimeSpawnRules.passesDaytimeChance(levelAccessor, spawnType, pos, random))
                     || isValidCaveSpawn(levelAccessor.getLevel(), pos));
     }
 

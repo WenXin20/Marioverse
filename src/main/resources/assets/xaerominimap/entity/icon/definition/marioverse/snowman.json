@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "default": "model:0",
+    "tamed": "model:0",
+    "wild": "model:1"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 0.75,
+      "modelPartsFields": [
+        "head",
+        "!no_eyes",
+        "!eye_1",
+        "!eye_2",
+        "!golden_carrot_nose",
+        "!apple_nose",
+        "!golden_apple_nose",
+        "!smile",
+        "!grin",
+        "!shocked",
+        "!angry",
+        "!sad",
+        "!neutral"
+      ]
+    },
+    {
+      "baseScale": 0.75,
+      "modelPartsFields": [
+        "head",
+        "!no_eyes",
+        "!eye_1",
+        "!eye_2",
+        "!golden_carrot_nose",
+        "!apple_nose",
+        "!golden_apple_nose",
+        "!happy",
+        "!smile",
+        "!grin",
+        "!shocked",
+        "!sad",
+        "!neutral"
+      ]
+    }
+  ],
+  "variantMethod": "com.wenxin2.marioverse.integration.xaero_compat.XaeroIconVariants.getSnowmanVariant"
+}

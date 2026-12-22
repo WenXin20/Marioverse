@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.datagen;
 
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.registries.BlockRegistry;
+import com.wenxin2.marioverse.registries.CriteriaTriggerRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
@@ -11,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -26,6 +28,7 @@ import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.critereon.SummonedEntityTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.advancements.AdvancementSubProvider;
@@ -150,6 +153,9 @@ public class AdvancementDataGen extends AdvancementProvider {
                     .addCriterion("got_your_nose", PlayerInteractTrigger.TriggerInstance
                             .itemUsedOnEntity(ItemPredicate.Builder.item().of(Items.SHEARS),
                                     Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(EntityRegistry.SNOW_POKEY.get())))))
+                    .addCriterion("got_snowman_nose", CriteriaTriggerRegistry.SNOWMAN_NOSE_STOLEN.get()
+                            .createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.empty())))
+                    .requirements(AdvancementRequirements.Strategy.OR)
                     .rewards(AdvancementRewards.Builder.experience(100))
                     .save(saver, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "got_your_nose"), existingFileHelper);
 
@@ -161,8 +167,22 @@ public class AdvancementDataGen extends AdvancementProvider {
                     .addCriterion("doubloon_nose", PlayerInteractTrigger.TriggerInstance
                             .itemUsedOnEntity(ItemPredicate.Builder.item().of(Items.GOLDEN_CARROT),
                                     Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(EntityRegistry.SNOW_POKEY.get())))))
+                    .addCriterion("doubloon_snowman_nose", CriteriaTriggerRegistry.SNOWMAN_NOSE_ADDED.get()
+                            .createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.of(ItemPredicate.Builder.item()
+                                    .of(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE).build()))))
+                    .requirements(AdvancementRequirements.Strategy.OR)
                     .rewards(AdvancementRewards.Builder.experience(120))
                     .save(saver, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "doubloon_nose"), existingFileHelper);
+
+            AdvancementHolder BUILD_A_SNOWMAN = Advancement.Builder.advancement().parent(GOT_YOUR_NOSE)
+                    .display(new ItemStack(ItemRegistry.SNOWMAN.get()),
+                            Component.translatable("advancements.marioverse.build_a_snowman.title"),
+                            Component.translatable("advancements.marioverse.build_a_snowman.description"),
+                            null, AdvancementType.GOAL, true, true, false)
+                    .addCriterion("build_a_snowman", SummonedEntityTrigger.TriggerInstance
+                            .summonedEntity(EntityPredicate.Builder.entity().of(EntityRegistry.SNOWMAN.get())))
+                    .rewards(AdvancementRewards.Builder.experience(100))
+                    .save(saver, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "build_a_snowman"), existingFileHelper);
 
             AdvancementHolder CONFIGURE_PIPES = Advancement.Builder.advancement().parent(WRENCH)
                     .display(new ItemStack(BlockRegistry.WARP_PIPES.get(DyeColor.GREEN)),

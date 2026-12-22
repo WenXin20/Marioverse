@@ -62,6 +62,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.BOO.get())
                 .add(EntityRegistry.ICE_CUBE.get())
                 .add(EntityRegistry.ICE_FLOWER.get());
@@ -169,6 +170,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.GOOMBA_ENTITIES)
                 .addTag(TagRegistry.KOOPA_SHELL_ENTITIES)
                 .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.CHEEP_CHEEP.get())
                 .add(EntityRegistry.DEEP_CHEEP.get())
                 .add(EntityRegistry.DRY_BONES.get())
@@ -316,6 +318,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.CAN_CONSUME_ONE_UPS)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
@@ -635,6 +638,17 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(FEMALE_VILLAGER)
                 .addOptional(MALE_VILLAGER);
 
+        tag(TagRegistry.DRY_BONES_SHELL_CAN_INSTAKILL)
+                .addTag(TagRegistry.CHEEP_CHEEPS)
+                .addTag(TagRegistry.GOOMBA_ENTITIES)
+                .addTag(TagRegistry.KOOPA_SHELL_ENTITIES)
+                .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
+                .addTag(TagRegistry.POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
+                .add(EntityRegistry.DRY_BONES.get())
+                .add(EntityRegistry.PIRANHA_PLANT.get());
+
         tag(TagRegistry.EEP_CHEEP_AVOIDS)
                 .add(EntityRegistry.PORCUPUFFER.get())
                 .add(EntityType.DOLPHIN)
@@ -689,6 +703,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
         tag(TagRegistry.ICE_BALL_CAN_INSTAKILL);
 
         tag(TagRegistry.ICE_BALL_IMMUNE)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.BOO.get())
                 .add(EntityRegistry.ICE_CUBE.get())
                 .add(EntityRegistry.ICE_FLOWER.get())
@@ -783,6 +798,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
                 .addTag(TagRegistry.POKEY_ENTITIES)
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.DRY_BONES.get())
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
@@ -801,6 +817,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
                 .addTag(TagRegistry.POKEY_ENTITIES)
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.DRY_BONES.get())
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
@@ -823,6 +840,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
                 .addTag(TagRegistry.POKEY_ENTITIES)
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.DRY_BONES.get())
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
@@ -972,6 +990,26 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
         tag(TagRegistry.SNOW_POKEY_ENTITIES)
                 .add(EntityRegistry.SNOW_POKEY.get())
                 .add(EntityRegistry.SNOW_POKEY_BODY.get());
+
+        tag(TagRegistry.SNOWMAN_CAN_ATTACK)
+                .add(EntityType.PLAYER)
+                .add(EntityType.SNOW_GOLEM)
+                .add(EntityType.VILLAGER)
+                .add(EntityType.WANDERING_TRADER)
+                .addOptional(FEMALE_VILLAGER)
+                .addOptional(GUARD_VILLAGER)
+                .addOptional(MALE_VILLAGER);
+
+        tag(TagRegistry.SNOWMAN_DEFENDS_AGAINST)
+                .add(EntityRegistry.PIRANHA_PLANT.get());
+
+        tag(TagRegistry.SNOWMAN_NEVER_ATTACKS)
+                .add(EntityType.CREEPER);
+
+        tag(TagRegistry.SNOWMAN_ENTITIES)
+                .add(EntityRegistry.SNOWMAN.get())
+                .add(EntityRegistry.SNOWMAN_BODY.get())
+                .add(EntityRegistry.SNOWMAN_LARGE_BODY.get());
 
         tag(TagRegistry.SPIKE_PANEL_IMMUNE)
                 .addTag(TagRegistry.POWER_UP_ENTITIES)

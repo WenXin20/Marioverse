@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.entities.ai.goals.GoombaSitGoal;
 import com.wenxin2.marioverse.entities.ai.goals.GoombaSleepGoal;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
 import com.wenxin2.marioverse.entities.ai.goals.NearestAttackableTagGoal;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.entities.variants.GoombaVariants;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -37,6 +38,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -71,6 +74,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.EquipableCarvedPumpkinBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -101,6 +105,14 @@ public class GoombaEntity extends Monster implements GeoEntity {
             .defineId(GoombaEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> VARIANT = SynchedEntityData
             .defineId(GoombaEntity.class, EntityDataSerializers.STRING);
+    private static final double BUMP_PUSH = 0.35D;
+    private static final double BUMP_LIFT = 0.2D;
+    private static final double BUMP_HOP = 0.3D;
+    private static final double BUMP_RECOIL = 0.08D;
+    private static final double WAKE_DISTANCE = 3.0D;
+    private static final double SNEAKING_WAKE_DISTANCE = 1.5D;
+    private static final int DROWSY_LIGHT_LEVEL = 8;
+    private static final int BITE_COOLDOWN = 20;
     public static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlayAndHold("goomba.death");
     public static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("goomba.idle");
     public static final RawAnimation IDLE_SWIM_ANIM = RawAnimation.begin().thenLoop("goomba.idle_swim");
@@ -114,6 +126,7 @@ public class GoombaEntity extends Monster implements GeoEntity {
     public static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("goomba.walk");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public boolean wasSleeping;
+    private int biteCooldown;
 
     public GoombaEntity(EntityType<? extends GoombaEntity> type, Level world) {
         super(type, world);
@@ -188,20 +201,20 @@ public class GoombaEntity extends Monster implements GeoEntity {
         this.goalSelector.addGoal(1, new RandomStrollGoal(this, 0.4D));
         this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(3, new LookAtEntityTagGoal(this, TagRegistry.GOOMBA_CAN_ATTACK, 8.0F, 1.0F));
-        this.goalSelector.addGoal(4, new GoombaSitGoal(this, 0.25F, 1200, 3000, 300));
-        this.goalSelector.addGoal(5, new GoombaSleepGoal(this, 0.1F, 2400, 6000));
+        this.goalSelector.addGoal(1, new GoombaSitGoal(this, 0.25F, 1200, 3000, 300));
+        this.goalSelector.addGoal(1, new GoombaSleepGoal(this, 0.1F, 2400, 6000));
         this.goalSelector.addGoal(6, new GoombaRideGoal(this, 0.01F));
-        this.targetSelector.addGoal(0, new NearestAttackableTagGoal(this, TagRegistry.GOOMBA_CAN_ATTACK, true));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, TagRegistry.GOOMBA_CAN_ATTACK, true));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "Death", 5, this::squashAnimController));
+        controllers.add(new AnimationController<>(this, "Death", this.getDeathTransitionTicks(), this::squashAnimController));
         controllers.add(new AnimationController<>(this, "Idle", 5, this::walkAnimController));
         controllers.add(new AnimationController<>(this, "Run", 5, this::walkAnimController));
         controllers.add(new AnimationController<>(this, "Scare", 5, this::scareAnimController));
-        controllers.add(new AnimationController<>(this, "Squash", 5, this::squashAnimController));
+        controllers.add(new AnimationController<>(this, "Squash", this.getDeathTransitionTicks(), this::squashAnimController));
         controllers.add(new AnimationController<>(this, "Swim", 15, this::walkAnimController));
         controllers.add(new AnimationController<>(this, "Walk", 5, this::walkAnimController));
         controllers.add(DefaultAnimations.genericAttackAnimation(this, DefaultAnimations.ATTACK_BITE).transitionLength(1));
@@ -335,6 +348,9 @@ public class GoombaEntity extends Monster implements GeoEntity {
     public void tick() {
         super.tick();
 
+        if (this.biteCooldown > 0)
+            this.biteCooldown--;
+
         if (this.isScared()) {
             float scaleFactor = this.getBbHeight() * this.getBbWidth();
             int numParticles = (int) (scaleFactor * 5);
@@ -390,8 +406,9 @@ public class GoombaEntity extends Monster implements GeoEntity {
     @Override
     public void travel(Vec3 travelVector) {
         if (this.isSleeping() || this.isSitting()) {
-            if (this.onGround() || this.getDeltaMovement().y == 0)
+            if (this.onGround())
                 this.setDeltaMovement(Vec3.ZERO);
+            else super.travel(Vec3.ZERO);
         } else if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -608,8 +625,14 @@ public class GoombaEntity extends Monster implements GeoEntity {
     public static boolean checkGoombaSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor serverWorld,
                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return serverWorld.getDifficulty() != Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(spawnType) || isDarkEnoughToSpawn(serverWorld, pos, random))
-                && checkMobSpawnRules(entityType, serverWorld, spawnType, pos, random);
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || serverWorld.getBrightness(LightLayer.BLOCK, pos) == 0)
+                && DaytimeSpawnRules.passesDaytimeChance(serverWorld, spawnType, pos, random)
+                && Monster.checkMobSpawnRules(entityType, serverWorld, spawnType, pos, random);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     @NotNull
@@ -628,6 +651,21 @@ public class GoombaEntity extends Monster implements GeoEntity {
             this.scare(Boolean.TRUE);
         }
         return wasHurt;
+    }
+
+    @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return false;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target != null && this.isSleeping()) {
+            if (!this.isCloseEnoughToWake(target))
+                return;
+            this.tryToScare();
+        }
+        super.setTarget(target);
     }
 
 
@@ -654,6 +692,7 @@ public class GoombaEntity extends Monster implements GeoEntity {
     @Override
     protected void doPush(Entity entity) {
         this.checkForCollisionsAndWakeUp(entity);
+        this.biteOnContact(entity);
         super.doPush(entity);
     }
 
@@ -671,19 +710,22 @@ public class GoombaEntity extends Monster implements GeoEntity {
         if (entity.getData(DataAttachmentRegistry.HAS_SUPER_STAR))
             return;
 
-        // Apply knockback to both the Goomba and the bumping entity
-        Vec3 knockbackDirection = new Vec3(entity.getX() - this.getX(), 0.4D,
-                entity.getZ() - this.getZ()).normalize();
-        double knockbackStrength = 1.0D;
+        Vec3 awayFromGoomba = new Vec3(entity.getX() - this.getX(), 0.0D, entity.getZ() - this.getZ());
+        if (awayFromGoomba.lengthSqr() < 1.0E-4D)
+            awayFromGoomba = entity.getDeltaMovement().multiply(-1.0D, 0.0D, -1.0D);
+        awayFromGoomba = awayFromGoomba.normalize();
+        double sizeRatio = Mth.clamp(this.getBbWidth() / entity.getBbWidth(), 0.5D, 2.0D);
 
-        // Knock back the Goomba
-        this.setDeltaMovement(-knockbackDirection.x * knockbackStrength, 0.4D,
-                -knockbackDirection.z * knockbackStrength);
-        this.hurtMarked = true; // Mark as hurt to apply knockback
-        // Knock back the other entity
-        entity.setDeltaMovement(knockbackDirection.x * knockbackStrength, 0.4D,
-                knockbackDirection.z * knockbackStrength);
+        entity.setDeltaMovement(awayFromGoomba.x * BUMP_PUSH * sizeRatio,
+                Math.max(entity.getDeltaMovement().y, BUMP_LIFT),
+                awayFromGoomba.z * BUMP_PUSH * sizeRatio);
         entity.hurtMarked = true;
+
+        if (this.onGround()) {
+            this.setDeltaMovement(-awayFromGoomba.x * BUMP_RECOIL / sizeRatio, BUMP_HOP,
+                    -awayFromGoomba.z * BUMP_RECOIL / sizeRatio);
+            this.hurtMarked = true;
+        }
 
         this.playSound(this.getBumpSound(), 1.0F, pitch);
         this.tryToScare();
@@ -809,5 +851,49 @@ public class GoombaEntity extends Monster implements GeoEntity {
 
     public boolean isGoombella() {
         return this.getName().getString().toLowerCase(Locale.ROOT).equals("goombella");
+    }
+
+    protected int getDeathTransitionTicks() {
+        return 5;
+    }
+
+    protected TagKey<EntityType<?>> getCanAttackTag() {
+        return TagRegistry.GOOMBA_CAN_ATTACK;
+    }
+
+    protected boolean canBiteOnContact() {
+        return true;
+    }
+
+    private void biteOnContact(Entity entity) {
+        if (this.level().isClientSide() || !this.canBiteOnContact() || this.biteCooldown > 0 || !this.isAlive()
+                || this.isSleeping() || this.isSitting() || this.isScared()
+                || this.level().getDifficulty() == Difficulty.PEACEFUL)
+            return;
+
+        if (!(entity instanceof LivingEntity target) || this.isAlliedTo(target) || !this.canAttack(target)
+                || (target != this.getTarget() && !target.getType().is(this.getCanAttackTag())))
+            return;
+
+        if (target.getBoundingBox().minY > this.getY() + this.getBbHeight() * 0.5D)
+            return;
+
+        this.swing(InteractionHand.MAIN_HAND);
+        this.doHurtTarget(target);
+        this.biteCooldown = BITE_COOLDOWN;
+    }
+
+    public boolean canRest() {
+        return this.onGround() && !this.isInWaterOrBubble() && !this.isScared()
+                && !this.isPassenger() && !this.isVehicle() && this.getTarget() == null;
+    }
+
+    public boolean isDrowsy() {
+        return this.level().getMaxLocalRawBrightness(this.blockPosition()) < DROWSY_LIGHT_LEVEL;
+    }
+
+    private boolean isCloseEnoughToWake(LivingEntity target) {
+        double wakeDistance = (target.isDiscrete() ? SNEAKING_WAKE_DISTANCE : WAKE_DISTANCE) + this.getBbWidth();
+        return this.distanceToSqr(target) < wakeDistance * wakeDistance;
     }
 }

@@ -1,0 +1,206 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane"
+      },
+      "when": {
+        "layers": "0|1|2|3|4|5|6|7",
+        "top": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top"
+      },
+      "when": {
+        "facing": "north",
+        "layers": "0|1|2|3|4|5",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "layers": "0|1|2|3|4|5",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "layers": "0|1|2|3|4|5",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "layers": "0|1|2|3|4|5",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height12"
+      },
+      "when": {
+        "facing": "north",
+        "layers": "6",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height12",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "layers": "6",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height12",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "layers": "6",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height12",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "layers": "6",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height14"
+      },
+      "when": {
+        "facing": "north",
+        "layers": "7",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height14",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "layers": "7",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height14",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "layers": "7",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "marioverse:block/candy_cane_top_height14",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "layers": "7",
+        "top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height2"
+      },
+      "when": {
+        "layers": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height4"
+      },
+      "when": {
+        "layers": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height6"
+      },
+      "when": {
+        "layers": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height8"
+      },
+      "when": {
+        "layers": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height10"
+      },
+      "when": {
+        "layers": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height12"
+      },
+      "when": {
+        "layers": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_height14"
+      },
+      "when": {
+        "layers": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "minecraft:block/snow_block"
+      },
+      "when": {
+        "layers": "8"
+      }
+    }
+  ]
+}

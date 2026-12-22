@@ -1,5 +1,63 @@
-## Update 1.12.4
+## Update 1.13.0
+- Added Xaero's Minimap compat for map icons
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
+- Added the scarf
+  - Worn in the curios necklace slot or in the chestplate slot
+  - Dyeable & trimmable
+  - Prevents freezing
+- Added the Snowman block & mob
+  - Build it by right-clicking a large snowball onto another
+  - Give it a face or buttons using coal or charcoal
+  - Give it any helmet, a plastic bucket, or a scarf
+  - Give a nose using carrots, apples, or golden carrots/apples
+  - Give it arms using sticks
+  - Right-click with dye to change the color of the equipped scarf or plastic bucket
+  - Turn it into the mob by right-clicking with a carved pumpkin
+  - If built by the player, it will protect the player and anyone on the team.
+  - Wild snowmen are hostile to players
+  - Spawns in snowy biomes
+- Added the Candy Cane
+  - Can be eaten for 1 hunger
+  - Can be placed multiple blocks tall, like super mushrooms
+  - Works as a snowman nose
+  - Craftable
+- Added the Enchanted Candy Cane
+  - Can be eaten for 1.5 hunger, granting speed III
+  - Can be placed multiple blocks tall, like super mushrooms
+  - Works as a snowman nose
+- Added the Candy Cane Block
+  - Crafted from 4 candy canes 
+- Added snowy textures to shroomgrass blocks and grassy stones
+- Changed plastic buckets to be dyeable
+- Changed koopas, goombas, and pokeys to spawn during the day.
+  - Block light still prevents spawning
+- Nerfed Hefty & Mega Goomba movement speeds
+- Nerfed goombas & koopas to only attack on collision, so stomping is easier
+- Reworked goomba sitting & sleeping
+  - Goombas only rest when idle on the ground, and sleep more often in the dark
+  - Sitting goombas may doze off, and sleeping goombas stay asleep until you get close
+  - Sneak to get closer without waking them
+  - Reduced the knockback from bumping into sitting or sleeping goombas
+- Adjusted arm pose when holding shells & large snowballs
+- Improved Mega & Hefty Goomba splitting
+- Fixed hats rendering below the player skin hat layer
+- Fixed costumes sometimes rendering too small on the arm on first login
+- Fixed pokeys suffocating the head above it inside blocks
+- Fixed always scaled to half height if max hearts are less than 5
+- Fixed clear pipe sounds clogging the sound cap
+- Fixed mobs getting stuck on brick pedestals
+- Fixed mobs targeting spectator
+- Fixed burning mobs not droping coins
+- Fixed unable to hold empty koopa shells, shift-right-click to return it to an item
+- Fixed Hefty & Mega Goombas pausing before splitting & launching too far
+- Fixed Hefty & Mega Goomba split counts not matching the config
+- Fixed goombas freezing midair when sitting or sleeping
+- Fixed red shells targeting your own shells
+- Fixed dry bones shells not using its own instakill tag
+- Fixed mobs frozen underwater continuing to float above water
+- Fixed mobs that instantly break free from ice cubes not doing so in water
+- Fixed mobs that instantly break free from ice cubes not doing so when held
+- Fixed spawn egg mob variants not working when clicking on water
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
@@ -46,7 +104,7 @@ Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/
   - The config still overrides this
 - Added the damage type tag `cannot_remove_power_up`. 
   - Includes fall damage by default
-- Added the ability for Splunkin Carved Pumpkins & Splunkin O'Lanterns to make Snow & Iron Golems
+- Added the ability for Splunkin Carved Pumpkins & Splunkin O'Lanterns to make Snow Golems & Iron Golems
   - Added the block tag `golem_heads` for easy configuration
 - Added a hand renderer for costumes
 - Improved koopa shell bouncing

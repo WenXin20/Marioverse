@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.entities;
 
 import com.mojang.authlib.GameProfile;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.items.KoopaShoesItem;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
@@ -77,6 +78,8 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -90,7 +93,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
@@ -99,16 +101,16 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEntity {
     private static final EntityDataAccessor<Byte> DATA_ID_HIDE_FLAGS = SynchedEntityData.defineId(KoopaTroopaEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_BOUNCE_COUNT = SynchedEntityData.defineId(KoopaTroopaEntity.class, EntityDataSerializers.INT);
-    public static final RawAnimation ATTACK_SWING_LEFT = RawAnimation.begin().thenPlay("attack.swing.left");
-    public static final RawAnimation ATTACK_SWING_RIGHT = RawAnimation.begin().thenPlay("attack.swing.right");
     public static final RawAnimation HIDE = RawAnimation.begin().thenPlayAndHold("move.hide");
     public static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     public static final RawAnimation SIT = RawAnimation.begin().thenLoop("misc.sit");
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final int CONTACT_ATTACK_COOLDOWN = 20;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private boolean isHiding;
     public int hideTicks = -1;
     public int hideAnimationTicks = 0;
+    private int contactAttackCooldown;
     private boolean droppedShellItem;
     @Nullable private UUID stomperUUID;
 
@@ -160,7 +162,7 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
         this.goalSelector.addGoal(3, new LookAtEntityTagGoal(this, this.getCanAttackTag(), 8.0F, 1.0F));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
     }
 
     public TagKey<EntityType<?>> getCanAttackTag() {
@@ -172,8 +174,6 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
         controllers.add(new AnimationController<>(this, "walk", 5, this::walkAnimation));
         controllers.add(new AnimationController<>(this, "hide_controller", 5, state -> PlayState.STOP)
                 .triggerableAnim("hide", HIDE));
-        controllers.add(DefaultAnimations.genericAttackAnimation(this, this.isLeftHanded() ? ATTACK_SWING_LEFT : ATTACK_SWING_RIGHT)
-                .transitionLength(1));
     }
 
     protected <E extends GeoAnimatable> PlayState walkAnimation(final AnimationState<E> event) {
@@ -220,6 +220,9 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public void tick() {
         super.tick();
 
+        if (this.contactAttackCooldown > 0)
+            this.contactAttackCooldown--;
+
         if (this.hideTicks > 0 && this.getDeltaMovement().horizontalDistance() == 0)
             this.hideTicks--;
 
@@ -233,6 +236,17 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public void aiStep() {
         if (!this.isHiding())
             super.aiStep();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        this.attackOnContact(entity);
+        super.doPush(entity);
+    }
+
+    @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return false;
     }
 
     @Override
@@ -507,8 +521,14 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public static boolean checkKoopaSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor serverWorld,
                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return serverWorld.getDifficulty() != Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(spawnType) || isDarkEnoughToSpawn(serverWorld, pos, random))
-                && checkMobSpawnRules(entityType, serverWorld, spawnType, pos, random);
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || serverWorld.getBrightness(LightLayer.BLOCK, pos) == 0)
+                && DaytimeSpawnRules.passesDaytimeChance(serverWorld, spawnType, pos, random)
+                && Monster.checkMobSpawnRules(entityType, serverWorld, spawnType, pos, random);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     @Override
@@ -670,5 +690,26 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
             for (AttributeModifier modifier : originalAttribute.getModifiers())
                 newAttribute.addPermanentModifier(modifier);
         }
+    }
+
+    protected boolean canAttackOnContact(LivingEntity target) {
+        return target == this.getTarget() || target.getType().is(this.getCanAttackTag());
+    }
+
+    private void attackOnContact(Entity entity) {
+        if (this.level().isClientSide() || this.contactAttackCooldown > 0 || !this.isAlive() || this.isHiding()
+                || this.level().getDifficulty() == Difficulty.PEACEFUL)
+            return;
+
+        if (!(entity instanceof LivingEntity target) || this.isAlliedTo(target) || !this.canAttack(target)
+                || !this.canAttackOnContact(target))
+            return;
+
+        if (target.getBoundingBox().minY > this.getY() + this.getBbHeight() * 0.5D)
+            return;
+
+        this.swing(InteractionHand.MAIN_HAND);
+        this.doHurtTarget(target);
+        this.contactAttackCooldown = CONTACT_ATTACK_COOLDOWN;
     }
 }

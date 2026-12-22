@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.blocks;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wenxin2.marioverse.blocks.entities.CheckpointFlagBlockEntity;
+import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.TripleBlockStates;
 import com.wenxin2.marioverse.entities.power_ups.FireFlowerEntity;
 import com.wenxin2.marioverse.entities.power_ups.IceFlowerEntity;
@@ -113,10 +114,10 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
                             .forGetter(flagBlock -> Optional.ofNullable(flagBlock.color)), propertiesCodec())
                     .apply(instance, (dyeColor, properties) -> new CheckpointFlagBlock(3, dyeColor.orElse(null), properties)));
 
-    public static final EnumProperty<TripleBlockStates> PART = EnumProperty.create("part", TripleBlockStates.class);
-    public static final BooleanProperty CLAIMED = BooleanProperty.create("claimed");
-    public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
+    public static final BooleanProperty CLAIMED = BlockStatePropertyRegistry.CLAIMED;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final EnumProperty<TripleBlockStates> TRIPLE_PART = BlockStatePropertyRegistry.TRIPLE_PART;
+    public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     private static final Component UNKNOWN_CONTENTS = Component.translatable("container.marioverse.checkpoint_flag.unknownContents");
     public static final ResourceLocation CONTENTS = ResourceLocation.withDefaultNamespace("contents");
     public static final int MAX = RotationSegment.getMaxSegmentIndex();
@@ -136,7 +137,7 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
     public CheckpointFlagBlock(int tooltipLineAmt, @Nullable DyeColor color, Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(CLAIMED, Boolean.FALSE)
-                .setValue(PART, TripleBlockStates.BOTTOM).setValue(ROTATION, 0).setValue(WATERLOGGED, Boolean.FALSE));
+                .setValue(TRIPLE_PART, TripleBlockStates.BOTTOM).setValue(ROTATION, 0).setValue(WATERLOGGED, Boolean.FALSE));
         this.color = color;
         this.tooltipLineAmt = tooltipLineAmt;
     }
@@ -149,15 +150,15 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateBuilder) {
-        stateBuilder.add(CLAIMED, PART, ROTATION, WATERLOGGED);
+        stateBuilder.add(CLAIMED, TRIPLE_PART, ROTATION, WATERLOGGED);
     }
 
     @NotNull
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {
-        if (state.getValue(PART) == TripleBlockStates.TOP)
+        if (state.getValue(TRIPLE_PART) == TripleBlockStates.TOP)
             return CHECKPOINT_FLAG_TOP;
-        if (state.getValue(PART) == TripleBlockStates.MIDDLE)
+        if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE)
             return CHECKPOINT_FLAG_MIDDLE;
         else return CHECKPOINT_FLAG_BOTTOM;
     }
@@ -254,9 +255,9 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
 
         if (entity != null && this.canPlaceBlock(world, pos) && this.canPlaceBlock(world, pos.above())
                 && this.canPlaceBlock(world, pos.above(2))) {
-            world.setBlock(pos.above(), state.setValue(PART, TripleBlockStates.MIDDLE)
+            world.setBlock(pos.above(), state.setValue(TRIPLE_PART, TripleBlockStates.MIDDLE)
                     .setValue(WATERLOGGED, world.getFluidState(pos.above()).getType() == Fluids.WATER), 3);
-            world.setBlock(pos.above(2), state.setValue(PART, TripleBlockStates.TOP)
+            world.setBlock(pos.above(2), state.setValue(TRIPLE_PART, TripleBlockStates.TOP)
                     .setValue(WATERLOGGED, world.getFluidState(pos.above(2)).getType() == Fluids.WATER), 3);
         }
 
@@ -356,17 +357,17 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
     @Override
     public void destroy(LevelAccessor levelAccessor, BlockPos pos, BlockState state) {
         if (!levelAccessor.isClientSide()) {
-            if (state.getValue(PART) == TripleBlockStates.BOTTOM) {
+            if (state.getValue(TRIPLE_PART) == TripleBlockStates.BOTTOM) {
                 levelAccessor.destroyBlock(pos.above(), true);
                 levelAccessor.destroyBlock(pos.above(2), true);
                 levelAccessor.levelEvent(2001, pos.above(), Block.getId(levelAccessor.getBlockState(pos.above())));
                 levelAccessor.levelEvent(2001, pos.above(2), Block.getId(levelAccessor.getBlockState(pos.above(2))));
-            } else if (state.getValue(PART) == TripleBlockStates.MIDDLE) {
+            } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE) {
                 levelAccessor.destroyBlock(pos.below(), true);
                 levelAccessor.destroyBlock(pos.above(), true);
                 levelAccessor.levelEvent(2001, pos.below(), Block.getId(levelAccessor.getBlockState(pos.below())));
                 levelAccessor.levelEvent(2001, pos.above(), Block.getId(levelAccessor.getBlockState(pos.above())));
-            } else if (state.getValue(PART) == TripleBlockStates.TOP) {
+            } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.TOP) {
                 levelAccessor.destroyBlock(pos.below(), true);
                 levelAccessor.destroyBlock(pos.below(2), true);
                 levelAccessor.levelEvent(2001, pos.below(), Block.getId(levelAccessor.getBlockState(pos.below())));
@@ -394,7 +395,7 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> consumer) {
         Entity entity = explosion.getDirectSourceEntity();
         BlockPos respawnPos = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
-        BlockPos statePos = switch (state.getValue(PART)) {
+        BlockPos statePos = switch (state.getValue(TRIPLE_PART)) {
             case TOP -> pos.below(2);
             case MIDDLE -> pos.below();
             default -> pos;
@@ -471,12 +472,12 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
                         soundPitch = (float) stackConsumed.getCount() / (float) stackConsumed.getMaxStackSize();
                         flagBE.setTheItem(stackConsumed);
 
-                        if (state.getValue(PART) == TripleBlockStates.TOP) {
+                        if (state.getValue(TRIPLE_PART) == TripleBlockStates.TOP) {
                             if (level.getBlockEntity(pos.below()) instanceof CheckpointFlagBlockEntity topFlagBE)
                                 topFlagBE.setTheItem(stackConsumed);
                             if (level.getBlockEntity(pos.below(2)) instanceof CheckpointFlagBlockEntity topFlagBE)
                                 topFlagBE.setTheItem(stackConsumed);
-                        } else if (state.getValue(PART) == TripleBlockStates.MIDDLE) {
+                        } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE) {
                             if (level.getBlockEntity(pos.above()) instanceof CheckpointFlagBlockEntity middleFlagBE)
                                 middleFlagBE.setTheItem(stackConsumed);
                             if (level.getBlockEntity(pos.below()) instanceof CheckpointFlagBlockEntity middleFlagBE)
@@ -527,12 +528,12 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
                     flagBE.splitTheItem(1);
                     flagBE.setChanged();
 
-                    if (state.getValue(PART) == TripleBlockStates.TOP) {
+                    if (state.getValue(TRIPLE_PART) == TripleBlockStates.TOP) {
                         if (level.getBlockEntity(pos.below()) instanceof CheckpointFlagBlockEntity topFlagBE)
                             topFlagBE.splitTheItem(1);
                         if (level.getBlockEntity(pos.below(2)) instanceof CheckpointFlagBlockEntity topFlagBE)
                             topFlagBE.splitTheItem(1);
-                    } else if (state.getValue(PART) == TripleBlockStates.MIDDLE) {
+                    } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE) {
                         if (level.getBlockEntity(pos.above()) instanceof CheckpointFlagBlockEntity middleFlagBE)
                             middleFlagBE.splitTheItem(1);
                         if (level.getBlockEntity(pos.below()) instanceof CheckpointFlagBlockEntity middleFlagBE)
@@ -552,7 +553,7 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
     @Override
     public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
         BlockPos respawnPos = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
-        BlockPos statePos = switch (state.getValue(PART)) {
+        BlockPos statePos = switch (state.getValue(TRIPLE_PART)) {
             case TOP -> pos.below(2);
             case MIDDLE -> pos.below();
             default -> pos;
@@ -590,17 +591,17 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
 
     private static void removeParts(Level level, BlockPos pos, BlockState state) {
         if (!level.isClientSide()) {
-            if (state.getValue(PART) == TripleBlockStates.BOTTOM) {
+            if (state.getValue(TRIPLE_PART) == TripleBlockStates.BOTTOM) {
                 level.destroyBlock(pos.above(), true);
                 level.destroyBlock(pos.above(2), true);
                 level.levelEvent(2001, pos.above(), Block.getId(level.getBlockState(pos.above())));
                 level.levelEvent(2001, pos.above(2), Block.getId(level.getBlockState(pos.above(2))));
-            } else if (state.getValue(PART) == TripleBlockStates.MIDDLE) {
+            } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE) {
                 level.destroyBlock(pos.below(), true);
                 level.destroyBlock(pos.above(), true);
                 level.levelEvent(2001, pos.below(), Block.getId(level.getBlockState(pos.below())));
                 level.levelEvent(2001, pos.above(), Block.getId(level.getBlockState(pos.above())));
-            } else if (state.getValue(PART) == TripleBlockStates.TOP) {
+            } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.TOP) {
                 level.destroyBlock(pos.below(), true);
                 level.destroyBlock(pos.below(2), true);
                 level.levelEvent(2001, pos.below(), Block.getId(level.getBlockState(pos.below())));
@@ -638,13 +639,13 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
             level.scheduleTick(statePos, this, 3);
             level.setBlock(pos, state.setValue(CLAIMED, Boolean.TRUE), 3);
 
-            if (state.getValue(PART) == TripleBlockStates.BOTTOM) {
+            if (state.getValue(TRIPLE_PART) == TripleBlockStates.BOTTOM) {
                 if (level.getBlockState(pos.above()).hasProperty(CLAIMED)
                         && level.getBlockState(pos.above(2)).hasProperty(CLAIMED)) {
                     level.setBlock(pos.above(), level.getBlockState(pos.above()).setValue(CLAIMED, Boolean.TRUE), 3);
                     level.setBlock(pos.above(2), level.getBlockState(pos.above(2)).setValue(CLAIMED, Boolean.TRUE), 3);
                 }
-            } else if (state.getValue(PART) == TripleBlockStates.MIDDLE) {
+            } else if (state.getValue(TRIPLE_PART) == TripleBlockStates.MIDDLE) {
                 if (level.getBlockState(pos.above()).hasProperty(CLAIMED)
                         && level.getBlockState(pos.below()).hasProperty(CLAIMED)) {
                     level.setBlock(pos.above(), level.getBlockState(pos.above()).setValue(CLAIMED, Boolean.TRUE), 3);
@@ -661,7 +662,7 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
 
         if (entity instanceof ServerPlayer player && !pos.equals(player.getRespawnPosition())) {
             BlockPos playerRespawnPos = player.getRespawnPosition();
-            BlockPos newRespawnPos = switch (state.getValue(PART)) {
+            BlockPos newRespawnPos = switch (state.getValue(TRIPLE_PART)) {
                 case TOP -> respawnPos.below(2);
                 case MIDDLE -> respawnPos.below();
                 default -> respawnPos;
@@ -833,7 +834,7 @@ public class CheckpointFlagBlock extends BaseEntityBlock implements SimpleWaterl
     }
 
     public static void washFlag(Level level, BlockPos pos, BlockState state, Player player, ItemStack soap) {
-        BlockPos bottomPos = switch (state.getValue(PART)) {
+        BlockPos bottomPos = switch (state.getValue(TRIPLE_PART)) {
             case TOP -> pos.below(2);
             case MIDDLE -> pos.below();
             default -> pos;

@@ -104,6 +104,8 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.GOLD_KOOPA_SHELL);
             add(event, ItemRegistry.DRY_BONES_SHELL);
             add(event, ItemRegistry.LARGE_SNOWBALL);
+            add(event, ItemRegistry.SNOWMAN);
+            add(event, ItemRegistry.TALL_SNOWMAN);
             add(event, ItemRegistry.PLASTIC_BUCKET);
             add(event, ItemRegistry.PLASTIC_WATER_BUCKET);
             add(event, MarioverseCreativeTabs.enchanted(event, ItemRegistry.PLASTIC_LAVA_BUCKET, Enchantments.FIRE_PROTECTION, 1));
@@ -135,6 +137,9 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP);
             add(event, ItemRegistry.COOKED_PORCUPUFFER);
 
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+
             add(event, ItemRegistry.PIRANHA_PLANT_POD);
             add(event, ItemRegistry.PIRANHA_PLANT_POD, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.TROPICAL);
             add(event, ItemRegistry.PIRANHA_PLANT_POD, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.CAVE);
@@ -148,7 +153,7 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.PRINCESS_ARMOR_TRIM_SMITHING_TEMPLATE);
 
             add(event, ItemRegistry.CHRISTMAS_HAT);
-
+            add(event, ItemRegistry.SCARF);
             add(event, ItemRegistry.HAT);
             add(event, ItemRegistry.SHIRT);
             add(event, ItemRegistry.PANTS);
@@ -220,6 +225,8 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.DRY_BONES_SPAWN_EGG);
             add(event, ItemRegistry.POKEY_SPAWN_EGG);
             add(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG);
+            add(event, ItemRegistry.SNOWMAN_SPAWN_EGG);
+            add(event, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.TROPICAL);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.CAVE);
@@ -926,6 +933,10 @@ public class MarioverseCreativeTabs {
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_SLAB);
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_STAIRS);
             add(event, BlockRegistry.CALCITE_CHECKERED_TILE_WALL);
+
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+            add(event, BlockRegistry.CANDY_CANE_BLOCK);
         }
 
         if (tab == MARIOVERSE_FUNCTIONAL_TAB.getKey() && !disableModTabs) {
@@ -1119,6 +1130,10 @@ public class MarioverseCreativeTabs {
             add(event, BlockRegistry.WAXED_EXPOSED_COPPER_SCREW);
             add(event, BlockRegistry.WAXED_WEATHERED_COPPER_SCREW);
             add(event, BlockRegistry.WAXED_OXIDIZED_COPPER_SCREW);
+
+            add(event, BlockRegistry.CANDY_CANE);
+            add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+            add(event, BlockRegistry.CANDY_CANE_BLOCK);
 
             add(event, BlockRegistry.FUNGAL_BRIDGE);
             add(event, BlockRegistry.DEEP_FUNGAL_BRIDGE);
@@ -1666,6 +1681,9 @@ public class MarioverseCreativeTabs {
                 addAfter(event, ItemRegistry.SPINY_CHEEP_CHEEP, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP);
                 addAfter(event, ItemRegistry.COOKED_SPINY_CHEEP_CHEEP, ItemRegistry.PORCUPUFFER);
                 addAfter(event, ItemRegistry.PORCUPUFFER, ItemRegistry.COOKED_PORCUPUFFER);
+
+                addAfter(event, Items.PUMPKIN_PIE, BlockRegistry.CANDY_CANE);
+                addAfter(event, BlockRegistry.CANDY_CANE, BlockRegistry.ENCHANTED_CANDY_CANE);
             }
 
             if (tab == CreativeModeTabs.COMBAT) {
@@ -1696,7 +1714,8 @@ public class MarioverseCreativeTabs {
 
                 addAfter(event, ItemRegistry.HEELS, ItemRegistry.PLASTIC_BUCKET);
                 addAfter(event, ItemRegistry.PLASTIC_BUCKET, ItemRegistry.CHRISTMAS_HAT);
-                addAfter(event, ItemRegistry.CHRISTMAS_HAT, ItemRegistry.GREEN_KOOPA_SHOES);
+                addAfter(event, ItemRegistry.CHRISTMAS_HAT, ItemRegistry.SCARF);
+                addAfter(event, ItemRegistry.SCARF, ItemRegistry.GREEN_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.GREEN_KOOPA_SHOES, ItemRegistry.RED_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.RED_KOOPA_SHOES, ItemRegistry.GOLDEN_KOOPA_SHOES);
                 addAfter(event, ItemRegistry.GOLDEN_KOOPA_SHOES, ItemRegistry.WHITE_KOOPA_SHOES);
@@ -1844,7 +1863,9 @@ public class MarioverseCreativeTabs {
                 addAfter(event, ItemRegistry.GOLD_KOOPA_TROOPA_SPAWN_EGG, ItemRegistry.DRY_BONES_SPAWN_EGG);
                 addAfter(event, ItemRegistry.DRY_BONES_SPAWN_EGG, ItemRegistry.POKEY_SPAWN_EGG);
                 addAfter(event, ItemRegistry.POKEY_SPAWN_EGG, ItemRegistry.SNOW_POKEY_SPAWN_EGG);
-                addAfter(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG, piranhaPlant);
+                addAfter(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG, ItemRegistry.SNOWMAN_SPAWN_EGG);
+                addAfter(event, ItemRegistry.SNOWMAN_SPAWN_EGG, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG);
+                addAfter(event, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG, piranhaPlant);
                 addAfter(event, piranhaPlant, tropicalPiranhaPlant);
                 addAfter(event, tropicalPiranhaPlant, cavePiranhaPlant);
                 addAfter(event, cavePiranhaPlant, deepCavePiranhaPlant);
@@ -2423,6 +2444,10 @@ public class MarioverseCreativeTabs {
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_PEDESTAL, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_LOOPHOLE);
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_CUT_COPPER_LOOPHOLE, BlockRegistry.WAXED_OXIDIZED_COPPER_BRIDGE);
                 addAfter(event, BlockRegistry.WAXED_OXIDIZED_COPPER_BRIDGE, BlockRegistry.SMASHABLE_WAXED_OXIDIZED_CUT_COPPER);
+
+                add(event, BlockRegistry.CANDY_CANE);
+                add(event, BlockRegistry.ENCHANTED_CANDY_CANE);
+                add(event, BlockRegistry.CANDY_CANE_BLOCK);
             }
 
             if (tab == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
@@ -2680,6 +2705,9 @@ public class MarioverseCreativeTabs {
                 addBefore(event, BlockRegistry.CLASSIC_GOAL_POLE, BlockRegistry.CLASSIC_CHECKPOINT_FLAG);
                 addDyedBlocks(event, BlockRegistry.CLASSIC_CHECKPOINT_FLAG, BlockRegistry.CHECKPOINT_FLAGS, false, false);
                 addDyedBlocks(event, BlockRegistry.CLASSIC_GOAL_POLE, BlockRegistry.GOAL_POLES, false, false);
+
+                addAfter(event, Items.ARMOR_STAND, ItemRegistry.SNOWMAN);
+                addAfter(event, ItemRegistry.SNOWMAN, ItemRegistry.TALL_SNOWMAN);
             }
         }
     }

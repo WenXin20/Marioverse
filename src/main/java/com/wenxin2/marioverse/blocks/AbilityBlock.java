@@ -6,7 +6,7 @@ import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
-import com.wenxin2.marioverse.utils.EntityResizing;
+import com.wenxin2.marioverse.entities.ScaleTargets;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
@@ -326,7 +326,7 @@ public class AbilityBlock extends Block {
         else block = BlockRegistry.STEVE_ABILITY_BLOCK.get();
 
         if (block instanceof AbilityBlock abilityBlock)
-            EntityResizing.setScale(entity, AttributesRegistry.CHARACTER_SCALE,
+            ScaleTargets.setScale(entity, AttributesRegistry.CHARACTER_SCALE,
                     abilityBlock.getHeightScale(), abilityBlock.getWidthScale());
     }
 

@@ -4,7 +4,7 @@
       "model": "marioverse:block/grassy_fortstone"
     },
     "snowy=true": {
-      "model": "marioverse:block/grassy_fortstone"
+      "model": "marioverse:block/grassy_fortstone_snowy"
     }
   }
 }

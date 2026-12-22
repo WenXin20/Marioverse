@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.client.models.entities;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.client.ArmSwingAnimations;
 import com.wenxin2.marioverse.entities.DryBonesEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -46,5 +47,10 @@ public class DryBonesModel extends GeoModel<DryBonesEntity> {
                 head.setRotY(entityData.netHeadYaw() * 0.017453292F);
             }
         }
+
+        if (!(animatable.isPassenger() && !(animatable.getVehicle() instanceof LivingEntity)))
+            ArmSwingAnimations.swingArms(animatable, this.getAnimationProcessor().getBone("bipedLeftArm"),
+                    this.getAnimationProcessor().getBone("bipedRightArm"), this.getAnimationProcessor().getBone("bipedLeftLeg"),
+                    this.getAnimationProcessor().getBone("bipedRightLeg"), animationState.getPartialTick());
     }
 }

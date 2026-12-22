@@ -1,0 +1,7 @@
+{
+  "parent": "marioverse:block/template_candy_cane_top_height12",
+  "textures": {
+    "particle": "marioverse:block/candy_cane",
+    "top": "marioverse:block/candy_cane"
+  }
+}

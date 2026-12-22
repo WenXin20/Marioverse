@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
@@ -26,6 +27,11 @@ public class GreenKoopaTroopaEntity extends KoopaTroopaEntity implements Neutral
     protected void registerGoals() {
         super.registerGoals();
         this.targetSelector.addGoal(2, new ResetUniversalAngerTargetGoal<>(this, false));
+    }
+
+    @Override
+    protected boolean canAttackOnContact(LivingEntity target) {
+        return target == this.getTarget();
     }
 
     @Override

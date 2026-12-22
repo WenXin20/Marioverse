@@ -17,6 +17,15 @@ base {
     archivesName = mod_id
 }
 
+tasks.named('jar') {
+    archiveClassifier = 'slim'
+    destinationDirectory = layout.buildDirectory.dir('slim')
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = ''
+}
+
 repositories {
     maven {
         url "https://cursemaven.com"
@@ -84,13 +93,14 @@ dependencies {
     implementation "curse.maven:create-328085:7963363"
     implementation "curse.maven:create-aeronautics-676721:8763471" // Requires Create, Sable, Incompatible w/ Embeddium
     implementation "curse.maven:create-coasters-simulated-1601871:8655742" // Requires Create, Sable
-    compileOnly "curse.maven:create-tailwind-wind-air-1804867:9770957" // Requires Create, Sable
+    compileOnly "curse.maven:create-tailwind-wind-air-1804867:10115481" // Requires Create, Sable
     compileOnly "curse.maven:dramatic-doors-380617:6479044"
     compileOnly "curse.maven:fast-paintings-883287:8975088"
     compileOnly "curse.maven:framedblocks-441647:7584453"
     compileOnly "curse.maven:deep-aether-852465:6839619"
     implementation "curse.maven:gardens-of-the-dead-683174:5640395"
     implementation "curse.maven:guard-villagers-360203:6066966"
+    implementation "curse.maven:haunted-harvest-541753:8594354" // Requires Moonlight
     implementation "curse.maven:hole-filler-mod-440585:6583948"
     compileOnly "curse.maven:immersive-paintings-639584:7583940" // Requires Fzzy Config
     implementation "curse.maven:inspectability-1312917:6805145"
@@ -105,6 +115,7 @@ dependencies {
     implementation "curse.maven:refurbished-furniture-897116:7473565" // Requires Framework
     implementation "curse.maven:roughly-enough-items-${rei_version}"
     compileOnly "maven.modrinth:simple-clouds:0.7.3+1.21.1" // Requires Simple Clouds API to compile
+    implementation "curse.maven:snowy-spirit-566142:8568747" // Requires Moonlight
     implementation "curse.maven:spark-${spark_version}"
     implementation "curse.maven:the-twilight-forest-227639:7797302"
     compileOnly "curse.maven:the-undergarden-379849:7862546"

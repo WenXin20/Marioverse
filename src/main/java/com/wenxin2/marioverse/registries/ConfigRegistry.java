@@ -77,6 +77,7 @@ public class ConfigRegistry {
     public static final String CATEGORY_RED_KOOPA_TROOPA = "red_koopa_troopa";
     public static final String CATEGORY_SHELLS = "shells";
     public static final String CATEGORY_SNOW_POKEY = "snow_pokey";
+    public static final String CATEGORY_SNOWMAN = "snowman";
     public static final String CATEGORY_SPINY_CHEEP_CHEEP = "spiny_cheep_cheep";
 
     public static final String CATEGORY_DASH_MUSHROOM = "dash_mushroom";
@@ -180,6 +181,11 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue SELECT_INVISIBLE_QUESTION;
     public static ModConfigSpec.BooleanValue SNOW_POKEY_DROPS_SNOWBALL;
     public static ModConfigSpec.BooleanValue SNOW_POKEY_TRAIL;
+    public static ModConfigSpec.BooleanValue SNOWMAN_ATTACKS_PLAYERS;
+    public static ModConfigSpec.BooleanValue SNOWMAN_MELTS;
+    public static ModConfigSpec.BooleanValue SNOWMAN_PROTECTS_OWNER;
+    public static ModConfigSpec.BooleanValue SNOWMAN_SNOW_ACCUMULATION;
+    public static ModConfigSpec.BooleanValue SNOWMAN_TRAIL;
     public static ModConfigSpec.BooleanValue STAR_COINS_COLLECTED_IN_CREATIVE;
     public static ModConfigSpec.BooleanValue STAR_COINS_COLLECTED_ON_COLLISION;
     public static ModConfigSpec.BooleanValue STOMP_ALL_MOBS;
@@ -271,6 +277,9 @@ public class ConfigRegistry {
     public static ModConfigSpec.DoubleValue SHRINK_MOBS_AT_HEALTH;
     public static ModConfigSpec.DoubleValue SHRINK_PLAYERS_AT_HEALTH;
     public static ModConfigSpec.DoubleValue SHRINK_WIDTH_SCALE;
+    public static ModConfigSpec.DoubleValue SNOWMAN_LARGE_SNOWBALL_CHANCE;
+    public static ModConfigSpec.DoubleValue SNOWMAN_SNOWBALL_DAMAGE;
+    public static ModConfigSpec.DoubleValue SNOWMAN_WEAPON_CHANCE;
     public static ModConfigSpec.DoubleValue SPIKE_PANEL_DAMAGE;
     public static ModConfigSpec.DoubleValue SPINY_CHEEP_CHEEP_LURE_RADIUS;
     public static ModConfigSpec.DoubleValue STOMP_BOOT_DAMAGE_MULTIPLIER;
@@ -1119,22 +1128,22 @@ public class ConfigRegistry {
 
                 BUILDER.push(CATEGORY_CHRISTMAS);
                     DISABLE_CHRISTMAS_HATS = BUILDER.translation("configuration.marioverse.disable_christmas_hats")
-                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, & Snow Pokeys from wearing hats on Christmas.")
+                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, Snow Pokeys, & Snowmen from wearing hats on Christmas.")
                             .comment("§9[Default: false]")
                             .define("disable_christmas_hats", false);
                     FORCE_CHRISTMAS_HATS = BUILDER.translation("configuration.marioverse.force_christmas_hats")
-                            .comment("Force Boos, Dry Bones, Goombas, Koopas, & Snow Pokeys to spawn wearing Christmas hats at any time.")
+                            .comment("Force Boos, Dry Bones, Goombas, Koopas, Snow Pokeys, & Snowmen to spawn wearing Christmas hats at any time.")
                             .comment("§9[Default: false]")
                             .define("force_christmas_hats", false);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_HALLOWEEN);
                     DISABLE_MOB_MASKS = BUILDER.translation("configuration.marioverse.disable_mob_masks")
-                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, & Pokeys from wearing masks on Halloween.")
+                            .comment("Ban Boos, Dry Bones, Goombas, Koopas, Pokeys, & Snowmen from wearing masks on Halloween.")
                             .comment("§9[Default: false]")
                             .define("disable_mob_masks", false);
                     FORCE_MOB_MASKS = BUILDER.translation("configuration.marioverse.force_mob_masks")
-                            .comment("Force Boos, Dry Bones, Goombas, Koopas, & Pokeys to spawn wearing masks at any time.")
+                            .comment("Force Boos, Dry Bones, Goombas, Koopas, Pokeys, & Snowmen to spawn wearing masks at any time.")
                             .comment("§9[Default: false]")
                             .define("force_mob_masks", false);
                 BUILDER.pop();
@@ -1418,6 +1427,40 @@ public class ConfigRegistry {
                             .comment("Allow Snow Pokeys to leave a snow trail.")
                             .comment("§9[Default: true]")
                             .define("snow_pokey_trail", true);
+                BUILDER.pop();
+
+                BUILDER.push(CATEGORY_SNOWMAN);
+                    SNOWMAN_ATTACKS_PLAYERS = BUILDER.translation("configuration.marioverse.snowman_attacks_players")
+                            .comment("Allow wild Snowmen to attack players.")
+                            .comment("§9[Default: true]")
+                            .define("snowman_attacks_players", true);
+                    SNOWMAN_LARGE_SNOWBALL_CHANCE = BUILDER.translation("configuration.marioverse.snowman_large_snowball_chance")
+                            .comment("Chance for Snowmen to throw a large snowball instead of a snowball.§b")
+                            .defineInRange("snowman_large_snowball_chance", 0.1, 0.0, 1.0);
+                    SNOWMAN_MELTS = BUILDER.translation("configuration.marioverse.snowman_melts")
+                            .comment("Allow Snowmen to melt in warm biomes, and snowman blocks to also melt near light.")
+                            .comment("§9[Default: true]")
+                            .define("snowman_melts", true);
+                    SNOWMAN_PROTECTS_OWNER = BUILDER.translation("configuration.marioverse.snowman_protects_owner")
+                            .comment("Allow Snowmen to attack mobs & players that fight their owner or their owner's allies.")
+                            .comment("§9[Default: true]")
+                            .define("snowman_protects_owner", true);
+                    SNOWMAN_SNOW_ACCUMULATION = BUILDER.translation("configuration.marioverse.snowman_snow_accumulation")
+                            .comment("Allow snow to pile up on snowman blocks when snowing.")
+                            .comment("§9[Default: true]")
+                            .define("snowman_snow_accumulation", true);
+                    SNOWMAN_SNOWBALL_DAMAGE = BUILDER.translation("configuration.marioverse.snowman_snowball_damage")
+                            .comment("Amount of damage snowballs thrown by Snowmen cause.")
+                            .comment("§6[1 point = 1/2 Heart]§b")
+                            .defineInRange("snowman_snowball_damage", 1.0, 0.0, 16.0);
+                    SNOWMAN_TRAIL = BUILDER.translation("configuration.marioverse.snowman_trail")
+                            .comment("Allow Snowmen to leave a snow trail.")
+                            .comment("§9[Default: true]")
+                            .define("snowman_trail", true);
+                    SNOWMAN_WEAPON_CHANCE = BUILDER.translation("configuration.marioverse.snowman_weapon_chance")
+                            .comment("Chance for Snowmen with arms to spawn holding a weapon.")
+                            .comment("§6Multiplied by 5 on Hard difficulty.§b")
+                            .defineInRange("snowman_weapon_chance", 0.01, 0.0, 1.0);
                 BUILDER.pop();
 
             BUILDER.pop();

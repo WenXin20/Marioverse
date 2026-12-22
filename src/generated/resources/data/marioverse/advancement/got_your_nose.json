@@ -1,6 +1,9 @@
 {
   "parent": "marioverse:dango_it",
   "criteria": {
+    "got_snowman_nose": {
+      "trigger": "marioverse:snowman_nose_stolen"
+    },
     "got_your_nose": {
       "conditions": {
         "entity": [
@@ -33,7 +36,8 @@
   },
   "requirements": [
     [
-      "got_your_nose"
+      "got_your_nose",
+      "got_snowman_nose"
     ]
   ],
   "rewards": {

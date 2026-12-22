@@ -48,7 +48,7 @@ public class CheckpointGlowGeoLayer extends GeoRenderLayer<CheckpointFlagBlockEn
     @Override
     public void render(PoseStack poseStack, CheckpointFlagBlockEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                        MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        if (animatable.getBlockState().getValue(CheckpointFlagBlock.PART) != TripleBlockStates.BOTTOM)
+        if (animatable.getBlockState().getValue(CheckpointFlagBlock.TRIPLE_PART) != TripleBlockStates.BOTTOM)
             return;
 
         RenderType glowType = CheckpointGlowGeoLayer.getGlowType(this.getTextureResource(animatable));

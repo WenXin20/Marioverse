@@ -3,68 +3,69 @@ package com.wenxin2.marioverse.entities.ai.goals;
 import com.wenxin2.marioverse.entities.GoombaEntity;
 import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.phys.Vec3;
 
 public class GoombaSleepGoal extends Goal {
+    private static final int CHECK_INTERVAL = 200;
+    private static final float AWAKE_SLEEP_CHANCE_SCALE = 0.25F;
     private final GoombaEntity goomba;
     private final float chanceToSleep;
+    private final int ticksSleeping;
     private final int ticksBeforeSleepingAgain;
-    private int ticksSleeping;
-    private int cooldown;
+    private int nextCheckTick;
+    private int sleepDuration;
     private int sleepingTime;
 
     public GoombaSleepGoal(GoombaEntity goomba, float chanceToSleep, int ticksSleeping, int ticksBeforeSleepingAgain) {
         this.goomba = goomba;
-        this.ticksBeforeSleepingAgain = ticksBeforeSleepingAgain;
-        this.ticksSleeping = ticksSleeping;
         this.chanceToSleep = chanceToSleep;
+        this.ticksSleeping = ticksSleeping;
+        this.ticksBeforeSleepingAgain = ticksBeforeSleepingAgain;
+        this.nextCheckTick = CHECK_INTERVAL + goomba.getRandom().nextInt(CHECK_INTERVAL);
         this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
     @Override
     public boolean canUse() {
-        if (this.cooldown > 0 && !this.goomba.isSleeping())
-            this.cooldown--;
+        if (this.goomba.isSleeping())
+            return true;
 
-        if (this.cooldown == 0 && !this.goomba.isInWater() && !this.goomba.isSleeping()) {
-            if (this.goomba.getRandom().nextInt() < this.chanceToSleep) {
-                this.cooldown = ticksBeforeSleepingAgain;
-                return true;
-            } else this.cooldown = ticksBeforeSleepingAgain / 2;
-        }
-        return false;
+        if (this.goomba.tickCount < this.nextCheckTick || !this.goomba.canRest())
+            return false;
+
+        this.nextCheckTick = this.goomba.tickCount + CHECK_INTERVAL + this.goomba.getRandom().nextInt(CHECK_INTERVAL);
+        float chance = this.goomba.isDrowsy() ? this.chanceToSleep : this.chanceToSleep * AWAKE_SLEEP_CHANCE_SCALE;
+        return this.goomba.getRandom().nextFloat() < chance;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return !this.goomba.isInWater() && ticksSleeping > 0;
+        return this.goomba.isSleeping() && this.sleepingTime < this.sleepDuration
+                && this.goomba.getTarget() == null && !this.goomba.isInWaterOrBubble();
     }
 
     @Override
     public void start() {
+        int baseDuration = this.goomba.isDrowsy() ? this.ticksSleeping : this.ticksSleeping / 2;
+        this.sleepDuration = baseDuration + this.goomba.getRandom().nextInt(Math.max(1, baseDuration));
+        this.sleepingTime = 0;
         this.goomba.tryToSleep();
     }
 
     @Override
     public void stop() {
-        this.cooldown = ticksBeforeSleepingAgain;
-        this.goomba.sleep(false);
+        this.nextCheckTick = this.goomba.tickCount + this.ticksBeforeSleepingAgain;
+        if (this.goomba.isSleeping())
+            this.goomba.sleep(false);
     }
 
     @Override
     public void tick() {
-        if (this.cooldown > 0) {
-            this.goomba.getNavigation().stop();
-            this.goomba.setXxa(0.0F);
-            this.goomba.setSpeed(0.0F);
-        }
+        this.goomba.getNavigation().stop();
+        this.sleepingTime++;
+    }
 
-        if (!this.goomba.isSleeping())
-            this.goomba.tryToSleep();
-        else this.goomba.checkForCollisionsAndWakeUp(this.goomba);
-
-        if (this.sleepingTime >= this.ticksSleeping)
-            this.stop();
-        else this.sleepingTime++;
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 }

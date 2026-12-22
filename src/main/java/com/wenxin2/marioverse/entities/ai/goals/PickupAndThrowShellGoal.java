@@ -21,7 +21,6 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -118,7 +117,8 @@ public class PickupAndThrowShellGoal extends Goal {
         AABB searchBox = this.mob.getBoundingBox().inflate(8.0);
 
         Optional<ShellEntity> entityShell = level.getEntitiesOfClass(ShellEntity.class, searchBox)
-                .stream().filter(e -> e.getDeltaMovement().lengthSqr() < 0.1 && e.isAlive() && !e.isHeld() && e.canStayHeld())
+                .stream().filter(e -> e.getDeltaMovement().lengthSqr() < 0.1 && e.isAlive() && !e.isHeld() && e.canStayHeld()
+                        && e.canBeHeldBy(this.mob))
                 .min(Comparator.comparingDouble(mob::distanceToSqr));
 
         if (entityShell.isPresent()) return entityShell.get();
@@ -144,21 +144,7 @@ public class PickupAndThrowShellGoal extends Goal {
             this.mob.level().playSound(mob, this.mob.blockPosition(), SoundEvents.ITEM_PICKUP,
                     SoundSource.NEUTRAL, 1.0F, pitch);
             itemEntity.discard();
-        } else if (entity instanceof ShellEntity shell && shell.isEmptyShell()
-                && SpawnEggItem.byId(shell.getType()) instanceof SpawnEggItem spawnEggItem) {
-            ItemStack shellItem = ShellEntity.createShellItem(spawnEggItem, shell.getBounceCount());
-
-            if (this.hasMainHandSlot(mob) && this.mob.getItemInHand(InteractionHand.MAIN_HAND).isEmpty())
-                this.mob.setItemInHand(InteractionHand.MAIN_HAND, shellItem);
-            else if (this.hasOffHandSlot(mob) && this.mob.getItemInHand(InteractionHand.OFF_HAND).isEmpty())
-                this.mob.setItemInHand(InteractionHand.OFF_HAND, shellItem);
-
-            heldShell = shellItem;
-            this.mob.swing(this.mob.getUsedItemHand());
-            this.mob.level().playSound(mob, this.mob.blockPosition(), SoundEvents.ITEM_PICKUP,
-                    SoundSource.NEUTRAL, 1.0F, pitch);
-            shell.discard();
-        } else if (entity instanceof ShellEntity shell && !shell.isEmptyShell()) {
+        } else if (entity instanceof ShellEntity shell) {
             shell.startHolding(this.mob);
             heldEntityShell = shell;
             this.mob.setAggressive(true);

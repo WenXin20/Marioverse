@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -122,6 +123,11 @@ public class BrickPedestalBlock extends Block implements SimpleWaterloggedBlock 
                 return this.calculateFlagPoleLoweredHeight(world, pos.above());
             else return super.getAnalogOutputSignal(state, world, pos);
         } else return super.getAnalogOutputSignal(state, world, pos);
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return false;
     }
 
     private int calculateFlagPoleLoweredHeight(Level world, BlockPos pos) {

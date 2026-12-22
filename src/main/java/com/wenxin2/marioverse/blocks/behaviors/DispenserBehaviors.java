@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.blocks.behaviors;
 
 import com.wenxin2.marioverse.blocks.SplunkinCarvedPumpkinBlock;
+import com.wenxin2.marioverse.blocks.states.SnowmanPart;
 import com.wenxin2.marioverse.event_handlers.RegistryEventHandlers;
 import com.wenxin2.marioverse.items.PlasticBucketItem;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -14,6 +15,7 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -68,7 +71,9 @@ public class DispenserBehaviors {
 
                 if (dispensibleContainerItem.emptyContents(null, level, pos, null, stack)) {
                     dispensibleContainerItem.checkExtraContent(null, level, stack, pos);
-                    return this.consumeWithRemainder(blockSource, stack, new ItemStack(ItemRegistry.PLASTIC_BUCKET.get()));
+                    ItemStack newStack = new ItemStack(ItemRegistry.PLASTIC_BUCKET.get());
+                    newStack.applyComponents(stack.getComponents());
+                    return this.consumeWithRemainder(blockSource, stack, newStack);
                 } else return this.defaultDispenseItemBehavior.dispense(blockSource, stack);
             }
         };
@@ -279,6 +284,28 @@ public class DispenserBehaviors {
                     }
                 }
                 return goldenCarrotBehavior.dispense(source, stack);
+            }
+        });
+
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof ShearsItem || item == Items.COAL || item == Items.CHARCOAL || item == Items.STICK
+                    || SnowmanDecorations.getTargetPart(new ItemStack(item), SnowmanPart.HEAD) != null)
+                DispenserBehaviors.registerSnowmanBehavior(item);
+        }
+    }
+
+    private static void registerSnowmanBehavior(Item item) {
+        DispenseItemBehavior fallback = DispenserBlock.DISPENSER_REGISTRY.get(item);
+
+        DispenserBlock.registerBehavior(item, new OptionalDispenseItemBehavior() {
+            @NotNull
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                BlockPos targetPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+
+                if (SnowmanDecorations.dispense(source.level(), targetPos, stack))
+                    return stack;
+                return fallback.dispense(source, stack);
             }
         });
     }

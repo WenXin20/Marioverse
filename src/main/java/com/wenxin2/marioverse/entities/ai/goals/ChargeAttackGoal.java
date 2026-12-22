@@ -45,7 +45,11 @@ public class ChargeAttackGoal extends Goal {
 
     @Override
     public void stop() {
+        LivingEntity target = this.mob.getTarget();
+
         this.mob.setData(DataAttachmentRegistry.IS_CHARGING.get(), false);
+        if (target == null || target.isSpectator())
+            this.mob.getMoveControl().setWantedPosition(this.mob.getX(), this.mob.getY(), this.mob.getZ(), 1.0);
     }
 
     @Override

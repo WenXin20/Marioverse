@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#twilightforest:trophies",
+      "required": false
+    },
+    {
+      "id": "twilightforest:quest_ram_trophy",
+      "required": false
+    }
+  ]
+}

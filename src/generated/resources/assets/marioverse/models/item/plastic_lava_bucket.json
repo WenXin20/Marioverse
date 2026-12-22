@@ -6,6 +6,7 @@
   "loader": "neoforge:fluid_container",
   "textures": {
     "base": "marioverse:item/plastic_lava_bucket",
+    "cover": "marioverse:item/plastic_lava_bucket_overlay",
     "fluid": "marioverse:item/mask/plastic_bucket_lava_fluid"
   }
 }

@@ -84,6 +84,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
     private boolean leftOwner;
     public Vec3 slidingMovement = Vec3.ZERO;
     @Nullable private UUID throwerUUID;
+    private boolean launched;
     @Nullable private UUID angerTargetUUID;
     private int holdTicks;
 
@@ -157,6 +158,8 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             tag.putBoolean("LeftOwner", true);
         if (this.angerTargetUUID != null)
             tag.putUUID("AngerTarget", this.angerTargetUUID);
+        if (this.throwerUUID != null)
+            tag.putUUID("Thrower", this.throwerUUID);
     }
 
     @Override
@@ -171,6 +174,8 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         if (tag.hasUUID("AngerTarget"))
             this.angerTargetUUID = tag.getUUID("AngerTarget");
+        if (tag.hasUUID("Thrower"))
+            this.throwerUUID = tag.getUUID("Thrower");
     }
 
     @Override
@@ -197,6 +202,9 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         int deathDuration = this.getData(DataAttachmentRegistry.DEATH_DURATION);
         int reassembleDuration = this.getData(DataAttachmentRegistry.REASSEMBLE_DURATION);
+
+        if (this.onGround() && !ClearPipeNetwork.isTravelingInPipe(this))
+            this.launched = false;
 
         if (!this.leftOwner)
             this.leftOwner = this.checkLeftOwner();
@@ -227,8 +235,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         this.deathTime++;
 
         if (this.deathTime >= 20 && this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
+            DamageSource source = this.getLastDamageSource();
+
             this.spawnShards(serverLevel);
-            this.crumbleParts(serverLevel);
+            this.crumbleParts(serverLevel, source != null ? source : this.damageSources().generic());
             this.remove(RemovalReason.KILLED);
         }
     }
@@ -238,17 +248,30 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         if (this.isHeld())
             return;
 
-        if (!this.isMovingShell() || !this.isControlledByLocalInstance()) {
+        if (!this.isControlledByLocalInstance()) {
             super.travel(vec3);
             return;
         }
 
-        if (ClearPipeNetwork.isTravelingInPipe(this)) {
+        if (this.isThrown() && ClearPipeNetwork.isTravelingInPipe(this)) {
             this.slidingMovement = HoldableEntity.travelInClearPipe(this, this.slidingMovement, SLIDE_SPEED);
+            if (!ClearPipeNetwork.isTravelingInPipe(this))
+                this.launched = !this.isMovingShell();
             return;
         }
 
         Vec3 motion = this.getDeltaMovement();
+        Vec3 heading = this.isMovingShell() ? this.slidingMovement : motion;
+
+        if (this.canEnterClearPipes() && HoldableEntity.enterClearPipe(this,
+                new Vec3(heading.x, motion.y - this.getGravity(), heading.z), SLIDE_SPEED))
+            return;
+
+        if (!this.isMovingShell()) {
+            super.travel(vec3);
+            return;
+        }
+
         boolean inFluid = !this.level().getFluidState(this.blockPosition()).isEmpty();
         double fluidScale = inFluid ? 0.5 : 1.0;
 
@@ -270,7 +293,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
             if (blockedX || blockedZ)
                 this.shatter(new Vec3(blockedX ? -Math.signum(horizontalX) : 0.0, 0.0,
-                        blockedZ ? -Math.signum(horizontalZ) : 0.0));
+                        blockedZ ? -Math.signum(horizontalZ) : 0.0), this.damageSources().flyIntoWall());
         }
     }
 
@@ -457,7 +480,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
     @Override
     public boolean canEnterClearPipes() {
-        return this.isThrown() && this.isMovingShell() && this.isAlive();
+        return this.isThrown() && this.isAlive() && (this.isMovingShell() || this.launched || this.getDeltaMovement().y > 0.1);
     }
 
     @Override
@@ -466,7 +489,13 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             this.releaseHold();
 
         this.slidingMovement = HoldableEntity.launch(this, thrower);
+        this.launched = true;
         this.throwerUUID = thrower.getUUID();
+    }
+
+    @Override
+    public boolean belongsToPlayer() {
+        return this.getThrower() instanceof Player || this.getAngerTarget() instanceof Player || HoldableEntity.super.belongsToPlayer();
     }
 
     @Override
@@ -498,6 +527,12 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         super.restoreFrom(entity);
         if (entity instanceof DryBonesPartEntity shell)
             this.cachedOwner = shell.cachedOwner;
+    }
+
+    public boolean belongsTo(UUID uuid) {
+        LivingEntity holder = this.getHolder();
+        return uuid.equals(this.ownerUUID) || uuid.equals(this.throwerUUID) || uuid.equals(this.angerTargetUUID)
+                || (holder != null && uuid.equals(holder.getUUID()));
     }
 
     protected boolean ownedBy(Entity entity) {
@@ -689,6 +724,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             entity.setTarget(target);
     }
 
+    public void setAngerTarget(@Nullable UUID angerTargetUUID) {
+        this.angerTargetUUID = angerTargetUUID;
+    }
+
     @Nullable
     private LivingEntity getAngerTarget() {
         if (this.angerTargetUUID != null && this.level() instanceof ServerLevel serverLevel
@@ -750,11 +789,11 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
         if (target.isBlocking() && toShell.dot(target.getLookAngle().normalize()) > 0.25) {
             target.getUseItem().hurtAndBreak(1, target, LivingEntity.getSlotForHand(target.getUsedItemHand()));
             this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.NEUTRAL, 1.0F, pitch);
-            this.shatter(away);
+            this.shatter(away, this.damageSources().generic());
             return;
         }
 
-        boolean instaKill = target.getType().is(TagRegistry.GREEN_KOOPA_SHELL_CAN_INSTAKILL);
+        boolean instaKill = target.getType().is(TagRegistry.DRY_BONES_SHELL_CAN_INSTAKILL);
         float damage = instaKill ? target.getHealth() * 1.25F : ConfigRegistry.DRY_BONES_SHELL_DAMAGE.get().floatValue();
 
         target.hurt(DamageSourceRegistry.spinningShell(target, thrower != null ? thrower : this), damage);
@@ -763,10 +802,10 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
             serverLevel.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + this.getBbHeight() / 2, target.getZ(),
                     3, 0.1, 0.1, 0.1, 0.0);
 
-        this.shatter(away);
+        this.shatter(away, this.damageSources().generic());
     }
 
-    private void shatter(Vec3 normal) {
+    private void shatter(Vec3 normal, DamageSource source) {
         if (!(this.level() instanceof ServerLevel serverLevel) || this.isRemoved())
             return;
 
@@ -776,12 +815,12 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         this.level().playSound(null, this.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.NEUTRAL, 1.0F, pitch);
         this.level().playSound(null, this.blockPosition(), SoundRegistry.DRY_BONES_DEATH.get(), SoundSource.HOSTILE, 1.0F, pitch);
-        this.dropAllDeathLoot(serverLevel, this.damageSources().generic());
-        this.crumbleParts(serverLevel);
+        this.dropAllDeathLoot(serverLevel, source);
+        this.crumbleParts(serverLevel, source);
         this.discard();
     }
 
-    private void crumbleParts(ServerLevel serverLevel) {
+    private void crumbleParts(ServerLevel serverLevel, DamageSource source) {
         if (this.ownerUUID == null)
             return;
 
@@ -790,7 +829,7 @@ public class DryBonesPartEntity extends Monster implements GeoEntity, HoldableEn
 
         for (DryBonesPartEntity part : parts) {
             part.spawnShards(serverLevel);
-            part.dropAllDeathLoot(serverLevel, part.damageSources().generic());
+            part.dropAllDeathLoot(serverLevel, source);
             part.discard();
         }
     }

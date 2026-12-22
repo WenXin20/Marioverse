@@ -19,12 +19,43 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ItemTagsGen extends ItemTagsProvider {
+    private static final ResourceLocation AETHER_CANDY_CANE = ResourceLocation.fromNamespaceAndPath("aether", "candy_cane");
+    private static final ResourceLocation AETHER_WHITE_APPLE = ResourceLocation.fromNamespaceAndPath("aether", "white_apple");
+    private static final ResourceLocation BURNT_BAKED_APPLE = ResourceLocation.fromNamespaceAndPath("burnt", "baked_apple");
+    private static final ResourceLocation CONFLUENCE_AEGIS_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "aegis_apple");
+    private static final ResourceLocation CONFLUENCE_APRICOT = ResourceLocation.fromNamespaceAndPath("confluence", "apricot");
+    private static final ResourceLocation CONFLUENCE_BANANA = ResourceLocation.fromNamespaceAndPath("confluence", "banana");
+    private static final ResourceLocation CONFLUENCE_BLESSED_APPLE = ResourceLocation.fromNamespaceAndPath("confluence", "blessed_apple");
+    private static final ResourceLocation CONFLUENCE_BLOOD_ORANGE = ResourceLocation.fromNamespaceAndPath("confluence", "blood_orange");
+    private static final ResourceLocation CONFLUENCE_GRAPEFRUIT = ResourceLocation.fromNamespaceAndPath("confluence", "grapefruit");
+    private static final ResourceLocation CONFLUENCE_LEMON = ResourceLocation.fromNamespaceAndPath("confluence", "lemon");
+    private static final ResourceLocation CONFLUENCE_MANGO = ResourceLocation.fromNamespaceAndPath("confluence", "mango");
+    private static final ResourceLocation CONFLUENCE_PEACH = ResourceLocation.fromNamespaceAndPath("confluence", "peach");
+    private static final ResourceLocation CONFLUENCE_PLUM = ResourceLocation.fromNamespaceAndPath("confluence", "plum");
+    private static final ResourceLocation CONFLUENCE_POMEGRANATE = ResourceLocation.fromNamespaceAndPath("confluence", "pomegranate");
+    private static final ResourceLocation CONFLUENCE_SPICY_PEPPER = ResourceLocation.fromNamespaceAndPath("confluence", "spicy_pepper");
     private static final ResourceLocation CREATE_CARDBOARD_HELMET = ResourceLocation.fromNamespaceAndPath("create", "cardboard_helmet");
+    private static final ResourceLocation CREATE_CHOCOLATE = ResourceLocation.fromNamespaceAndPath("create", "bar_of_chocolate");
+    private static final ResourceLocation CREATE_HONEYED_APPLE = ResourceLocation.fromNamespaceAndPath("create", "honeyed_apple");
     private static final ResourceLocation CREATE_SUPER_GLUE = ResourceLocation.fromNamespaceAndPath("create", "super_glue");
+    private static final ResourceLocation HH_GRIM_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "grim_apple");
+    private static final ResourceLocation HH_CANDY_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "candy_corn");
+    private static final ResourceLocation HH_CORN = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn");
+    private static final ResourceLocation HH_CORN_ON_THE_COB = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "corn_on_the_cob");
+    private static final ResourceLocation HH_ROTTEN_APPLE = ResourceLocation.fromNamespaceAndPath("hauntedharvest", "rotten_apple");
+    private static final ResourceLocation QUARK_ENCHANTED_FRUIT = ResourceLocation.fromNamespaceAndPath("quark", "enchanted_fruit");
+    private static final ResourceLocation RU_EARLIGHT_FRUIT = ResourceLocation.fromNamespaceAndPath("regions_unexplored", "hanging_earlight_fruit");
     private static final ResourceLocation SIMULATED_HONEY_GLUE = ResourceLocation.fromNamespaceAndPath("simulated", "honey_glue");
+    private static final ResourceLocation SS_CANDY_CANE = ResourceLocation.fromNamespaceAndPath("snowyspirit", "candy_cane");
+    private static final ResourceLocation SUPP_CANDY = ResourceLocation.fromNamespaceAndPath("supplementaries", "candy");
     private static final ResourceLocation SUPP_DEEPSLATE_LAMP = ResourceLocation.fromNamespaceAndPath("supplementaries", "deepslate_lamp");
     private static final ResourceLocation SUPP_ENDERMAN_HEAD = ResourceLocation.fromNamespaceAndPath("supplementaries", "enderman_head");
     private static final ResourceLocation SUPP_SOAP = ResourceLocation.fromNamespaceAndPath("supplementaries", "soap");
+    private static final ResourceLocation TF_BLUEBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "blueberry");
+    private static final ResourceLocation TF_MALOBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "maloberry");
+    private static final ResourceLocation TF_QUEST_RAM_TROPHY = ResourceLocation.fromNamespaceAndPath("twilightforest", "quest_ram_trophy");
+    private static final ResourceLocation TF_SKYBERRY = ResourceLocation.fromNamespaceAndPath("twilightforest", "skyberry");
+    private static final ResourceLocation TF_TROPHIES = ResourceLocation.fromNamespaceAndPath("twilightforest", "trophies");
     private static final ResourceLocation VISTA_TV = ResourceLocation.fromNamespaceAndPath("vista", "television");
 
     public  ItemTagsGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
@@ -215,6 +246,10 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(Tags.Items.FENCES_WOODEN)
                 .addTag(TagRegistry.WOODEN_PICKET_FENCE_ITEMS);
 
+        tag(Tags.Items.FOODS_CANDY)
+                .add(BlockRegistry.CANDY_CANE.asItem())
+                .add(BlockRegistry.ENCHANTED_CANDY_CANE.asItem());
+
         tag(Tags.Items.FOODS_COOKED_FISH)
                 .add(ItemRegistry.COOKED_CHEEP_CHEEP.get())
                 .add(ItemRegistry.COOKED_PORCUPUFFER.get())
@@ -272,6 +307,8 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(ItemRegistry.HAT.get())
                 .add(ItemRegistry.HEELS.get())
                 .add(ItemRegistry.PANTS.get())
+                .add(ItemRegistry.PLASTIC_BUCKET.get())
+                .add(ItemRegistry.SCARF.get())
                 .add(ItemRegistry.SHIRT.get())
                 .add(ItemRegistry.SHOES.get());
 
@@ -328,7 +365,8 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
                 .addTag(TagRegistry.POWER_UP_COSTUMES)
-                .add(ItemRegistry.CHRISTMAS_HAT.get());
+                .add(ItemRegistry.CHRISTMAS_HAT.get())
+                .add(ItemRegistry.SCARF.get());
 
         tag(ItemTags.HANGING_SIGNS)
                 .add(ItemRegistry.ACACIA_ARROW_SIGN.get())
@@ -425,6 +463,7 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .add(ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get())
                 .add(ItemRegistry.PLASTIC_WATER_BUCKET.get())
                 .add(ItemRegistry.RED_KOOPA_SHOES.get())
+                .add(ItemRegistry.SCARF.get())
                 .add(ItemRegistry.SHIRT.get())
                 .add(ItemRegistry.SHOES.get())
                 .add(ItemRegistry.WHITE_KOOPA_SHOES.get());
@@ -457,11 +496,17 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(ItemTags.HEAD_ARMOR).addTag(TagRegistry.HATS);
 
-        tag(ItemTags.CHEST_ARMOR).addTag(TagRegistry.SHIRTS);
+        tag(ItemTags.CHEST_ARMOR)
+                .addTag(TagRegistry.SHIRTS)
+                .add(ItemRegistry.SCARF.get());
 
         tag(ItemTags.LEG_ARMOR).addTag(TagRegistry.PANTS);
 
         tag(ItemTags.FOOT_ARMOR).addTag(TagRegistry.SHOES);
+
+        tag(TagRegistry.ANIMATES_SNOWMAN)
+                .addTag(Tags.Items.PUMPKINS_CARVED)
+                .addTag(Tags.Items.PUMPKINS_JACK_O_LANTERNS);
 
         tag(TagRegistry.ARROW_ERASERS)
                 .addTag(Tags.Items.TOOLS_BRUSH)
@@ -484,6 +529,9 @@ public class ItemTagsGen extends ItemTagsProvider {
         tag(Tags.Items.MELEE_WEAPON_TOOLS)
                 .add(ItemRegistry.CREATIVE_WRENCH.get())
                 .add(ItemRegistry.WRENCH.get());
+
+        tag(TagRegistry.NECKLACE_CURIO)
+                .add(ItemRegistry.SCARF.get());
 
         tag(Tags.Items.TOOLS_WRENCH)
                 .add(ItemRegistry.CREATIVE_WRENCH.get())
@@ -589,6 +637,61 @@ public class ItemTagsGen extends ItemTagsProvider {
 
         tag(TagRegistry.PORCUPUFFER_FOOD)
                 .addTag(ItemTags.FISHES);
+
+        tag(TagRegistry.SNOWMAN_APPLE_NOSES)
+                .add(Items.APPLE)
+                .add(Items.GOLDEN_APPLE)
+                .add(Items.ENCHANTED_GOLDEN_APPLE)
+                .addOptional(AETHER_WHITE_APPLE)
+                .addOptional(BURNT_BAKED_APPLE)
+                .addOptional(CONFLUENCE_AEGIS_APPLE)
+                .addOptional(CONFLUENCE_APRICOT)
+                .addOptional(CONFLUENCE_BLESSED_APPLE)
+                .addOptional(CONFLUENCE_BLOOD_ORANGE)
+                .addOptional(CONFLUENCE_GRAPEFRUIT)
+                .addOptional(CONFLUENCE_LEMON)
+                .addOptional(CONFLUENCE_PEACH)
+                .addOptional(CONFLUENCE_PLUM)
+                .addOptional(CONFLUENCE_POMEGRANATE)
+                .addOptional(CONFLUENCE_SPICY_PEPPER)
+                .addOptional(CREATE_HONEYED_APPLE)
+                .addOptional(HH_GRIM_APPLE)
+                .addOptional(HH_ROTTEN_APPLE)
+                .addOptional(RU_EARLIGHT_FRUIT)
+                .addOptional(TF_BLUEBERRY)
+                .addOptional(TF_MALOBERRY);
+
+        tag(TagRegistry.SNOWMAN_ARMS)
+                .addTag(Tags.Items.RODS_WOODEN);
+
+        tag(TagRegistry.SNOWMAN_BUTTONS)
+                .addTag(ItemTags.COALS);
+
+        tag(TagRegistry.SNOWMAN_CANNOT_WEAR);
+
+        tag(TagRegistry.SNOWMAN_CARROT_NOSES)
+                .addTag(Tags.Items.CROPS_CARROT)
+                .add(Items.CARROT)
+                .add(Items.GOLDEN_CARROT)
+                .add(BlockRegistry.CANDY_CANE.asItem())
+                .add(BlockRegistry.ENCHANTED_CANDY_CANE.asItem())
+                .addOptional(AETHER_CANDY_CANE)
+                .addOptional(CONFLUENCE_BANANA)
+                .addOptional(CONFLUENCE_MANGO)
+                .addOptional(CREATE_CHOCOLATE)
+                .addOptional(HH_CANDY_CORN)
+                .addOptional(HH_CORN)
+                .addOptional(HH_CORN_ON_THE_COB)
+                .addOptional(QUARK_ENCHANTED_FRUIT)
+                .addOptional(SS_CANDY_CANE)
+                .addOptional(SUPP_CANDY)
+                .addOptional(TF_SKYBERRY);
+
+        tag(TagRegistry.SNOWMAN_EQUIPMENT);
+
+        tag(TagRegistry.SNOWMAN_HIDES_HEAD)
+                .addOptionalTag(TF_TROPHIES)
+                .addOptional(TF_QUEST_RAM_TROPHY);
 
         tag(TagRegistry.WARP_FUEL)
                 .add(BlockRegistry.COIN.asItem())

@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-26T08:00:45.7557917	Tags for minecraft:block mod id marioverse
+// 1.21.1	2026-12-20T21:47:21.5790752	Tags for minecraft:block mod id marioverse
 0d273a477729e70532eef1b6b2aedbc5fe7c59e2 data/create/tags/block/brittle.json
 2ae05645c670586c0191a5c9c3fc23facc74c41c data/create/tags/block/copycat_allow.json
 b5b05bcd88861c9f86addd1c4b4cc47c720ee239 data/create/tags/block/corals.json
@@ -201,7 +201,7 @@ f260bc3f9d8aac12279535bf5b09de9a25703bc7 data/minecraft/tags/block/mangrove_logs
 f260bc3f9d8aac12279535bf5b09de9a25703bc7 data/minecraft/tags/block/mangrove_roots_can_grow_through.json
 4c370547d2bd30c94878ccfac05a24ed3d599ff4 data/minecraft/tags/block/mineable/axe.json
 b13d9e92ee25ffb3576bffac1a26b0a6d16894ef data/minecraft/tags/block/mineable/hoe.json
-a06599dafbb3780372a3348f29d74e4090b037d0 data/minecraft/tags/block/mineable/pickaxe.json
+c9c985fcd5d1117e7ed012da5900c486b0078712 data/minecraft/tags/block/mineable/pickaxe.json
 900948a7d4e0c2a6119b39bd9d042459a1b8d280 data/minecraft/tags/block/mineable/shovel.json
 11bf9914a37f97368e3320edbd090ecc24c07476 data/minecraft/tags/block/needs_iron_tool.json
 f106bfeec7877a9cb31fb588f2711f1642c05da1 data/minecraft/tags/block/needs_stone_tool.json

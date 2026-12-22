@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.datagen;
 
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.data.BlockFamilyExtended;
+import com.wenxin2.marioverse.data.PlasticBucketDyeRecipe;
 import com.wenxin2.marioverse.data.RecipeUtils;
 import com.wenxin2.marioverse.registries.BlockFamilyRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -17,6 +18,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -51,6 +53,8 @@ public class RecipeGen extends RecipeUtils {
                 .sorted(Comparator.comparing(family -> BuiltInRegistries.BLOCK.getKey(family.getBaseBlock()).toString())));
         RecipeGen.waxRecipes(output, FeatureFlagSet.of(FeatureFlags.VANILLA));
         RecipeGen.smithingTrims().forEach(item -> trimSmithing(output, item.template(), item.id()));
+        SpecialRecipeBuilder.special(PlasticBucketDyeRecipe::new)
+                .save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "plastic_bucket_dye"));
 
         campfireCookingRecipe(600, 0.35F, ItemRegistry.COOKED_CHEEP_CHEEP, RecipeCategory.FOOD,
                 TagRegistry.CHEEP_CHEEP_ITEMS, output);
@@ -89,6 +93,7 @@ public class RecipeGen extends RecipeUtils {
         hatRecipe(1, "hats", ItemRegistry.HAT, RecipeCategory.COMBAT, ItemTags.WOOL, Items.WHITE_WOOL, false, output);
         heelsRecipe(1, "shoes", ItemRegistry.HEELS, RecipeCategory.COMBAT, ItemTags.WOOL, false, output);
         pantsRecipe(1, "pants", ItemRegistry.PANTS, RecipeCategory.COMBAT, ItemTags.WOOL, Items.BLUE_WOOL, false, output);
+        scarfRecipe(1, "scarves", ItemRegistry.SCARF, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.STRINGS, false, output);
         shirtRecipe(1, "shirts", ItemRegistry.SHIRT, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.INGOTS_GOLD, Items.BLUE_WOOL, false, output);
         shoesRecipe(1, "shoes", ItemRegistry.SHOES, RecipeCategory.COMBAT, ItemTags.WOOL, Tags.Items.LEATHERS, false, output);
 
@@ -199,11 +204,15 @@ public class RecipeGen extends RecipeUtils {
         plusRecipe(1, "spikes", BlockRegistry.IRON_SPIKE, Tags.Items.NUGGETS_IRON, Tags.Items.INGOTS_IRON, false, output);
         plusRecipe(1, "storage_bricks", BlockRegistry.STORAGE_RED_NETHER_BRICKS, Items.NETHER_WART, BlockRegistry.STORAGE_NETHER_BRICKS, true, output);
         plusRecipe(4, "glow_block", BlockRegistry.GLOW_BLOCK, Tags.Items.GLASS_BLOCKS_COLORLESS, Blocks.GLOWSTONE, false, output);
+        candyCaneRecipe(4, "candy_canes", BlockRegistry.CANDY_CANE, RecipeCategory.FOOD, Items.SUGAR, Items.HONEY_BOTTLE, Tags.Items.DYES_RED, output);
+        twoByTwoRecipe(1, BlockRegistry.CANDY_CANE_BLOCK, RecipeCategory.BUILDING_BLOCKS, BlockRegistry.CANDY_CANE, output);
         screwRecipe(8, "screws", BlockRegistry.COPPER_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_COPPER, Tags.Items.INGOTS_COPPER, false, output);
         screwRecipe(8, "screws", BlockRegistry.DIAMOND_SCREW, RecipeCategory.REDSTONE, Tags.Items.GEMS_DIAMOND, Tags.Items.GEMS_DIAMOND, false, output);
         screwRecipe(4, "screws", BlockRegistry.GOLD_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_GOLD, Tags.Items.NUGGETS_GOLD, false, output);
         screwRecipe(4, "screws", BlockRegistry.IRON_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_IRON, Tags.Items.NUGGETS_IRON, false, output);
         screwRecipe(4, "screws", BlockRegistry.NETHERITE_SCREW, RecipeCategory.REDSTONE, Tags.Items.INGOTS_GOLD, Items.NETHERITE_SCRAP, false, output);
+        snowmanRecipe(1, "snowmen", ItemRegistry.SNOWMAN, RecipeCategory.DECORATIONS, ItemRegistry.LARGE_SNOWBALL, Tags.Items.RODS_WOODEN, false, output);
+        snowmanRecipe(1, "snowmen", ItemRegistry.TALL_SNOWMAN, RecipeCategory.DECORATIONS, ItemRegistry.LARGE_SNOWBALL, Tags.Items.RODS_WOODEN, true, output);
         spikePanelRecipe(3, "spike_panels", BlockRegistry.SPIKE_PANEL, Tags.Items.NUGGETS_IRON, Tags.Items.INGOTS_IRON, Blocks.POLISHED_DEEPSLATE_SLAB, false, output);
         threeByThreePacker(output, RecipeCategory.MISC, BlockRegistry.STAR_COIN, BlockRegistry.COIN);
         twoByOneRecipe(1, "quicksand_buckets", ItemRegistry.PLASTIC_QUICKSAND_BUCKET, RecipeCategory.BUILDING_BLOCKS, Tags.Items.SANDS_COLORLESS, ItemRegistry.PLASTIC_WATER_BUCKET, false, output);

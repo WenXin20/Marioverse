@@ -17,6 +17,18 @@
         }
       },
       "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "doubloon_snowman_nose": {
+      "conditions": {
+        "item": {
+          "items": [
+            "minecraft:golden_carrot",
+            "minecraft:golden_apple",
+            "minecraft:enchanted_golden_apple"
+          ]
+        }
+      },
+      "trigger": "marioverse:snowman_nose_added"
     }
   },
   "display": {
@@ -34,7 +46,8 @@
   },
   "requirements": [
     [
-      "doubloon_nose"
+      "doubloon_nose",
+      "doubloon_snowman_nose"
     ]
   ],
   "rewards": {

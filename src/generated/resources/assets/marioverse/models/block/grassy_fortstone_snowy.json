@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "marioverse:block/fortstone_top",
+    "particle": "marioverse:block/fortstone_top",
+    "side": "marioverse:block/grassy_fortstone_snowy",
+    "top": "marioverse:block/grassy_fortstone_top"
+  }
+}

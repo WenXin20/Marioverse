@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "marioverse:snowmen",
+  "key": {
+    "B": {
+      "item": "marioverse:large_snowball"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    " B ",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "marioverse:snowman"
+  }
+}

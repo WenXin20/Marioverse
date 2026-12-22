@@ -4,7 +4,7 @@
       "model": "marioverse:block/grassy_fungal_stone"
     },
     "snowy=true": {
-      "model": "marioverse:block/grassy_fungal_stone"
+      "model": "marioverse:block/grassy_fungal_stone_snowy"
     }
   }
 }

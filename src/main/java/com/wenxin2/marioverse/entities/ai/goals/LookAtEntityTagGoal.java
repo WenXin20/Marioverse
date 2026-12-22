@@ -44,33 +44,38 @@ public class LookAtEntityTagGoal extends Goal {
     @Override
     public boolean canUse() {
         if (this.mob.getRandom().nextFloat() >= this.probability
-                || this.mob.getData(DataAttachmentRegistry.IS_HIDING.get())) {
+                || this.mob.getData(DataAttachmentRegistry.IS_HIDING.get()))
             return false;
-        } else {
-            if (this.mob.getTarget() != null) {
-                this.lookAt = this.mob.getTarget();
-            }
 
-            List<LivingEntity> list = this.mob.level().getEntitiesOfClass(LivingEntity.class,
-                    this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance),
-                    entity -> entity.getType().is(this.lookAtTag));
+        LivingEntity target = this.mob.getTarget();
 
-            this.lookAt = this.mob.level().getNearestEntity(list,
-                    this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
-
+        if (target != null) {
+            this.lookAt = this.mob.distanceToSqr(target) <= this.lookDistance * this.lookDistance ? target : null;
             return this.lookAt != null;
         }
+
+        List<LivingEntity> list = this.mob.level().getEntitiesOfClass(LivingEntity.class,
+                this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance),
+                entity -> entity.getType().is(this.lookAtTag));
+
+        this.lookAt = this.mob.level().getNearestEntity(list,
+                this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+        return this.lookAt != null;
     }
 
     @Override
     public boolean canContinueToUse() {
+        LivingEntity target = this.mob.getTarget();
+
         if (this.mob.getData(DataAttachmentRegistry.IS_HIDING.get()))
             return false;
         else if (this.lookAt == null)
             return false;
+        else if (target != null && this.lookAt != target)
+            return false;
         else if (this.lookAt.getData(DataAttachmentRegistry.IS_HIDING.get()))
             return false;
-        else if (!this.lookAt.isAlive())
+        else if (!this.lookAt.isAlive() || this.lookAt.isSpectator())
             return false;
         else return !(this.mob.distanceToSqr(this.lookAt) > (double) (this.lookDistance * this.lookDistance)) && this.lookTime > 0;
     }

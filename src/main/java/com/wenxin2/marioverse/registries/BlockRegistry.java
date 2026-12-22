@@ -1,8 +1,11 @@
 package com.wenxin2.marioverse.registries;
 
+import com.wenxin2.marioverse.blocks.CandyCaneBlock;
 import com.wenxin2.marioverse.blocks.CoarseShroomsoilBlock;
+import com.wenxin2.marioverse.blocks.EnchantedCandyCaneBlock;
 import com.wenxin2.marioverse.blocks.LogBridgeStairBlock;
 import com.wenxin2.marioverse.blocks.ScrewBlock;
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
 import com.wenxin2.marioverse.blocks.WeatheringCopperScrewBlock;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.Marioverse;
@@ -111,6 +114,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -279,6 +283,8 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> CALCITE_CHECKERED_TILE_STAIRS;
     public static final DeferredBlock<Block> CALCITE_CHECKERED_TILE_WALL;
     public static final DeferredBlock<Block> CALCITE_QUESTION_BLOCK;
+    public static final DeferredBlock<Block> CANDY_CANE;
+    public static final DeferredBlock<Block> CANDY_CANE_BLOCK;
     public static final DeferredBlock<Block> CHERRY_ARROW_SIGN;
     public static final DeferredBlock<Block> CHERRY_HANGING_ARROW_SIGN;
     public static final DeferredBlock<Block> CHERRY_LOG_BRIDGE;
@@ -375,6 +381,7 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> DEEP_WET_MUD;
     public static final DeferredBlock<Block> DIAMOND_SCREW;
     public static final DeferredBlock<Block> DIORITE_BRIDGE;
+    public static final DeferredBlock<Block> ENCHANTED_CANDY_CANE;
     public static final DeferredBlock<Block> END_STONE_BRICK_LOOPHOLE;
     public static final DeferredBlock<Block> END_STONE_BRICK_PEDESTAL;
     public static final DeferredBlock<Block> END_STONE_BRIDGE;
@@ -857,6 +864,7 @@ public class BlockRegistry {
     public static final DeferredBlock<Block> SMASHABLE_WAXED_OXIDIZED_CUT_COPPER;
     public static final DeferredBlock<Block> SMASHABLE_WAXED_WEATHERED_CUT_COPPER;
     public static final DeferredBlock<Block> SMASHABLE_WEATHERED_CUT_COPPER;
+    public static final DeferredBlock<Block> SNOWMAN;
     public static final DeferredBlock<Block> SNOWY_HEDGE;
     public static final DeferredBlock<Block> SPIKE_PANEL;
     public static final DeferredBlock<Block> SPLUNKIN_CARVED_PUMPKIN;
@@ -1113,6 +1121,22 @@ public class BlockRegistry {
                 () -> new ScrewBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WAXED_OXIDIZED_COPPER)));
 
 
+        CANDY_CANE = registerBlock("candy_cane",
+                () -> new CandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.3F).requiresCorrectToolForDrops().noOcclusion()
+                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)),
+                new Item.Properties().food(FoodRegistry.CANDY_CANE));
+        ENCHANTED_CANDY_CANE = registerBlock("enchanted_candy_cane",
+                () -> new EnchantedCandyCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.3F).requiresCorrectToolForDrops().noOcclusion()
+                        .randomTicks().isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)),
+                new Item.Properties().food(FoodRegistry.ENCHANTED_CANDY_CANE)
+                        .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+        CANDY_CANE_BLOCK = registerBlock("candy_cane_block",
+                () -> new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                        .sound(SoundType.BONE_BLOCK).strength(0.8F).requiresCorrectToolForDrops()));
+
+
         IRON_SPIKE = registerBlock("iron_spike",
                 () -> new SpikeBallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                         .sound(SoundType.NETHERITE_BLOCK).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
@@ -1133,6 +1157,13 @@ public class BlockRegistry {
         SPLUNKIN_O_LANTERN = registerBlock("splunkin_o_lantern",
                 () -> new SplunkinCarvedPumpkinBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.JACK_O_LANTERN)
                         .lightLevel(state -> state.getValue(SplunkinCarvedPumpkinBlock.CRACKED) ? 15 : 10)));
+
+
+        SNOWMAN = registerNoItemBlock("snowman",
+                () -> new SnowmanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW)
+                        .sound(SoundType.SNOW).strength(0.2F).noOcclusion()
+                        .isViewBlocking(BlockRegistry::never).isSuffocating(BlockRegistry::never)
+                        .pushReaction(PushReaction.DESTROY)));
 
 
         ON_OFF_SWITCH = registerBlock("on_off_switch",

@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.DefaultedItemGeoModel;
@@ -27,6 +28,11 @@ public class ChristmasHatRenderer extends DyeableGeoArmorRenderer<ChristmasHatIt
     @Override
     public ResourceLocation getTextureLocation(ChristmasHatItem animatable) {
         return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/item/costume/christmas_hat.png");
+    }
+
+    @Override
+    public Color getRenderColor(ChristmasHatItem animatable, float partialTick, int packedLight) {
+        return Color.ofOpaque(DyedItemColor.getOrDefault(this.currentStack, ChristmasHatItem.DEFAULT_DYE_COLOR));
     }
 
     @Override

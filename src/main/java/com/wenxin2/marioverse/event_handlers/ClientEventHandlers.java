@@ -28,7 +28,9 @@ import com.wenxin2.marioverse.client.renderers.ResizeGlowRenderType;
 import com.wenxin2.marioverse.client.renderers.SuperStarGlowRenderer;
 import com.wenxin2.marioverse.client.renderers.SuperStarRenderType;
 import com.wenxin2.marioverse.client.renderers.costumes.CostumeArmRenderer;
+import com.wenxin2.marioverse.client.renderers.entities.layers.SnowmanNoseLayer;
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.entities.variants.PorcupufferVariants;
@@ -106,6 +108,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -167,6 +170,7 @@ public class ClientEventHandlers {
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> SuperStarGlowRenderer.close());
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> SnowmanNoseLayer.clearTextures());
     }
 
     @SubscribeEvent
@@ -658,12 +662,19 @@ public class ClientEventHandlers {
             return;
 
         if (!player.isShiftKeyDown()) {
-            PacketDistributor.sendToServer(new ThrowHeldShellPayload(false, BlockPos.ZERO));
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(false, BlockPos.ZERO, BlockPos.ZERO, -1));
+            player.swing(InteractionHand.MAIN_HAND);
+        } else if (Minecraft.getInstance().hitResult instanceof EntityHitResult entityHit) {
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(true, BlockPos.ZERO, BlockPos.ZERO,
+                    entityHit.getEntity().getId()));
             player.swing(InteractionHand.MAIN_HAND);
         } else if (Minecraft.getInstance().hitResult instanceof BlockHitResult blockHit
                 && blockHit.getType() == HitResult.Type.BLOCK) {
             PacketDistributor.sendToServer(new ThrowHeldShellPayload(true,
-                    blockHit.getBlockPos().relative(blockHit.getDirection())));
+                    blockHit.getBlockPos().relative(blockHit.getDirection()), blockHit.getBlockPos(), -1));
+            player.swing(InteractionHand.MAIN_HAND);
+        } else if (heldShell instanceof ShellEntity) {
+            PacketDistributor.sendToServer(new ThrowHeldShellPayload(true, BlockPos.ZERO, BlockPos.ZERO, -1));
             player.swing(InteractionHand.MAIN_HAND);
         }
     }
@@ -737,11 +748,14 @@ public class ClientEventHandlers {
     public static void onEntityRemoved(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
         UUID uuid = entity.getUUID();
+
         if (!(event.getLevel() instanceof ClientLevel))
             return;
 
-        if (ACTIVE_PIPE_SOUNDS.get(uuid) != null) {
-            ACTIVE_PIPE_SOUNDS.get(uuid).startFadeOut();
+        FadeInAndOutSoundInstance active = ACTIVE_PIPE_SOUNDS.remove(uuid);
+
+        if (active != null) {
+            active.startFadeOut();
             entity.setData(DataAttachmentRegistry.PLAYED_INSIDE_PIPE_SOUND, false);
         }
     }
@@ -898,9 +912,10 @@ public class ClientEventHandlers {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
+        poseStack.translate(0.35F, 0.08F, side * 0.55F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(side * -41.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 9.0F));
         poseStack.translate(side * 0.3F, -1.1F, 0.45F);
 
         CostumeArmRenderer.renderArm(poseStack, bufferSource, packedLight, player, arm, 1.0F);

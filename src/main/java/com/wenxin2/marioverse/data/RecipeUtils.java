@@ -545,6 +545,18 @@ public class RecipeUtils extends RecipeProvider {
                 .save(output);
     }
 
+    public void candyCaneRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                                ItemLike inputItem, ItemLike inputItem2, TagKey<Item> dyeTag, RecipeOutput output) {
+        ShapelessRecipeBuilder.shapeless(category, outputItem, outputAmt)
+                .requires(inputItem)
+                .requires(inputItem2)
+                .requires(dyeTag)
+                .unlockedBy(getHasName(inputItem), has(inputItem))
+                .unlockedBy(getHasName(inputItem2), has(inputItem2))
+                .group(Marioverse.MOD_ID + ":" + groupName)
+                .save(output);
+    }
+
     public void checkpointFlagRecipe(int outputAmt, ItemLike outputItem, TagKey<Item> inputItemTag,
                                TagKey<Item> inputItemTag2, ItemLike inputItem, ItemLike inputItem2, RecipeOutput output) {
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, outputItem, outputAmt)
@@ -986,6 +998,27 @@ public class RecipeUtils extends RecipeProvider {
         builder.save(output);
     }
 
+    public void scarfRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                            Object colorItem, Object string, boolean uniqueFileName, RecipeOutput output) {
+        HexColorRecipeBuilder builder = HexColorRecipeBuilder
+                .shaped(category, outputItem, outputAmt)
+                .pattern(" C ")
+                .pattern("S S")
+                .group(Marioverse.MOD_ID + ":" + groupName);
+
+        defineColorIngredient(builder, 'C', colorItem);
+        defineIngredient(builder, 'S', string);
+
+        builder.unlockedBy(getUnlockName(colorItem), unlockCriterion(colorItem));
+        builder.unlockedBy(getUnlockName(string), unlockCriterion(string));
+
+        if (uniqueFileName && colorItem instanceof ItemLike itemLike)
+            builder.save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, getConversionRecipeName(outputItem, itemLike)));
+        else if (uniqueFileName && colorItem instanceof TagKey<?> tag)
+            builder.save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, getConversionRecipeTagName(outputItem, tag)));
+        else builder.save(output);
+    }
+
     public void screwRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
                             Object ingot, Object nugget, boolean uniqueFileName, RecipeOutput output) {
         ShapedRecipeBuilder builder = ShapedRecipeBuilder
@@ -1046,6 +1079,24 @@ public class RecipeUtils extends RecipeProvider {
         else if (uniqueFileName && colorItem instanceof TagKey<?> tag)
             builder.save(output, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, getConversionRecipeTagName(outputItem, tag)));
         else builder.save(output);
+    }
+
+    public void snowmanRecipe(int outputAmt, String groupName, ItemLike outputItem, RecipeCategory category,
+                              Object snowball, Object stick, boolean tall, RecipeOutput output) {
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder
+                .shaped(category, outputItem, outputAmt)
+                .pattern(" B ")
+                .pattern("SBS");
+
+        if (tall)
+            builder.pattern(" B ");
+        builder.group(Marioverse.MOD_ID + ":" + groupName);
+
+        defineIngredient(builder, 'B', snowball);
+        defineIngredient(builder, 'S', stick);
+
+        builder.unlockedBy(getUnlockName(snowball), unlockCriterion(snowball));
+        builder.save(output);
     }
 
     public void spikePanelRecipe(int outputAmt, String groupName, ItemLike outputItem, Object input1, Object input2, Object input3, boolean uniqueFileName, RecipeOutput output) {

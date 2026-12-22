@@ -34,7 +34,7 @@ public class CheckpointFlagBlockEntityRenderer extends GeoBlockRenderer<Checkpoi
             protected @Nullable RenderType getRenderType(CheckpointFlagBlockEntity animatable, @Nullable MultiBufferSource bufferSource) {
                 BlockState state = animatable.getBlockState();
 
-                if (state.getValue(CheckpointFlagBlock.PART) == TripleBlockStates.BOTTOM)
+                if (state.getValue(CheckpointFlagBlock.TRIPLE_PART) == TripleBlockStates.BOTTOM)
                     return super.getRenderType(animatable, bufferSource);
                 else return null;
             }
@@ -81,7 +81,7 @@ public class CheckpointFlagBlockEntityRenderer extends GeoBlockRenderer<Checkpoi
     public RenderType getRenderType(CheckpointFlagBlockEntity animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         BlockState state = animatable.getBlockState();
 
-        if (state.getValue(CheckpointFlagBlock.PART) == TripleBlockStates.BOTTOM)
+        if (state.getValue(CheckpointFlagBlock.TRIPLE_PART) == TripleBlockStates.BOTTOM)
             return super.getRenderType(animatable, texture, bufferSource, partialTick);
         else return null;
     }
@@ -90,7 +90,7 @@ public class CheckpointFlagBlockEntityRenderer extends GeoBlockRenderer<Checkpoi
     @Override
     public AABB getRenderBoundingBox(CheckpointFlagBlockEntity animatable) {
 
-        if (animatable.getBlockState().getValue(CheckpointFlagBlock.PART) == TripleBlockStates.BOTTOM) {
+        if (animatable.getBlockState().getValue(CheckpointFlagBlock.TRIPLE_PART) == TripleBlockStates.BOTTOM) {
             return new AABB(
                     animatable.getBlockPos().getX() - 1.0,
                     animatable.getBlockPos().getY(),

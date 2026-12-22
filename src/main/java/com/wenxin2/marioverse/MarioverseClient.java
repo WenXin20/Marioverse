@@ -21,11 +21,14 @@ import com.wenxin2.marioverse.client.particles.WarpLinkParticle;
 import com.wenxin2.marioverse.client.particles.WarpStarParticle;
 import com.wenxin2.marioverse.client.renderers.PaintingRippleRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.ArrowSignBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.blocks.SnowmanBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.entities.SnowmanRenderer;
 import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
+import com.wenxin2.marioverse.client.renderers.blocks.EnchantedCandyCaneBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.GoalPoleBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.PottedPiranhaPlantBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.StarCoinBlockEntityRenderer;
@@ -65,6 +68,9 @@ import com.wenxin2.marioverse.client.renderers.entities.projectile.BouncingIceBa
 import com.wenxin2.marioverse.client.renderers.entities.projectile.LargeSnowballRenderer;
 import com.wenxin2.marioverse.dynamic_pack.DynamicClientResources;
 import com.wenxin2.marioverse.event_handlers.RegistryEventHandlers;
+import com.wenxin2.marioverse.items.ChristmasHatItem;
+import com.wenxin2.marioverse.items.PlasticBucketItem;
+import com.wenxin2.marioverse.items.ScarfItem;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -134,6 +140,7 @@ public class MarioverseClient {
         CuriosRendererRegistry.register(ItemRegistry.PLASTIC_BUCKET.get(), () -> new CostumeCurioRenderer(EquipmentSlot.HEAD));
 
         CuriosRendererRegistry.register(ItemRegistry.BODICE.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
+        CuriosRendererRegistry.register(ItemRegistry.SCARF.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
         CuriosRendererRegistry.register(ItemRegistry.SHIRT.get(), () -> new CostumeCurioRenderer(EquipmentSlot.CHEST));
 
         CuriosRendererRegistry.register(ItemRegistry.DRESS.get(), () -> new CostumeCurioRenderer(EquipmentSlot.LEGS));
@@ -286,49 +293,80 @@ public class MarioverseClient {
         }, BlockRegistry.SNOWY_HEDGE.get());
 
         event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
             if (tintIndex == 1)
                 return 0xFF3F76E4;
             return -1;
         }, ItemRegistry.PLASTIC_WATER_BUCKET.get());
 
-        if (!RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.isEmpty())
-            event.register(new DynamicFluidContainerModel.Colors(),
-                    RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.values().toArray(Item[]::new));
+        if (!RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.isEmpty()) {
+            DynamicFluidContainerModel.Colors fluidColors = new DynamicFluidContainerModel.Colors();
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 0)
+                    return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+                return fluidColors.getColor(stack, tintIndex);
+            }, RegistryEventHandlers.PLASTIC_FLUID_BUCKETS.values().toArray(Item[]::new));
+        }
+
+        if (!RegistryEventHandlers.PLASTIC_SOLID_BUCKETS.isEmpty())
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 0 || tintIndex == 2)
+                    return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+                return -1;
+            }, RegistryEventHandlers.PLASTIC_SOLID_BUCKETS.values().toArray(Item[]::new));
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xED0011);
+                return DyedItemColor.getOrDefault(stack, PlasticBucketItem.DEFAULT_DYE_COLOR);
+            return -1;
+        }, ItemRegistry.PLASTIC_BUCKET.get(),
+                ItemRegistry.PLASTIC_LAVA_BUCKET.get(),
+                ItemRegistry.PLASTIC_MILK_BUCKET.get(),
+                ItemRegistry.PLASTIC_POWDER_SNOW_BUCKET.get(),
+                ItemRegistry.PLASTIC_QUICKSAND_BUCKET.get(),
+                ItemRegistry.PLASTIC_RED_QUICKSAND_BUCKET.get());
+
+        event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, ChristmasHatItem.DEFAULT_DYE_COLOR);
             return -1;
         }, ItemRegistry.CHRISTMAS_HAT.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xF6343A);
+                return DyedItemColor.getOrDefault(stack, ScarfItem.DEFAULT_DYE_COLOR);
+            return -1;
+        }, ItemRegistry.SCARF.get());
+
+        event.register((stack, tintIndex) -> {
+            if (tintIndex == 0)
+                return DyedItemColor.getOrDefault(stack, 0xFFF6343A);
             return -1;
         }, ItemRegistry.HAT.get(),
         ItemRegistry.SHIRT.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0x325EFF);
+                return DyedItemColor.getOrDefault(stack, 0xFF325EFF);
             return -1;
         }, ItemRegistry.PANTS.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xA94535);
+                return DyedItemColor.getOrDefault(stack, 0xFFA94535);
             return -1;
         }, ItemRegistry.SHOES.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex == 0)
-                return DyedItemColor.getOrDefault(stack, 0xFF647D);
+                return DyedItemColor.getOrDefault(stack, 0xFFFF647D);
             return -1;
         }, ItemRegistry.CROWN.get());
 
         event.register((stack, tintIndex) -> {
                     if (tintIndex == 0)
-                        return DyedItemColor.getOrDefault(stack, 0xFFC1D7);
+                        return DyedItemColor.getOrDefault(stack, 0xFFFFC1D7);
                     return -1;
                 }, ItemRegistry.BODICE.get(),
                 ItemRegistry.DRESS.get(),
@@ -384,8 +422,10 @@ public class MarioverseClient {
         event.registerBlockEntityRenderer(BlockEntityRegistry.BLOCK_SPAWNER_BLOCK_ENTITY.get(), BlockSpawnerBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.CHECKPOINT_FLAG_BLOCK_ENTITY.get(), CheckpointFlagBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.COIN_BLOCK_ENTITY.get(), CoinBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityRegistry.ENCHANTED_CANDY_CANE_BLOCK_ENTITY.get(), EnchantedCandyCaneBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.GOAL_POLE_BLOCK_ENTITY.get(), GoalPoleBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.POTTED_PIRANHA_PLANT_BLOCK_ENTITY.get(), PottedPiranhaPlantBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityRegistry.SNOWMAN_BLOCK_ENTITY.get(), SnowmanBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.STAR_COIN_BLOCK_ENTITY.get(), StarCoinBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.WARP_PIPE_BLOCK_ENTITY.get(), WarpPipeBlockEntityRenderer::new);
     }
@@ -449,6 +489,9 @@ public class MarioverseClient {
         event.registerEntityRenderer(EntityRegistry.RED_KOOPA_TROOPA.get(), KoopaTroopaRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY.get(), PokeyRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY_BODY.get(), PokeyBodyRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN.get(), SnowmanRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN_BODY.get(), SnowmanRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SNOWMAN_LARGE_BODY.get(), SnowmanRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPINY_CHEEP_CHEEP.get(), SpinyCheepCheepRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPLUNKIN.get(), SplunkinRenderer::new);
 

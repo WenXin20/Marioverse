@@ -90,6 +90,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
     @Nullable private UUID ownerUUID;
     @Nullable private UUID angerTargetUUID;
     @Nullable private Entity cachedOwner;
+    private boolean launched;
     private boolean leftOwner;
     private int holdTicks;
     private int lastBounceDamageTick = -1;
@@ -203,6 +204,9 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         if (this.isDeadOrDying())
             this.slidingMovement = Vec3.ZERO;
 
+        if (this.onGround() && !ClearPipeNetwork.isTravelingInPipe(this))
+            this.launched = false;
+
         if (!this.level().isClientSide) {
             boolean sliding = this.isMovingShell() && !this.isHeld() && this.isAlive();
             if (sliding != this.isSliding())
@@ -212,22 +216,31 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
     @NotNull
     @Override
+    public InteractionResult interactAt(Player player, Vec3 hitPos, InteractionHand hand) {
+        if (!this.level().isClientSide && player.isSecondaryUseActive() && this.isEmptyShell() && this.canBePickedUpBy(player, hand))
+            return this.pickUpAsItem(player);
+        return super.interactAt(player, hitPos, hand);
+    }
+
+    @NotNull
+    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || this.isHeld()
-                || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) || !this.canBeHeldBy(player)
-                || this.getDeltaMovement().horizontalDistance() >= 0.1)
+        if (!this.canBePickedUpBy(player, hand))
+            return InteractionResult.PASS;
+
+        boolean canHold = player.getMainHandItem().isEmpty() && HoldableEntity.getHeldEntity(player) == null;
+
+        if (!canHold && !player.isSecondaryUseActive())
             return InteractionResult.PASS;
 
         if (this.level().isClientSide)
             return InteractionResult.SUCCESS;
 
-        if (this.isEmptyShell())
-            return this.pickUpAsItem(player);
-        else if (player.getMainHandItem().isEmpty() && HoldableEntity.getHeldEntity(player) == null) {
-            this.startHolding(player);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        if (!canHold)
+            return InteractionResult.PASS;
+
+        this.startHolding(player);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -300,10 +313,18 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
         if (ClearPipeNetwork.isTravelingInPipe(this)) {
             this.slidingMovement = HoldableEntity.travelInClearPipe(this, this.slidingMovement, this.getSlideSpeed());
+            if (!ClearPipeNetwork.isTravelingInPipe(this))
+                this.launched = !this.isMovingShell();
             return;
         }
 
         Vec3 motion = this.getDeltaMovement();
+        Vec3 heading = this.isMovingShell() ? this.slidingMovement : motion;
+
+        if (this.canEnterClearPipes() && HoldableEntity.enterClearPipe(this,
+                new Vec3(heading.x, motion.y - this.getGravity(), heading.z), this.getSlideSpeed()))
+            return;
+
         boolean inFluid = !this.level().getFluidState(this.blockPosition()).isEmpty();
         boolean moving = this.isMovingShell();
         double fluidScale = inFluid ? 0.5 : 1.0;
@@ -427,6 +448,11 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         return true;
     }
 
+    @Override
+    public boolean belongsToPlayer() {
+        return (this.isEmptyShell() && this.getAngerTarget() instanceof Player) || HoldableEntity.super.belongsToPlayer();
+    }
+
     public boolean canStayHeld() {
         return true;
     }
@@ -509,6 +535,11 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
             this.ownerUUID = ownerEntity.getUUID();
             this.cachedOwner = ownerEntity;
         }
+    }
+
+    @Nullable
+    public UUID getOwnerUUID() {
+        return this.ownerUUID;
     }
 
     protected boolean ownedBy(Entity entity) {
@@ -652,7 +683,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
 
     @Override
     public boolean canEnterClearPipes() {
-        return this.isMovingShell() && !this.isHeld() && this.isAlive();
+        return !this.isHeld() && this.isAlive() && (this.isMovingShell() || this.launched || this.getDeltaMovement().y > 0.1);
     }
 
     @Override
@@ -661,6 +692,7 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
             this.releaseHold();
 
         this.slidingMovement = HoldableEntity.launch(this, thrower);
+        this.launched = true;
         this.onStartMoving();
         this.setOwner(thrower);
         this.leftOwner = false;
@@ -686,7 +718,13 @@ public abstract class ShellEntity extends Monster implements CrackableEntity, Ge
         return true;
     }
 
-    private InteractionResult pickUpAsItem(Player player) {
+    private boolean canBePickedUpBy(Player player, InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND && !this.isHeld() && this.isAlive()
+                && player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && this.canBeHeldBy(player)
+                && this.getDeltaMovement().horizontalDistance() < 0.1;
+    }
+
+    public InteractionResult pickUpAsItem(Player player) {
         float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
 
         if (!(SpawnEggItem.byId(this.getType()) instanceof SpawnEggItem spawnEggItem))

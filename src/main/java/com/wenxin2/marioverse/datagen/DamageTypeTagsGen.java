@@ -131,5 +131,9 @@ public class DamageTypeTagsGen extends DamageTypeTagsProvider {
                 .addTag(DamageTypeTags.IS_EXPLOSION)
                 .addTag(DamageTypeTags.IS_FREEZING)
                 .add(DamageTypes.DROWN);
+
+        tag(TagRegistry.SHATTERS_DRY_BONES_SHELL)
+                .addTag(TagRegistry.IS_STOMP)
+                .add(DamageTypes.FLY_INTO_WALL);
     }
 }

@@ -102,6 +102,9 @@ public class BiomeTagsGen extends BiomeTagsProvider {
         tag(TagRegistry.HAS_SNOW_POKEY)
                 .addTag(Tags.Biomes.IS_SNOWY);
 
+        tag(TagRegistry.HAS_SNOWMAN)
+                .addTag(Tags.Biomes.IS_SNOWY);
+
         tag(TagRegistry.HAS_SPLUNKIN)
                 .addTag(Tags.Biomes.IS_JUNGLE)
                 .addTag(BiomeTags.IS_JUNGLE)
@@ -111,6 +114,10 @@ public class BiomeTagsGen extends BiomeTagsProvider {
                 .addTag(Tags.Biomes.IS_JUNGLE)
                 .addTag(BiomeTags.IS_JUNGLE)
                 .add(Biomes.LUSH_CAVES);
+
+
+        tag(TagRegistry.MELTS_SNOWMAN)
+                .addTag(BiomeTags.SNOW_GOLEM_MELTS);
 
 
         tag(TagRegistry.HAS_BRICK_LANES)

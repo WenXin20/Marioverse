@@ -1,6 +1,9 @@
 package com.wenxin2.marioverse.entities.projectiles;
 
+import com.wenxin2.marioverse.blocks.SnowmanBlock;
+import com.wenxin2.marioverse.blocks.behaviors.SnowmanDecorations;
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.part_entities.PiranhaPlantPart;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
@@ -69,19 +72,24 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(LargeSnowballProjectile.class, EntityDataSerializers.FLOAT);
-    private static final float GROWTH_PER_SPEED = 0.02F;
-    private static final float SNOW_RADIUS_PER_SIZE = 2.0F;
-    private static final float SNOW_LAYERS_PER_SIZE = 4.0F;
-    private static final int SNOW_SEARCH_HEIGHT = 2;
+    private static final float AIR_ROLL_DRAG = 0.995F;
+    private static final float AIR_SPIN = 0.6F;
     private static final float DAMAGE_PER_SIZE = 0.5F;
-    private static final float MAX_ROLL_SPEED = 1.2F;
-    private static final float AIR_ROLL_DRAG = 0.98F;
-    private static final float SETTLE_SPEED = 0.2F;
-    private static final float ROLL_SMOOTHING = 0.35F;
+    private static final float GROWTH_PER_SPEED = 0.02F;
+    private static final float HIT_SPEED = 0.1F;
+    private static final float MAX_ROLL_SPEED = 0.6F;
+    private static final float RAM_SPEED = 0.2F;
     private static final float ROLL_SLOWDOWN = 0.8F;
+    private static final float ROLL_SMOOTHING = 0.35F;
+    private static final float SETTLE_SPEED = 0.2F;
+    private static final float SNOW_LAYERS_PER_SIZE = 4.0F;
+    private static final float SNOW_RADIUS_PER_SIZE = 2.0F;
     private static final float TURN_SPEED = 0.35F;
+    private static final int SNOW_SEARCH_HEIGHT = 2;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private static final int SNOWMAN_DISCARD_DELAY = 3;
     private int holdTicks;
+    private int snowmanDiscardTicks = -1;
     public float prevVisualYaw;
     public float prevRoll;
     public float roll;
@@ -132,6 +140,13 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             this.refreshDimensions();
     }
 
+    @Override
+    protected double getDefaultGravity() {
+        if (this.isSupported())
+            return 0.0;
+        return super.getDefaultGravity();
+    }
+
     @NotNull
     @Override
     public EntityDimensions getDimensions(Pose pose) {
@@ -168,7 +183,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
 
     @Override
     public boolean isPickable() {
-        return !this.isHeld();
+        return !this.isHeld() && this.snowmanDiscardTicks < 0;
     }
 
     @Override
@@ -185,6 +200,12 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     public void tick() {
         this.prevVisualYaw = this.visualYaw;
         this.prevRoll = this.roll;
+
+        if (this.snowmanDiscardTicks >= 0) {
+            if (!this.level().isClientSide && this.snowmanDiscardTicks-- == 0)
+                this.discard();
+            return;
+        }
 
         if (this.isHeld()) {
             this.tickHolding();
@@ -236,7 +257,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         if (this.isSliding() && !world.isClientSide)
             this.growOnSnow(state, stateBelow, horizontalSpeed);
 
-        if (this.isSliding() && !world.isClientSide) {
+        if (this.isSliding() && !world.isClientSide && horizontalSpeed > HIT_SPEED) {
             for (Entity entity : world.getEntities(this, this.getBoundingBox().inflate(0.1D, 0.0D, 0.1D))) {
                 if (this.canHitEntity(entity)) {
                     this.onHitEntity(new EntityHitResult(entity));
@@ -252,7 +273,7 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     public boolean hurt(DamageSource source, float damage) {
         if (this.level().isClientSide || this.isRemoved()) {
             return true;
-        } else if (this.isInvulnerableTo(source) || this.isHeld()) {
+        } else if (this.isInvulnerableTo(source) || this.isHeld() || this.snowmanDiscardTicks >= 0) {
             return false;
         } else {
             Vec3 movement = new Vec3(this.getDeltaMovement().x, this.getDeltaMovement().y, this.getDeltaMovement().z);
@@ -300,8 +321,6 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             posRelative = hitPos.relative(direction);
         float pitch = 0.9F + level.random.nextFloat() * 0.2F;
         float size = this.getSize();
-        int radius = Math.round((size - 1.0F) * SNOW_RADIUS_PER_SIZE);
-        int centerLayers = 1 + Math.round((size - 1.0F) * SNOW_LAYERS_PER_SIZE);
 
         if (level instanceof ServerLevel serverLevel)
             ServerParticleUtils.spawnParticleRingOnEntity(ParticleTypes.SNOWFLAKE, serverLevel, this, this.getBbWidth() / 2, 0.0,
@@ -309,17 +328,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         level.playSound(null, this.blockPosition(), SoundEvents.SNOW_BREAK, SoundSource.AMBIENT, 1.0F, pitch);
         level.gameEvent(this.getOwner(), GameEvent.PROJECTILE_LAND, hitPos);
 
-        for (int x = -radius; x <= radius && !level.isClientSide; x++) {
-            for (int z = -radius; z <= radius; z++) {
-                double distance = Math.sqrt(x * x + z * z);
-
-                if (distance > radius + 0.5)
-                    continue;
-
-                int layers = Math.max(1, Math.round(centerLayers * (1.0F - (float) distance / (radius + 1.0F))));
-                LargeSnowballProjectile.addSnowLayers(level, posRelative.offset(x, 0, z), layers);
-            }
-        }
+        if (!level.isClientSide)
+            LargeSnowballProjectile.spreadSnowPile(level, posRelative, size);
 
         this.remove(RemovalReason.DISCARDED); // Despawn on side hit
     }
@@ -345,6 +355,16 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         double posTop = hitPos.getY() + shape.max(Direction.Axis.Y);
         double stepHeight = posTop - entityBottomY;
 
+        if (state.getBlock() instanceof SnowmanBlock && hit.getDirection().getAxis().isHorizontal()) {
+            if (horizontal.length() <= RAM_SPEED)
+                this.discardEffectsOnSideHit(level, hitPos, hit.getDirection());
+            else if (!level.isClientSide) {
+                SnowmanBlock.ramSnowman(level, hitPos, state);
+                this.discardEffects(level);
+            }
+            return;
+        }
+
         if (hit.getDirection().getAxis().isHorizontal() && !shape.isEmpty() && stepHeight < this.maxUpStep()) {
             this.setPos(this.getX(), posTop + 0.2F, this.getZ());
             super.onHitBlock(hit);
@@ -354,14 +374,8 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         } else if (hit.getDirection() == Direction.DOWN)
             this.discardEffects(level);
         else if (hit.getDirection() == Direction.UP) {
-            Vec3 correction = hit.getLocation().subtract(this.getX(), this.getY(), this.getZ());
-
-            this.setDeltaMovement(correction);
-            Vec3 back = correction.normalize().scale(0.05F);
-
-            this.setPosRaw(this.getX() - back.x, this.getY() - back.y, this.getZ() - back.z);
-
-            this.setDeltaMovement(horizontal.x, this.getDeltaMovement().y, horizontal.z);
+            this.setPos(this.getX(), hit.getLocation().y(), this.getZ());
+            this.setDeltaMovement(horizontal.x, 0.0, horizontal.z);
             this.setSliding(true);
             this.hasImpulse = true;
         }
@@ -469,8 +483,26 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
     @NotNull
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        if (this.snowmanDiscardTicks >= 0)
+            return InteractionResult.PASS;
         if (this.isHeld())
             return super.interact(player, hand);
+
+        ItemStack heldStack = player.getItemInHand(hand);
+
+        if (player.isShiftKeyDown() && heldStack.is(ItemRegistry.LARGE_SNOWBALL.get())
+                && this.getDeltaMovement().horizontalDistance() < 0.1) {
+            BlockPos buildPos = SnowmanBlock.getBuildPos(player.level(), this.blockPosition());
+
+            if (!SnowmanBlock.canBuildSnowman(player.level(), buildPos, 2))
+                return InteractionResult.CONSUME;
+            if (!player.level().isClientSide && SnowmanBlock.buildSnowman(player.level(), buildPos,
+                    player.getDirection().getOpposite())) {
+                heldStack.consume(1, player);
+                this.discardAfterSnowmanBuilt();
+            }
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
+        }
 
         if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()
                 && this.getDeltaMovement().horizontalDistance() < 0.1 && HoldableEntity.getHeldEntity(player) == null) {
@@ -583,6 +615,39 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         this.releaseHold();
         this.setPos(placePos.x, placePos.y, placePos.z);
         this.level().playSound(null, this.blockPosition(), SoundEvents.SNOW_PLACE, SoundSource.PLAYERS, 1.0F, pitch);
+        return true;
+    }
+
+    @Override
+    public boolean stackOntoEntity(LivingEntity placer, Entity target) {
+        if (target instanceof SnowmanEntity snowman) {
+            if (!snowman.growWithLargeSnowball())
+                return false;
+
+            SnowmanDecorations.playSound(this.level(), snowman.getBottomSegment().position(), SoundEvents.SNOW_PLACE, SoundSource.PLAYERS);
+            this.discard();
+            return true;
+        }
+
+        if (!(target instanceof LargeSnowballProjectile snowball) || snowball.isHeld()
+                || snowball.getDeltaMovement().horizontalDistance() >= 0.1
+                || !SnowmanBlock.buildSnowman(this.level(), SnowmanBlock.getBuildPos(this.level(), snowball.blockPosition()),
+                        placer.getDirection().getOpposite()))
+            return false;
+
+        snowball.discardAfterSnowmanBuilt();
+        this.discard();
+        return true;
+    }
+
+    @Override
+    public boolean stackOntoBlock(LivingEntity placer, BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+
+        if (!(state.getBlock() instanceof SnowmanBlock) || !SnowmanBlock.growSnowman(this.level(), pos, state))
+            return false;
+
+        this.discard();
         return true;
     }
 
@@ -725,19 +790,26 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
             return;
 
         float targetYaw = (float) Math.atan2(motion.x, motion.z);
+
+        if (this.tickCount <= 1) {
+            this.visualYaw = targetYaw;
+            this.prevVisualYaw = targetYaw;
+            return;
+        }
+
         float difference = Mth.wrapDegrees((targetYaw - this.visualYaw) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
         this.visualYaw += difference * TURN_SPEED;
     }
 
     private void updateRoll() {
-        float radius = this.getBbHeight() * 0.5F;
         Vec3 travelled = this.position().subtract(this.xo, this.yo, this.zo);
         float distance = (float) travelled.horizontalDistance();
+        float rollingSpeed = Math.min(distance * Mth.HALF_PI / this.getBbHeight(), MAX_ROLL_SPEED);
 
-        if (this.isSliding() && distance > 0.005F)
-            this.rollVelocity = Mth.lerp(ROLL_SMOOTHING, this.rollVelocity, Math.min(distance / radius, MAX_ROLL_SPEED));
-        else if (!this.isSliding())
-            this.rollVelocity *= AIR_ROLL_DRAG;
+        if (!this.isSupported())
+            this.rollVelocity = Math.max(this.rollVelocity * AIR_ROLL_DRAG, rollingSpeed * AIR_SPIN);
+        else if (distance > 0.005F)
+            this.rollVelocity = Mth.lerp(ROLL_SMOOTHING, this.rollVelocity, rollingSpeed);
         else if (this.rollVelocity > 0.02F)
             this.rollVelocity *= ROLL_SLOWDOWN;
         else {
@@ -766,6 +838,23 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
         }
     }
 
+    public static void spreadSnowPile(Level level, BlockPos center, float size) {
+        int radius = Math.round((size - 1.0F) * SNOW_RADIUS_PER_SIZE);
+        int centerLayers = 1 + Math.round((size - 1.0F) * SNOW_LAYERS_PER_SIZE);
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                double distance = Math.sqrt(x * x + z * z);
+
+                if (distance > radius + 0.5)
+                    continue;
+
+                int layers = Math.max(1, Math.round(centerLayers * (1.0F - (float) distance / (radius + 1.0F))));
+                LargeSnowballProjectile.addSnowLayers(level, center.offset(x, 0, z), layers);
+            }
+        }
+    }
+
     @Nullable
     private static BlockPos findSnowSurface(Level level, BlockPos column) {
         for (int offset = SNOW_SEARCH_HEIGHT; offset >= -SNOW_SEARCH_HEIGHT; offset--) {
@@ -780,5 +869,15 @@ public class LargeSnowballProjectile extends ThrowableProjectile implements GeoE
                 return pos;
         }
         return null;
+    }
+
+    public void discardAfterSnowmanBuilt() {
+        this.snowmanDiscardTicks = SNOWMAN_DISCARD_DELAY;
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private boolean isSupported() {
+        return this.getDeltaMovement().y() <= 0.0
+                && !this.level().noCollision(this, this.getBoundingBox().move(0.0, -0.01, 0.0));
     }
 }

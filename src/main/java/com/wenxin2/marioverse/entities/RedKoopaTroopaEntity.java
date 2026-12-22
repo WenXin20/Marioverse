@@ -21,7 +21,7 @@ public class RedKoopaTroopaEntity extends KoopaTroopaEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.targetSelector.addGoal(0, new NearestAttackableTagGoal(this, this.getCanAttackTag(), true));
+        this.targetSelector.addGoal(1, new NearestAttackableTagGoal(this, this.getCanAttackTag(), true));
     }
 
     @Override

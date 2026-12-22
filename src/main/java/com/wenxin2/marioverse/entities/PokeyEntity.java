@@ -1,7 +1,10 @@
 package com.wenxin2.marioverse.entities;
 
 import com.mojang.authlib.GameProfile;
+import com.wenxin2.marioverse.entities.ai.PassengerStackCollision;
 import com.wenxin2.marioverse.entities.ai.goals.LookAtEntityTagGoal;
+import com.wenxin2.marioverse.entities.ai.navigation.StackedPathNavigation;
+import com.wenxin2.marioverse.entities.spawn_rules.DaytimeSpawnRules;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -13,6 +16,7 @@ import com.wenxin2.marioverse.registries.TagRegistry;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -24,6 +28,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +52,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -59,6 +65,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -68,6 +75,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -324,6 +332,17 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
         super.travel(travelVector);
     }
 
+    @NotNull
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new StackedPathNavigation(this, level);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        super.move(type, PassengerStackCollision.limitMovement(this, movement));
+    }
+
     @Override
     public int getRemainingPersistentAngerTime() {
         return this.remainingPersistentAngerTime;
@@ -348,6 +367,24 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
     @Override
     public void startPersistentAngerTimer() {
         this.setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(this.random));
+    }
+
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+
+        for (PokeyEntity segment : this.getEntireStack())
+            if (!Objects.equals(segment.getCustomName(), name))
+                segment.setCustomName(name);
+    }
+
+    @Override
+    public void setPersistenceRequired() {
+        super.setPersistenceRequired();
+
+        for (PokeyEntity segment : this.getEntireStack())
+            if (!segment.isPersistenceRequired())
+                segment.setPersistenceRequired();
     }
 
     @Nullable
@@ -461,8 +498,14 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
     public static boolean checkPokeySpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor,
                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(spawnType) || isDarkEnoughToSpawn(levelAccessor, pos, random))
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || isDarkEnoughToSpawn(levelAccessor, pos, random)
+                    || DaytimeSpawnRules.canSpawnInDaytime(levelAccessor, spawnType, pos, random))
                 && checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     @NotNull

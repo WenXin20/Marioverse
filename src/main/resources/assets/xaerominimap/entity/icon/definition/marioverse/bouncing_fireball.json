@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "default": "model:0"
+  },
+  "modelConfigs": [
+    {
+      "baseScale": 1.0,
+      "modelPartsFields": [
+        "!tail"
+      ]
+    }
+  ]
+}

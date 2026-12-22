@@ -19,6 +19,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 public class KoopaShellItem extends BetterSpawnEggItem {
@@ -36,10 +37,19 @@ public class KoopaShellItem extends BetterSpawnEggItem {
     @NotNull
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (context.getPlayer() != null
-                && context.getPlayer().getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS))
-            return super.useOn(context);
-        else return InteractionResult.PASS;
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+
+        if (player == null || !player.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS))
+            return InteractionResult.PASS;
+
+        InteractionResult result = super.useOn(context);
+
+        if (!level.isClientSide && result.consumesAction())
+            for (ShellEntity shell : level.getEntitiesOfClass(ShellEntity.class, new AABB(context.getClickedPos()).inflate(1.5),
+                    shell -> shell.tickCount == 0 && shell.getAngerTarget() == null))
+                shell.setAngerTarget(player.getUUID());
+        return result;
     }
 
     @NotNull
