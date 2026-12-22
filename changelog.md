@@ -28,7 +28,7 @@
   - Crafted from 4 candy canes 
 - Added snowy textures to shroomgrass blocks and grassy stones
 - Changed plastic buckets to be dyeable
-- Changed koopas and goombas to spawn during the day.
+- Changed koopas, goombas, and pokeys to spawn during the day.
   - Block light still prevents spawning
 - Nerfed Hefty & Mega Goomba movement speeds
 - Nerfed goombas & koopas to only attack on collision, so stomping is easier

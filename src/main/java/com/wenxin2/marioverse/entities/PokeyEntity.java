@@ -74,6 +74,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -496,8 +498,13 @@ public class PokeyEntity extends Monster implements GeoEntity, NeutralMob, IShea
     public static boolean checkPokeySpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor,
                                                 MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(spawnType) || isDarkEnoughToSpawn(levelAccessor, pos, random))
+                && (MobSpawnType.ignoresLightRequirements(spawnType) || levelAccessor.getBrightness(LightLayer.BLOCK, pos) == 0)
                 && checkMobSpawnRules(entityType, levelAccessor, spawnType, pos, random);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     @NotNull
