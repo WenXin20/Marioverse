@@ -54,6 +54,8 @@
 - Fixed goombas freezing midair when sitting or sleeping
 - Fixed red shells targeting your own shells
 - Fixed dry bones shells not using its own instakill tag
+- Fixed mobs frozen underwater continuing to float above water
+- Fixed mobs that instantly break free from ice cubes not doing so in water
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

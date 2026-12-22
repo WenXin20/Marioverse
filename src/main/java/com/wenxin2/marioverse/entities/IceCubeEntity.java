@@ -36,6 +36,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -224,7 +225,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         if (!this.leftOwner)
             this.leftOwner = this.checkLeftOwner();
 
-        if (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005) {
+        if ((this.isInWaterOrBubble() && this.isBrieflyFrozen()) || (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005)) {
             if (this.getEntityFrozenDuration() > 0)
                 this.setEntityFrozenDuration(this.getEntityFrozenDuration() - 1);
         }
@@ -235,8 +236,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         if (world.isClientSide)
             this.spawnThawDrips();
 
-        if (!this.onGround() && this.getTicksInAir() > 0)
-            this.setTicksInAir(this.getTicksInAir() - 1);
+        if (this.getTicksInAir() > 0) {
+            if (this.isInWaterOrBubble())
+                this.setTicksInAir(0);
+            else if (!this.onGround())
+                this.setTicksInAir(this.getTicksInAir() - 1);
+        }
 
         if (this.getDeltaMovement().horizontalDistance() > 0.1 || movement.horizontalDistance() > 0.1)
             this.spawnSnowParticles();
@@ -1411,5 +1416,18 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         double y = Mth.lerp(this.random.nextDouble(), box.minY, box.maxY);
 
         this.level().addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0, 0.0, 0.0);
+    }
+
+    private boolean isBrieflyFrozen() {
+        CompoundTag tag = this.getFrozenEntityData();
+        EntityType<?> frozenType = null;
+
+        if (tag != null && tag.contains("id"))
+            frozenType = EntityType.byString(tag.getString("id")).orElse(null);
+        else if (this.getFirstPassenger() != null)
+            frozenType = this.getFirstPassenger().getType();
+
+        return frozenType != null && (frozenType.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
+                || frozenType.is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY));
     }
 }
