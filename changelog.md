@@ -1,4 +1,5 @@
 ## Update 1.13.0
+- Added Xaero's Minimap compat for map icons
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
 - Added the scarf
   - Worn in the curios necklace slot or in the chestplate slot
@@ -27,7 +28,6 @@
 - Added the Candy Cane Block
   - Crafted from 4 candy canes 
 - Added snowy textures to shroomgrass blocks and grassy stones
-- Added Xaero Minimap compat for map icons
 - Changed plastic buckets to be dyeable
 - Changed koopas, goombas, and pokeys to spawn during the day.
   - Block light still prevents spawning
