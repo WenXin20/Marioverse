@@ -104,10 +104,12 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     public static final RawAnimation SIT = RawAnimation.begin().thenLoop("misc.sit");
     public static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
+    private static final int CONTACT_ATTACK_COOLDOWN = 20;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private boolean isHiding;
     public int hideTicks = -1;
     public int hideAnimationTicks = 0;
+    private int contactAttackCooldown;
     private boolean droppedShellItem;
     @Nullable private UUID stomperUUID;
 
@@ -217,6 +219,9 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public void tick() {
         super.tick();
 
+        if (this.contactAttackCooldown > 0)
+            this.contactAttackCooldown--;
+
         if (this.hideTicks > 0 && this.getDeltaMovement().horizontalDistance() == 0)
             this.hideTicks--;
 
@@ -230,6 +235,17 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
     public void aiStep() {
         if (!this.isHiding())
             super.aiStep();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        this.attackOnContact(entity);
+        super.doPush(entity);
+    }
+
+    @Override
+    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+        return false;
     }
 
     @Override
@@ -672,5 +688,26 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
             for (AttributeModifier modifier : originalAttribute.getModifiers())
                 newAttribute.addPermanentModifier(modifier);
         }
+    }
+
+    protected boolean canAttackOnContact(LivingEntity target) {
+        return target == this.getTarget() || target.getType().is(this.getCanAttackTag());
+    }
+
+    private void attackOnContact(Entity entity) {
+        if (this.level().isClientSide() || this.contactAttackCooldown > 0 || !this.isAlive() || this.isHiding()
+                || this.level().getDifficulty() == Difficulty.PEACEFUL)
+            return;
+
+        if (!(entity instanceof LivingEntity target) || this.isAlliedTo(target) || !this.canAttack(target)
+                || !this.canAttackOnContact(target))
+            return;
+
+        if (target.getBoundingBox().minY > this.getY() + this.getBbHeight() * 0.5D)
+            return;
+
+        this.swing(InteractionHand.MAIN_HAND);
+        this.doHurtTarget(target);
+        this.contactAttackCooldown = CONTACT_ATTACK_COOLDOWN;
     }
 }

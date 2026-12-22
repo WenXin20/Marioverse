@@ -31,7 +31,7 @@
 - Changed koopas and goombas to spawn during the day.
   - Block light still prevents spawning
 - Nerfed Hefty & Mega Goomba movement speeds
-- Nerfed goombas to only bite on collision, so stomping is easier
+- Nerfed goombas & koopas to only attack on collision, so stomping is easier
 - Reworked goomba sitting & sleeping
   - Goombas only rest when idle on the ground, and sleep more often in the dark
   - Sitting goombas may doze off, and sleeping goombas stay asleep until you get close
