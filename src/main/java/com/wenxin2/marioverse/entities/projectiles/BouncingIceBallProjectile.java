@@ -26,7 +26,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -288,23 +287,21 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
 
                 if (player.isAlive()&& entity.getData(DataAttachmentRegistry.FROZEN_DURATION) == 0
                         && entity.getData(DataAttachmentRegistry.FREEZE_IMMUNITY_DURATION) == 0) {
-                    IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), player.level());
-                    iceCube.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-                    if (player.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-                            || player.getType().is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY)) {
-                        iceCube.setEntityFrozenDuration(2);
-                        entity.setData(DataAttachmentRegistry.FROZEN_DURATION, 2);
+                    if (IceCubeEntity.shattersInstantly(player.getType())) {
+                        IceCubeEntity.encase(player, this.getOwner());
                     } else {
+                        IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), player.level());
+                        iceCube.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
                         iceCube.setEntityFrozenDuration(ConfigRegistry.ICE_CUBE_LIFESPAN.get());
                         entity.setData(DataAttachmentRegistry.FROZEN_DURATION, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
+                        if (!player.onGround() && !player.isInWaterOrBubble())
+                            iceCube.setTicksInAir(120);
+                        iceCube.setSize(IceCubeEntity.getPlayerCubeSize(player, 1.0F));
+                        iceCube.setOwner(this.getOwner());
+                        player.level().addFreshEntity(iceCube);
+                        player.startRiding(iceCube, false);
+                        iceCube.playFreezeEffects();
                     }
-                    if (!player.onGround() && !player.isInWaterOrBubble())
-                        iceCube.setTicksInAir(120);
-                    iceCube.setSize(IceCubeEntity.getPlayerCubeSize(player, 1.0F));
-                    iceCube.setOwner(this.getOwner());
-                    player.level().addFreshEntity(iceCube);
-                    player.startRiding(iceCube, false);
-                    iceCube.playFreezeEffects();
                 }
             }
             level.playSound(null, this.blockPosition(), SoundRegistry.ICE_BALL_FROZE_ENEMY.get(),
@@ -336,7 +333,9 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                 else livingEntity.hurt(DamageSourceRegistry.iceBall(entity, this.getOwner()), ConfigRegistry.ICE_BALL_DAMAGE.get().floatValue());
                 livingEntity.extinguishFire();
 
-                if (livingEntity.isAlive() || livingEntity instanceof MiniGoombaEntity
+                if (IceCubeEntity.shattersInstantly(livingEntity.getType())) {
+                    IceCubeEntity.encase(livingEntity, this.getOwner());
+                } else if (livingEntity.isAlive() || livingEntity instanceof MiniGoombaEntity
                         || livingEntity instanceof BasePowerUpEntity || livingEntity instanceof BaseMushroomEntity) {
                     IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), livingEntity.level());
 
@@ -349,11 +348,7 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                         return;
                     }
 
-                    if (livingEntity.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-                            || livingEntity.getType().is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY))
-                        iceCube.setFrozenEntity(livingEntity, 2);
-                    else iceCube.setFrozenEntity(livingEntity, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
-
+                    iceCube.setFrozenEntity(livingEntity, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
                     iceCube.setTicksInAir(120);
                     iceCube.moveToFrozenEntity(livingEntity);
                     iceCube.setOwner(this.getOwner());
@@ -386,12 +381,11 @@ public class BouncingIceBallProjectile extends ThrowableProjectile implements Ge
                 partEntity.extinguishFire();
 
                 PiranhaPlantEntity piranhaPlant = partEntity.getParent();
-                if (piranhaPlant.isAlive()) {
+                if (IceCubeEntity.shattersInstantly(piranhaPlant.getType())) {
+                    IceCubeEntity.encase(piranhaPlant, this.getOwner());
+                } else if (piranhaPlant.isAlive()) {
                     IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), piranhaPlant.level());
-                    if (piranhaPlant.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-                            || piranhaPlant.getType().is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY))
-                        iceCube.setFrozenEntity(piranhaPlant, 2);
-                    else iceCube.setFrozenEntity(piranhaPlant, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
+                    iceCube.setFrozenEntity(piranhaPlant, ConfigRegistry.ICE_CUBE_LIFESPAN.get());
                     iceCube.setTicksInAir(120);
                     iceCube.moveToFrozenEntity(piranhaPlant);
                     iceCube.setOwner(this.getOwner());

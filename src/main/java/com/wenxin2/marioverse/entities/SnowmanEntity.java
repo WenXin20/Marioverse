@@ -173,8 +173,6 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final float HAND_SIDE_OFFSET = 0.6F;
     private static final float TURN_SPEED = 30.0F;
 
-    private static final List<SnowmanExpression> CALM_EXPRESSIONS = List.of(SnowmanExpression.HAPPY, SnowmanExpression.GRIN,
-            SnowmanExpression.SMILE, SnowmanExpression.NEUTRAL);
     private static final float DEFAULT_EXPRESSION_CHANCE = 0.7F;
     private static final float GRIN_CHANCE = 0.25F;
     private static final float SAD_HEALTH_FRACTION = 0.25F;
@@ -182,6 +180,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final double IDLE_SPEED = 0.001;
     private static final int CALM_EXPRESSION_TICKS = 100;
     private static final int IDLE_NEUTRAL_TICKS = 60;
+
+    private static final List<SnowmanExpression> CALM_EXPRESSIONS = List.of(SnowmanExpression.HAPPY, SnowmanExpression.GRIN,
+            SnowmanExpression.SMILE, SnowmanExpression.NEUTRAL);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     @Nullable private RawAnimation currentAnimation;

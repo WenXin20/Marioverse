@@ -56,6 +56,7 @@
 - Fixed dry bones shells not using its own instakill tag
 - Fixed mobs frozen underwater continuing to float above water
 - Fixed mobs that instantly break free from ice cubes not doing so in water
+- Fixed mobs that instantly break free from ice cubes not doing so when held
 - Fixed spawn egg mob variants not working when clicking on water
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)

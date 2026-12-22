@@ -6,6 +6,7 @@ import com.wenxin2.marioverse.registries.AttributesRegistry;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DamageSourceRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
+import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
@@ -89,7 +90,10 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
     private static final EntityDataAccessor<Integer> DATA_HELD_SLOT = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOLDER_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_CRACKS = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_ENCASED_ID = SynchedEntityData.defineId(IceCubeEntity.class, EntityDataSerializers.INT);
     private static final int THAW_WARNING_TICKS = 40;
+    private static final int ENCASED_TICKS = 5;
+    private static final int MAX_ENCASED_SHATTER_PARTICLES = 400;
     private static final float MAX_MINI_CARRY_SIZE = 1.25F;
     private static final float MIN_CRACK_STAGE = 3.0F;
     private static final int MAX_PICKAXE_HITS = 10;
@@ -147,6 +151,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         builder.define(DATA_HELD_SLOT, -1);
         builder.define(DATA_HOLDER_ID, -1);
         builder.define(DATA_CRACKS, 0);
+        builder.define(DATA_ENCASED_ID, -1);
     }
 
     @Override
@@ -208,6 +213,18 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
     @Override
     public void tick() {
+        if (this.isEncasing()) {
+            this.tickEncasing();
+            return;
+        }
+
+        if (!this.level().isClientSide && this.tickCount >= ENCASED_TICKS && this.containsInstantShatterEntity()) {
+            if (this.isHeld())
+                this.releaseHold();
+            this.shatterIceCube(this, false, false, false);
+            return;
+        }
+
         if (this.isHeld()) {
             super.tick();
             this.tickHolding();
@@ -225,7 +242,7 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         if (!this.leftOwner)
             this.leftOwner = this.checkLeftOwner();
 
-        if ((this.isInWaterOrBubble() && this.isBrieflyFrozen()) || (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005)) {
+        if (this.onGround() && this.getDeltaMovement().horizontalDistance() <= 0.005) {
             if (this.getEntityFrozenDuration() > 0)
                 this.setEntityFrozenDuration(this.getEntityFrozenDuration() - 1);
         }
@@ -329,6 +346,8 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
         if (this.level().isClientSide || this.isRemoved()) {
             return true;
+        } else if (this.isEncasing() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
         } else if (this.isInvulnerableTo(source) || (this.isHeld() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))) {
             return false;
         } else if (source.getDirectEntity() instanceof BouncingIceBallProjectile && this.getType().is(TagRegistry.ICE_BALL_IMMUNE)) {
@@ -383,12 +402,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
     @Override
     public boolean canBeCollidedWith() {
-        return !this.isHeld();
+        return !this.isHeld() && !this.isEncasing();
     }
 
     @Override
     public boolean isPushable() {
-        return !this.isHeld();
+        return !this.isHeld() && !this.isEncasing();
     }
 
     @Override
@@ -511,7 +530,12 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
 
     @Override
     public boolean isPickable() {
-        return !this.isHeld();
+        return !this.isHeld() && !this.isEncasing();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !this.isEncasing() && super.shouldBeSaved();
     }
 
     @Override
@@ -707,6 +731,11 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
                                boolean useWaterParticles) {
         if (this.level().isClientSide)
             return;
+
+        if (this.isEncasing()) {
+            this.breakEncasement();
+            return;
+        }
 
         float pitch = 0.9F + this.level().random.nextFloat() * 0.2F;
 
@@ -1418,16 +1447,74 @@ public class IceCubeEntity extends Mob implements GeoEntity, HoldableEntity, Tra
         this.level().addParticle(ParticleTypes.DRIPPING_WATER, x, y, z, 0.0, 0.0, 0.0);
     }
 
-    private boolean isBrieflyFrozen() {
+    public static boolean shattersInstantly(EntityType<?> type) {
+        return type.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || type.is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY);
+    }
+
+    private boolean containsInstantShatterEntity() {
         CompoundTag tag = this.getFrozenEntityData();
-        EntityType<?> frozenType = null;
 
-        if (tag != null && tag.contains("id"))
-            frozenType = EntityType.byString(tag.getString("id")).orElse(null);
-        else if (this.getFirstPassenger() != null)
-            frozenType = this.getFirstPassenger().getType();
+        if (tag == null || !tag.contains("id"))
+            return false;
+        return EntityType.byString(tag.getString("id")).map(IceCubeEntity::shattersInstantly).orElse(false);
+    }
 
-        return frozenType != null && (frozenType.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-                || frozenType.is(TagRegistry.ICE_CUBE_SHATTERS_INSTANTLY));
+    public static void encase(LivingEntity entity, @Nullable Entity owner) {
+        if (!entity.isAlive() || entity.getData(DataAttachmentRegistry.FROZEN_DURATION) > 0)
+            return;
+
+        IceCubeEntity iceCube = new IceCubeEntity(EntityRegistry.ICE_CUBE.get(), entity.level());
+        iceCube.entityData.set(DATA_ENCASED_ID, entity.getId());
+        iceCube.setSize(IceCubeEntity.getMobCubeSize(entity.getBbWidth(), entity.getBbHeight()));
+        iceCube.setEntityFrozenDuration(ENCASED_TICKS);
+        iceCube.setOwner(owner);
+        iceCube.moveToFrozenEntity(entity);
+        entity.setData(DataAttachmentRegistry.FROZEN_DURATION, ENCASED_TICKS);
+        entity.level().addFreshEntity(iceCube);
+        iceCube.playFreezeEffects();
+    }
+
+    public boolean isEncasing() {
+        return this.entityData.get(DATA_ENCASED_ID) != -1;
+    }
+
+    private void tickEncasing() {
+        int duration = this.getEntityFrozenDuration();
+
+        this.updateSize();
+
+        if (duration > 0)
+            this.setEntityFrozenDuration(duration - 1);
+
+        if (this.level().isClientSide)
+            this.spawnThawDrips();
+        else if (duration <= 1)
+            this.breakEncasement();
+    }
+
+    private void breakEncasement() {
+        if (this.isRemoved() || !(this.level() instanceof ServerLevel serverLevel))
+            return;
+
+        Entity entity = serverLevel.getEntity(this.entityData.get(DATA_ENCASED_ID));
+        Entity owner = this.getOwner();
+        float width = this.getBbWidth() * CUBE_PADDING;
+        float height = this.getBbHeight() * CUBE_PADDING;
+        float pitch = 0.9F + this.random.nextFloat() * 0.2F;
+        int particleCount = Mth.clamp((int) (width * height * 12.0F), 10, MAX_ENCASED_SHATTER_PARTICLES);
+
+        for (int i = 0; i < particleCount; i++) {
+            ServerParticleUtils.spawnEntityBreakParticles(ParticleRegistry.ICE_CUBE_SHATTER.get(), serverLevel, this, height, width);
+        }
+
+        if (entity != null) {
+            entity.setData(DataAttachmentRegistry.FROZEN_DURATION, 0);
+
+            if (entity.canFreeze() && entity != owner && (owner == null || !entity.isAlliedTo(owner)))
+                entity.setTicksFrozen(ConfigRegistry.ICE_CUBE_FREEZE_DURATION.get());
+        }
+
+        serverLevel.playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.AMBIENT, 1.0F, pitch);
+        this.discard();
     }
 }
