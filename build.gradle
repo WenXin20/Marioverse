@@ -17,6 +17,15 @@ base {
     archivesName = mod_id
 }
 
+tasks.named('jar') {
+    archiveClassifier = 'slim'
+    destinationDirectory = layout.buildDirectory.dir('slim')
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = ''
+}
+
 repositories {
     maven {
         url "https://cursemaven.com"
