@@ -703,6 +703,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
         tag(TagRegistry.ICE_BALL_CAN_INSTAKILL);
 
         tag(TagRegistry.ICE_BALL_IMMUNE)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .add(EntityRegistry.BOO.get())
                 .add(EntityRegistry.ICE_CUBE.get())
                 .add(EntityRegistry.ICE_FLOWER.get())
