@@ -1,5 +1,5 @@
 ## Update 1.13.0
-- Added Xaero's Minimap compat for map icons
+- Added Xaero's Minimap compat for mob map icons
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
 - Added the scarf
   - Worn in the curios necklace slot or in the chestplate slot
