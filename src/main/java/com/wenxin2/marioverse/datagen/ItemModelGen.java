@@ -360,6 +360,17 @@ public class ItemModelGen extends ItemModelProvider {
         this.getBuilder("qwilfish_spawn_egg").parent(new ModelFile.UncheckedModelFile("item/generated"))
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "item/qwilfish_spawn_egg"));
 
+        this.basicItem(ItemRegistry.TOAD_SPAWN_EGG.asItem()).override()
+                .model(new ModelFile.UncheckedModelFile(modLoc("item/toadette_spawn_egg")))
+                .predicate(modLoc("variant"), 1.0F).end().override()
+                .model(new ModelFile.UncheckedModelFile(modLoc("item/toadsworth_spawn_egg")))
+                .predicate(modLoc("variant"), 2.0F).end();
+        this.getBuilder("toadette_spawn_egg")
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", modLoc("item/toadette_spawn_egg"));
+        this.getBuilder("toadsworth_spawn_egg")
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", modLoc("item/toadsworth_spawn_egg"));
 
         this.basicTwoLayerItem(ItemRegistry.HAT.asItem()).override()
                 .model(new ModelFile.UncheckedModelFile(modLoc("item/fire_hat")))

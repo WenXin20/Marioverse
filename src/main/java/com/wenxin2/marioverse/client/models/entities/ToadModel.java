@@ -2,6 +2,7 @@ package com.wenxin2.marioverse.client.models.entities;
 
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.entities.ToadEntity;
+import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -25,12 +26,20 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     @Override
     public ResourceLocation getModelResource(ToadEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "geo/entity/toad/toad.geo.json");
+        String model = animatable.isSpecialVariant() ? animatable.getToadVariant() : "toad";
+
+        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "geo/entity/toad/" + model + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(ToadEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/entity/toad/red_toad.png");
+        String variant = animatable.getToadVariant();
+
+        if (variant.equals(ToadVariants.NORMAL))
+            variant = ToadVariants.RED;
+
+        String texture = animatable.isSpecialVariant() ? variant : variant + "_toad";
+        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/entity/toad/" + texture + ".png");
     }
 
     @Override

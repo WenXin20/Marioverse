@@ -1,3 +1,8 @@
+## Update 1.14.0
+- Added Toad
+
+Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
+
 ## Update 1.13.0
 - Added Xaero's Minimap compat for mob map icons
 - Added windy flag compat for Confluence, Create Tailwind, Windy, & Living Wind
@@ -58,8 +63,6 @@
 - Fixed mobs that instantly break free from ice cubes not doing so in water
 - Fixed mobs that instantly break free from ice cubes not doing so when held
 - Fixed spawn egg mob variants not working when clicking on water
-
-Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
 ## Update 1.12.3
 - Changed water spouts to face any direction

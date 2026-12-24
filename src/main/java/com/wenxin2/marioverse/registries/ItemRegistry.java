@@ -194,6 +194,7 @@ public class ItemRegistry {
     public static final DeferredItem<Item> SUPER_STAR_SPAWN_EGG;
     public static final DeferredItem<Item> TALL_SNOWMAN;
     public static final DeferredItem<Item> TALL_SNOWMAN_SPAWN_EGG;
+    public static final DeferredItem<Item> TOAD_SPAWN_EGG;
     public static final DeferredItem<Item> WALUIGI_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARIO_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final DeferredItem<Item> WARM_CHEEP_CHEEP;
@@ -630,6 +631,9 @@ public class ItemRegistry {
         SPLUNKIN_SPAWN_EGG = registerItem("splunkin_spawn_egg",
                 () -> new DeferredSpawnEggItem(EntityRegistry.SPLUNKIN, 0xFFFFFF, 0xFFFFFF,
                         new Item.Properties()));
+        TOAD_SPAWN_EGG = registerItem("toad_spawn_egg",
+                () -> new BetterSpawnEggItem(EntityRegistry.TOAD, 0xFFFFFF, 0xFFFFFF,
+                        new Item.Properties().component(DataComponentRegistry.VARIANT, "normal")));
     }
 
     public static <T extends Item> DeferredItem<T> registerItem(String name, Supplier<T> item) {

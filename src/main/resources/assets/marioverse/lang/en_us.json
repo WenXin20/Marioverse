@@ -1596,6 +1596,8 @@
   "entity.marioverse.spiny_cheep_cheep": "Spiny Cheep Cheep",
   "entity.marioverse.splunkin": "Splunkin",
   "entity.marioverse.toad": "Toad",
+  "entity.marioverse.toad.toadette": "Toadette",
+  "entity.marioverse.toad.toadsworth": "Toadsworth",
 
   "item.marioverse.boo_spawn_egg": "Boo Spawn Egg",
   "item.marioverse.cheep_cheep_spawn_egg": "Cheep Cheep Spawn Egg",
@@ -1637,6 +1639,10 @@
   "item.marioverse.super_mushroom_spawn_egg": "Super Mushroom Spawn Egg",
   "item.marioverse.super_star_spawn_egg": "Super Star Spawn Egg",
   "item.marioverse.tall_snowman_spawn_egg": "Tall Snowman Spawn Egg",
+  "item.marioverse.toad_spawn_egg": "Toad Spawn Egg",
+  "item.marioverse.toad_spawn_egg.normal": "Toad Spawn Egg",
+  "item.marioverse.toad_spawn_egg.toadette": "Toadette Spawn Egg",
+  "item.marioverse.toad_spawn_egg.toadsworth": "Toadsworth Spawn Egg",
 
   "item.marioverse.bowser_banner_pattern": "Banner Pattern",
   "item.marioverse.bowser_banner_pattern.desc": "§cKing Bowser",

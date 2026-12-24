@@ -34,6 +34,7 @@ import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.entities.variants.PorcupufferVariants;
+import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.integration.fast_paintings_compat.FastPaintingsProvider;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
 import com.wenxin2.marioverse.items.ArrowSignItem;
@@ -271,6 +272,10 @@ public class ClientEventHandlers {
                     ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "snowy"),
                     (stack, level, entity, seed) -> snowyHedgeSnowless(stack));
 
+            ItemProperties.register(ItemRegistry.TOAD_SPAWN_EGG.get(),
+                    ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "variant"),
+                    (stack, level, entity, seed) -> toadVariant(stack));
+
             ItemProperties.register(ItemRegistry.HAT.get(),
                     ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "power_up_type"),
                     (stack, level, entity, seed) -> powerUpType(stack));
@@ -420,6 +425,18 @@ public class ClientEventHandlers {
             return 1.0F;
         if (variant.equals(PorcupufferVariants.QWILFISH) ||
                 (name != null && name.getString().equalsIgnoreCase("qwilfish")))
+            return 2.0F;
+        return 0.0F;
+    }
+
+    private static float toadVariant(ItemStack stack) {
+        String variant = stack.get(DataComponentRegistry.VARIANT.get());
+
+        if (variant == null)
+            return 0.0F;
+        if (variant.equals(ToadVariants.TOADETTE))
+            return 1.0F;
+        if (variant.equals(ToadVariants.TOADSWORTH))
             return 2.0F;
         return 0.0F;
     }

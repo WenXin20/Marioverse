@@ -6,6 +6,7 @@ import com.wenxin2.marioverse.blocks.states.ArrowDirection;
 import com.wenxin2.marioverse.entities.variants.CheepCheepVariants;
 import com.wenxin2.marioverse.entities.variants.PiranhaPlantVariants;
 import com.wenxin2.marioverse.entities.variants.PorcupufferVariants;
+import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.event_handlers.RegistryEventHandlers;
 import com.wenxin2.marioverse.items.PlasticBucketItem;
 import com.wenxin2.marioverse.registries.BlockRegistry;
@@ -227,6 +228,9 @@ public class MarioverseCreativeTabs {
             add(event, ItemRegistry.SNOW_POKEY_SPAWN_EGG);
             add(event, ItemRegistry.SNOWMAN_SPAWN_EGG);
             add(event, ItemRegistry.TALL_SNOWMAN_SPAWN_EGG);
+            add(event, ItemRegistry.TOAD_SPAWN_EGG);
+            add(event, ItemRegistry.TOAD_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), ToadVariants.TOADETTE);
+            add(event, ItemRegistry.TOAD_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), ToadVariants.TOADSWORTH);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.TROPICAL);
             add(event, ItemRegistry.PIRANHA_PLANT_SPAWN_EGG, DataComponentRegistry.VARIANT.get(), PiranhaPlantVariants.CAVE);
@@ -1842,6 +1846,10 @@ public class MarioverseCreativeTabs {
                 ItemStack deepCavePiranhaPlant = variant(ItemRegistry.PIRANHA_PLANT_SPAWN_EGG.get(), PiranhaPlantVariants.DEEP_CAVE);
                 ItemStack tropicalPiranhaPlant = variant(ItemRegistry.PIRANHA_PLANT_SPAWN_EGG.get(), PiranhaPlantVariants.TROPICAL);
 
+                ItemStack toad = new ItemStack(ItemRegistry.TOAD_SPAWN_EGG.get());
+                ItemStack toadette = variant(ItemRegistry.TOAD_SPAWN_EGG.get(), ToadVariants.TOADETTE);
+                ItemStack toadsworth = variant(ItemRegistry.TOAD_SPAWN_EGG.get(), ToadVariants.TOADSWORTH);
+
                 addAfter(event, Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, ItemRegistry.SUPER_MUSHROOM_SPAWN_EGG);
                 addAfter(event, ItemRegistry.SUPER_MUSHROOM_SPAWN_EGG, ItemRegistry.DASH_MUSHROOM_SPAWN_EGG);
                 addAfter(event, ItemRegistry.DASH_MUSHROOM_SPAWN_EGG, ItemRegistry.ONE_UP_MUSHROOM_SPAWN_EGG);
@@ -1850,7 +1858,11 @@ public class MarioverseCreativeTabs {
                 addAfter(event, ItemRegistry.MEGA_MUSHROOM_SPAWN_EGG, ItemRegistry.FIRE_FLOWER_SPAWN_EGG);
                 addAfter(event, ItemRegistry.FIRE_FLOWER_SPAWN_EGG, ItemRegistry.ICE_FLOWER_SPAWN_EGG);
                 addAfter(event, ItemRegistry.ICE_FLOWER_SPAWN_EGG, ItemRegistry.SUPER_STAR_SPAWN_EGG);
-                addAfter(event, ItemRegistry.SUPER_STAR_SPAWN_EGG, ItemRegistry.MINI_GOOMBA_SPAWN_EGG);
+                addAfter(event, ItemRegistry.SUPER_STAR_SPAWN_EGG, toad);
+
+                addAfter(event, toad, toadette);
+                addAfter(event, toadette, toadsworth);
+                addAfter(event, toadsworth, ItemRegistry.MINI_GOOMBA_SPAWN_EGG);
                 addAfter(event, ItemRegistry.MINI_GOOMBA_SPAWN_EGG, goomba);
                 addAfter(event, goomba, goombella);
                 addAfter(event, goombella, ItemRegistry.HEFTY_GOOMBA_SPAWN_EGG);

@@ -3,6 +3,8 @@ package com.wenxin2.marioverse.items;
 import com.wenxin2.marioverse.entities.CheepCheepEntity;
 import com.wenxin2.marioverse.entities.PiranhaPlantEntity;
 import com.wenxin2.marioverse.entities.PorcupufferEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
+import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import java.util.List;
 import java.util.function.Supplier;
@@ -190,6 +192,8 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
             piranhaPlant.setVariant(variant);
         else if (entity instanceof PorcupufferEntity porcupuffer)
             porcupuffer.setVariant(variant);
+        else if (entity instanceof ToadEntity toad && !variant.equals(ToadVariants.NORMAL))
+            toad.setToadVariant(variant);
     }
 
     public static void applySpawnerVariant(ItemStack stack, Level world, BlockPos pos) {
