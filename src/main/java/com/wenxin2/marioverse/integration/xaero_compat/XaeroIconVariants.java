@@ -1,7 +1,9 @@
 package com.wenxin2.marioverse.integration.xaero_compat;
 
 import com.wenxin2.marioverse.entities.SnowmanEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
@@ -11,5 +13,11 @@ public class XaeroIconVariants {
 
     public static Object getSnowmanVariant(ResourceLocation texture, EntityRenderer<?> renderer, Entity entity) {
         return entity instanceof SnowmanEntity snowman && snowman.getOwnerUUID() == null ? WILD : TAMED;
+    }
+
+    public static Object getToadVariant(ResourceLocation texture, EntityRenderer<?> renderer, Entity entity) {
+        if (!(entity instanceof ToadEntity toad) || !toad.showsProfession())
+            return String.valueOf(texture);
+        return texture + "/" + BuiltInRegistries.VILLAGER_PROFESSION.getKey(toad.getVillagerData().getProfession());
     }
 }

@@ -10,6 +10,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.client.renderers.entities.layers.ToadProfessionLayer;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -33,6 +35,7 @@ import software.bernie.geckolib.cache.texture.AutoGlowingTexture;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.RenderUtil;
 import xaero.hud.minimap.radar.icon.creator.RadarIconCreator;
 import xaero.hud.minimap.radar.icon.definition.form.model.RadarIconModelForm;
@@ -80,6 +83,14 @@ public class GeoIconRenderer {
         GeoIconRenderer.drawIcon(guiGraphics, icon, scale, config.offsetX, config.offsetY, texture);
         if (glowTexture != null)
             GeoIconRenderer.drawIcon(guiGraphics, icon, scale, config.offsetX, config.offsetY, glowTexture);
+
+        if (animatable instanceof ToadEntity toad && toad.showsProfession()) {
+            for (GeoRenderLayer<T> layer : renderer.getRenderLayers()) {
+                if ((Object) layer instanceof ToadProfessionLayer professionLayer)
+                    professionLayer.getProfessionTexture(toad.getVillagerData().getProfession()).ifPresent(professionTexture ->
+                            GeoIconRenderer.drawIcon(guiGraphics, icon, scale, config.offsetX, config.offsetY, professionTexture));
+            }
+        }
         return true;
     }
 
