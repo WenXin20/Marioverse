@@ -1,0 +1,86 @@
+package com.wenxin2.marioverse.entities.ai;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.util.Pair;
+import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
+import com.wenxin2.marioverse.registries.EntityRegistry;
+import com.wenxin2.marioverse.registries.SensorRegistry;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.DoNothing;
+import net.minecraft.world.entity.ai.behavior.GateBehavior;
+import net.minecraft.world.entity.ai.behavior.InteractWith;
+import net.minecraft.world.entity.ai.behavior.RunOne;
+import net.minecraft.world.entity.ai.behavior.SetEntityLookTarget;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.schedule.Activity;
+
+public class ToadGoalPackages {
+    private static final float SPEED = 0.5F;
+    private static final int INTERACT_RANGE = 8;
+
+    public static void addGoals(Brain<Villager> brain, boolean isBaby) {
+        GreetPlayer greetPlayer = new GreetPlayer();
+
+        if (isBaby) {
+            brain.addActivity(Activity.PLAY, ImmutableList.of(
+                    Pair.of(1, greetPlayer),
+                    Pair.of(4, ToadGoalPackages.visitToads()),
+                    Pair.of(5, ToadGoalPackages.lookAtToads())));
+        } else {
+            brain.addActivityWithConditions(Activity.WORK, ImmutableList.of(
+                            Pair.of(1, greetPlayer),
+                            Pair.of(5, ToadGoalPackages.lookAtToads())),
+                    ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)));
+        }
+
+        brain.addActivityWithConditions(Activity.MEET, ToadGoalPackages.getSocialPackage(greetPlayer),
+                ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT)));
+        brain.addActivity(Activity.IDLE, ToadGoalPackages.getSocialPackage(greetPlayer));
+    }
+
+    public static ImmutableList<SensorType<? extends Sensor<? super Villager>>> getSensors() {
+        ImmutableList.Builder<SensorType<? extends Sensor<? super Villager>>> sensors = ImmutableList.builder();
+
+        for (SensorType<? extends Sensor<? super Villager>> sensor : Villager.SENSOR_TYPES) {
+            if (sensor == SensorType.VILLAGER_BABIES)
+                sensors.add(SensorRegistry.TOAD_BABIES.get());
+            else if (sensor == SensorType.VILLAGER_HOSTILES)
+                sensors.add(SensorRegistry.TOAD_HOSTILES.get());
+            else sensors.add(sensor);
+        }
+        return sensors.build();
+    }
+
+    private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> getSocialPackage(GreetPlayer greetPlayer) {
+        return ImmutableList.of(
+                Pair.of(1, greetPlayer),
+                Pair.of(1, ToadGoalPackages.visitToads()),
+                Pair.of(3, new GateBehavior<>(
+                        ImmutableMap.of(),
+                        ImmutableSet.of(MemoryModuleType.INTERACTION_TARGET),
+                        GateBehavior.OrderPolicy.ORDERED,
+                        GateBehavior.RunningPolicy.RUN_ONE,
+                        ImmutableList.of(Pair.of(new TradeWithToad(), 1)))),
+                Pair.of(5, ToadGoalPackages.lookAtToads()));
+    }
+
+    private static RunOne<Villager> visitToads() {
+        return new RunOne<>(ImmutableList.of(
+                Pair.of(InteractWith.of(EntityRegistry.TOAD.get(), INTERACT_RANGE, MemoryModuleType.INTERACTION_TARGET, SPEED, 2), 1),
+                Pair.of(new DoNothing(100, 200), 2)));
+    }
+
+    private static RunOne<Villager> lookAtToads() {
+        return new RunOne<>(ImmutableList.of(
+                Pair.of(SetEntityLookTarget.create(EntityRegistry.TOAD.get(), INTERACT_RANGE), 1),
+                Pair.of(new DoNothing(30, 60), 2)));
+    }
+}

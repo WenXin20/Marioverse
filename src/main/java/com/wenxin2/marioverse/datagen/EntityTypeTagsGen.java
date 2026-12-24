@@ -1044,6 +1044,14 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
                 .add(EntityRegistry.PORCUPUFFER.get());
 
+        tag(TagRegistry.TOAD_AVOIDS)
+                .addTag(TagRegistry.GOOMBA_ENTITIES)
+                .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
+                .addTag(TagRegistry.POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
+                .add(EntityRegistry.BOO.get())
+                .add(EntityRegistry.DRY_BONES.get());
+
         tag(TagRegistry.TRAVELS_HEAD_FIRST_IN_PIPES)
                 .add(EntityRegistry.FIRE_GOOMBA.get())
                 .add(EntityRegistry.GOOMBA.get())

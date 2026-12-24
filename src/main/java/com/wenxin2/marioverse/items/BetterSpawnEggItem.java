@@ -7,6 +7,7 @@ import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class BetterSpawnEggItem extends DeferredSpawnEggItem {
     int tooltipLineAmt = 0;
@@ -114,11 +116,10 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
                 EntityType<?> entityType = this.getType(stack);
                 BlockPos spawnPos = pos.relative(context.getClickedFace());
 
-                Entity entity = entityType.spawn((ServerLevel) world, stack, context.getPlayer(), spawnPos, MobSpawnType.SPAWN_EGG, true,
-                        direction == Direction.UP);
-                if (entity != null) {
-                    BetterSpawnEggItem.applyVariant(stack, entity);
+                Entity entity = BetterSpawnEggItem.spawnWithVariant(entityType, (ServerLevel) world, stack, context.getPlayer(),
+                        spawnPos, MobSpawnType.SPAWN_EGG, true, direction == Direction.UP);
 
+                if (entity != null) {
                     if (entity instanceof PiranhaPlantEntity piranhaPlant)
                         piranhaPlant.attachToClickedFace(pos, direction);
 
@@ -148,11 +149,11 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
         if (!world.mayInteract(player, pos) || !player.mayUseItemAt(pos, hitResult.getDirection(), stack))
             return InteractionResultHolder.fail(stack);
 
-        Entity entity = this.getType(stack).spawn(serverLevel, stack, player, pos, MobSpawnType.SPAWN_EGG, false, false);
+        Entity entity = BetterSpawnEggItem.spawnWithVariant(this.getType(stack), serverLevel, stack, player, pos,
+                MobSpawnType.SPAWN_EGG, false, false);
         if (entity == null)
             return InteractionResultHolder.pass(stack);
 
-        BetterSpawnEggItem.applyVariant(stack, entity);
         stack.consume(1, player);
         player.awardStat(Stats.ITEM_USED.get(this));
         world.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
@@ -165,10 +166,8 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
             Direction face = source.state().getValue(DispenserBlock.FACING);
 
             try {
-                Entity entity = this.getType(stack).spawn(source.level(), stack, null, source.pos().relative(face),
+                BetterSpawnEggItem.spawnWithVariant(this.getType(stack), source.level(), stack, null, source.pos().relative(face),
                         MobSpawnType.DISPENSER, face != Direction.UP, false);
-                if (entity != null)
-                    BetterSpawnEggItem.applyVariant(stack, entity);
             } catch (Exception exception) {
                 DispenseItemBehavior.LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.pos(), exception);
                 return ItemStack.EMPTY;
@@ -219,5 +218,15 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
 
         blockEntity.loadWithComponents(tag, world.registryAccess());
         blockEntity.setChanged();
+    }
+
+    @Nullable
+    private static <T extends Entity> T spawnWithVariant(EntityType<T> entityType, ServerLevel world, ItemStack stack,
+                                                         @Nullable Player player, BlockPos pos, MobSpawnType spawnType,
+                                                         boolean offsetY, boolean offsetExtra) {
+        Consumer<T> stackConfig = EntityType.createDefaultStackConfig(world, stack, player);
+
+        return entityType.spawn(world, stackConfig.andThen(entity -> BetterSpawnEggItem.applyVariant(stack, entity)), pos,
+                spawnType, offsetY, offsetExtra);
     }
 }

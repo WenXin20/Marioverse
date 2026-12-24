@@ -1,5 +1,7 @@
 package com.wenxin2.marioverse.entities;
 
+import com.mojang.serialization.Dynamic;
+import com.wenxin2.marioverse.entities.ai.ToadGoalPackages;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +46,31 @@ public class ToadEntity extends Villager implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
+    }
+
+    @Override
+    protected Brain.Provider<Villager> brainProvider() {
+        return Brain.provider(Villager.MEMORY_TYPES, ToadGoalPackages.getSensors());
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        Brain<Villager> brain = (Brain<Villager>) super.makeBrain(dynamic);
+
+        ToadGoalPackages.addGoals(brain, this.isBaby());
+        return brain;
+    }
+
+    @Override
+    public void refreshBrain(ServerLevel world) {
+        super.refreshBrain(world);
+        ToadGoalPackages.addGoals(this.getBrain(), this.isBaby());
+    }
+
+    @Override
+    public boolean canBreed() {
+        return false;
     }
 
     @Override

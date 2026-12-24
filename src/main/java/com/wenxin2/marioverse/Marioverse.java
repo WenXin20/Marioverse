@@ -26,6 +26,7 @@ import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.PlacedFeatureRegistry;
 import com.wenxin2.marioverse.registries.PowerUpTypeRegistry;
 import com.wenxin2.marioverse.registries.RecipeSerializerRegistry;
+import com.wenxin2.marioverse.registries.SensorRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import com.wenxin2.marioverse.registries.TreeRegistry;
@@ -41,6 +42,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -93,6 +95,7 @@ public class Marioverse {
     public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, Marioverse.MOD_ID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Marioverse.MOD_ID);
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, Marioverse.MOD_ID);
+    public static final DeferredRegister<SensorType<?>> SENSORS = DeferredRegister.create(Registries.SENSOR_TYPE, Marioverse.MOD_ID);
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Marioverse.MOD_ID);
 
     public static final ResourceKey<Registry<PowerUpType>> POWER_UP_REGISTRY_KEY =
@@ -125,6 +128,7 @@ public class Marioverse {
         RECIPE_TYPES.register(bus);
         SOUNDS.register(bus);
         GLOBAL_LOOT_MODIFIERS.register(bus);
+        SENSORS.register(bus);
         POWER_UP_TYPES.register(bus);
         MarioverseCreativeTabs.TABS.register(bus);
 
@@ -145,6 +149,7 @@ public class Marioverse {
         ParticleRegistry.init();
         PlacedFeatureRegistry.init();
         RecipeSerializerRegistry.init();
+        SensorRegistry.init();
         SoundRegistry.init();
 
         Marioverse.everyCompatModule();
