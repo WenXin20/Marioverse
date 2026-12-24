@@ -31,6 +31,7 @@ import com.wenxin2.marioverse.entities.SnowmanEntity;
 import com.wenxin2.marioverse.entities.SnowmanLargeBodyEntity;
 import com.wenxin2.marioverse.entities.SpinyCheepCheepEntity;
 import com.wenxin2.marioverse.entities.SplunkinEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.WoodTypeBoat;
 import com.wenxin2.marioverse.entities.WoodTypeChestBoat;
 import com.wenxin2.marioverse.entities.power_ups.DashMushroomEntity;
@@ -110,6 +111,7 @@ public class EntityRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<SplunkinEntity>> SPLUNKIN;
     public static final DeferredHolder<EntityType<?>, EntityType<SuperMushroomEntity>> SUPER_MUSHROOM;
     public static final DeferredHolder<EntityType<?>, EntityType<SuperStarEntity>> SUPER_STAR;
+    public static final DeferredHolder<EntityType<?>, EntityType<ToadEntity>> TOAD;
 
     static {
         BOUNCING_FIREBALL = Marioverse.ENTITIES.register("bouncing_fireball",
@@ -267,6 +269,9 @@ public class EntityRegistry {
         SPLUNKIN = Marioverse.ENTITIES.register("splunkin",
                 () -> EntityType.Builder.of(SplunkinEntity::new, MobCategory.MONSTER)
                         .sized(0.875F, 0.875F).ridingOffset(0.075F).build("splunkin"));
+        TOAD = Marioverse.ENTITIES.register("toad",
+                () -> EntityType.Builder.of(ToadEntity::new, MobCategory.MISC)
+                        .sized(0.6F, 1.7F).eyeHeight(0.8F).clientTrackingRange(10).build("toad"));
 
         MUSHROOT_BOAT = Marioverse.ENTITIES.register("mushroot_boat",
                 () -> EntityType.Builder.<WoodTypeBoat>of((type, level)
@@ -548,6 +553,8 @@ public class EntityRegistry {
                 .add(Attributes.ATTACK_SPEED, 1.2F)
                 .add(Attributes.MAX_HEALTH, 8)
                 .add(Attributes.MOVEMENT_SPEED, 0.6F).build());
+
+        event.put(EntityRegistry.TOAD.get(), ToadEntity.createAttributes().build());
     }
 
     public static void init() {

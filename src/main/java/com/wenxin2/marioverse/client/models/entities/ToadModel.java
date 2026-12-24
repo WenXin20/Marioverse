@@ -1,0 +1,65 @@
+package com.wenxin2.marioverse.client.models.entities;
+
+import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.ToadEntity;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
+
+public class ToadModel extends GeoModel<ToadEntity> {
+    private static final String[] HIDDEN_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm",
+            "happy", "grin", "shocked", "scared", "curious", "sad", "angry"};
+
+    public ToadModel() {
+        super();
+    }
+
+    @Override
+    public RenderType getRenderType(ToadEntity animatable, ResourceLocation texture) {
+        return RenderType.entityCutoutNoCull(texture);
+    }
+
+    @Override
+    public ResourceLocation getModelResource(ToadEntity animatable) {
+        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "geo/entity/toad/toad.geo.json");
+    }
+
+    @Override
+    public ResourceLocation getTextureResource(ToadEntity animatable) {
+        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "textures/entity/toad/red_toad.png");
+    }
+
+    @Override
+    public ResourceLocation getAnimationResource(ToadEntity animatable) {
+        return ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/toad.animation.json");
+    }
+
+    @Override
+    public void setCustomAnimations(ToadEntity animatable, long instanceId, AnimationState<ToadEntity> animationState) {
+        EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
+        float swing = Mth.cos(animationState.getLimbSwing() * 0.6662F) * animationState.getLimbSwingAmount();
+
+        if (entityData != null) {
+            this.setRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
+        }
+
+        this.setRotation("leftLeg", swing * 0.7F, 0.0F);
+        this.setRotation("rightLeg", -swing * 0.7F, 0.0F);
+        this.setRotation("leftArm", -swing, 0.0F);
+        this.setRotation("rightArm", swing, 0.0F);
+
+        for (String name : HIDDEN_BONES)
+            this.getBone(name).ifPresent(bone -> bone.setHidden(true));
+    }
+
+    private void setRotation(String name, float rotX, float rotY) {
+        this.getBone(name).ifPresent(bone -> {
+            bone.setRotX(rotX);
+            bone.setRotY(rotY);
+        });
+    }
+}

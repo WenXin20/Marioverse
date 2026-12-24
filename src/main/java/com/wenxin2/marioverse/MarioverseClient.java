@@ -26,6 +26,7 @@ import com.wenxin2.marioverse.client.renderers.curios.OneUpRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.BlockSpawnerBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.CheckpointFlagBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.entities.SnowmanRenderer;
+import com.wenxin2.marioverse.client.renderers.entities.ToadRenderer;
 import com.wenxin2.marioverse.client.renderers.flags.FlagRenderTypes;
 import com.wenxin2.marioverse.client.renderers.blocks.CoinBlockEntityRenderer;
 import com.wenxin2.marioverse.client.renderers.blocks.EnchantedCandyCaneBlockEntityRenderer;
@@ -494,6 +495,7 @@ public class MarioverseClient {
         event.registerEntityRenderer(EntityRegistry.SNOWMAN_LARGE_BODY.get(), SnowmanRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPINY_CHEEP_CHEEP.get(), SpinyCheepCheepRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SPLUNKIN.get(), SplunkinRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.TOAD.get(), ToadRenderer::new);
 
         event.registerEntityRenderer(EntityRegistry.DRY_BONES_HEAD.get(), DryBonesPartRenderer::new);
         event.registerEntityRenderer(EntityRegistry.DRY_BONES_LEFT_ARM.get(), DryBonesPartRenderer::new);
