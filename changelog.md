@@ -3,7 +3,9 @@
   - Multiple color variants
   - Includes Toadette & Toadsworth
   - Toads can have professions from vanilla blocks
-  - Two new professions, builder and guard
+    - Two new professions, builder and guard
+    - Modded villager professions also work, but will not wear a profession outfit
+      - To add an outfit, place a texture in `assets/<mod id>/textures/entity/toad/profession/<profession>_toad.png`
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 
