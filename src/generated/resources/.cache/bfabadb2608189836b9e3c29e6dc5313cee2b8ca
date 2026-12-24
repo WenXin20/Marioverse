@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-20T02:34:04.6914671	Item Models: marioverse
+// 1.21.1	2026-12-24T00:31:18.9536992	Item Models: marioverse
 8bd87ae7519cde96400637a2aeaf3080bb83cbc4 assets/marioverse/models/item/acacia_arrow_sign.json
 96bc850d49ace0d977d0027c8480c77f881abfa6 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_black.json
 ee66d8a0ceddd7dd8d6a34a951464f31fd089ec4 assets/marioverse/models/item/acacia_arrow_sign_bottom_left_blue.json
@@ -3529,6 +3529,9 @@ d149a63f68a8b5c5c0de44c13ab0483da101bb14 assets/marioverse/models/item/super_sta
 cb62f1fa82fd7b82117f25fafb0a0852375bbd38 assets/marioverse/models/item/tall_shroomgrass.json
 93d2fa67c3355b8ec97efd946094f74f014865c2 assets/marioverse/models/item/tall_snowman.json
 e79b75223b2da02e7ad9da233bdd7e0408974b5c assets/marioverse/models/item/tall_snowman_spawn_egg.json
+9850153abb1ed67d9f8710ed11d6f118b03eb1c9 assets/marioverse/models/item/toadette_spawn_egg.json
+e3b789346130e2d251cbb5941cb30788e4d46d02 assets/marioverse/models/item/toadsworth_spawn_egg.json
+2fc84ff8c0c4433c89242e9a40c3c3d24617ff1b assets/marioverse/models/item/toad_spawn_egg.json
 a100ec0d567d7bce7a0e279111c880a552572f51 assets/marioverse/models/item/tropical_piranha_plant_pod.json
 0a1aae071b5f0dd3775b3b2d9c99379a34bc5de8 assets/marioverse/models/item/tropical_piranha_plant_spawn_egg.json
 cddb5b5e6d0093c4099c571e8dcf7faa8816941e assets/marioverse/models/item/tube_coral_tower.json
