@@ -1,5 +1,9 @@
 ## Update 1.14.0
 - Added Toad
+  - Multiple color variants
+  - Includes Toadette & Toadsworth
+  - Toads can have professions from vanilla blocks
+  - Two new professions, builder and guard
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

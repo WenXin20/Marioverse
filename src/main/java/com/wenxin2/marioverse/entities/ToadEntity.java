@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -112,5 +113,9 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     public boolean isSpecialVariant() {
         return this.getToadVariant().equals(ToadVariants.TOADETTE) || this.getToadVariant().equals(ToadVariants.TOADSWORTH);
+    }
+
+    public boolean showsProfession() {
+        return !this.isBaby() && this.getVillagerData().getProfession() != VillagerProfession.NONE;
     }
 }
