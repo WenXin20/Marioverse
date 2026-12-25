@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-25T10:48:59.2946338	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-25T11:15:18.4454849	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -91,10 +91,10 @@ ad4b8aa42c1186a921a8ba5cbbbbd51e0272a618 data/marioverse/tags/entity_type/koopa_
 bb21709348bd301d71d0b0b14dace26b18b14010 data/marioverse/tags/entity_type/mega_mushroom_cannot_damage.json
 7d8195dc4cc183289fc6b2d2dad6980720b444cb data/marioverse/tags/entity_type/mega_mushroom_can_instakill.json
 1389c347429f2d06a47c40b43c7fb559aef0aa39 data/marioverse/tags/entity_type/mini_goomba_can_attach.json
-ba513cd32ed6d8e4b2a69cf0e0ee68fa64dee5b9 data/marioverse/tags/entity_type/piranha_plant_can_attack.json
+aa378544dec1796396b74a12c9141a04ef850283 data/marioverse/tags/entity_type/piranha_plant_can_attack.json
 45bbf1961986f223f34bd5fbba2dfde40ad2c7bc data/marioverse/tags/entity_type/pokeys.json
-6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/pokey_can_attack.json
-6307adfd504bc11be3cf7e7552a23651f4e03918 data/marioverse/tags/entity_type/porcupuffer_can_attack.json
+f362ef72d6aac79b9ec164b5fdbaa8b00bb89433 data/marioverse/tags/entity_type/pokey_can_attack.json
+53db5281b7a4d67ba96830a99a966137177431b1 data/marioverse/tags/entity_type/porcupuffer_can_attack.json
 e6c52a4e1b6410d7fc9af7270013744060dca861 data/marioverse/tags/entity_type/powers_up_rider.json
 518cef0adc9df26d69ffb74b5da8c22b4434f2c5 data/marioverse/tags/entity_type/power_ups.json
 e1324170c464566263ecaf6ba0e1d755c9b84f81 data/marioverse/tags/entity_type/power_up_applies_costume.json
