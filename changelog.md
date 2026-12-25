@@ -7,6 +7,7 @@
     - Modded villager professions also work, but will not wear a profession outfit
       - To add an outfit, place a texture in `assets/<mod id>/textures/entity/toad/profession/<profession>_toad.png`
 - Fixed mobs using ice flowers correctly
+- Fixed mobs bouncing on deactivated mushroom trampoline blocks
 
 Please report any bugs found to [GitHub](https://github.com/WenXin20/Marioverse/issues)
 

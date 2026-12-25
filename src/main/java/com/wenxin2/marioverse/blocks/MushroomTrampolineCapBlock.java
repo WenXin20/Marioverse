@@ -43,7 +43,8 @@ public class MushroomTrampolineCapBlock extends SuperMushroomCapBlock {
     public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
         BlockPos pos = entity.getOnPos();
 
-        if (!entity.isSuppressingBounce() && !(entity instanceof Player))
+        if (!entity.isSuppressingBounce() && !(entity instanceof Player)
+                && MushroomTrampolineCapBlock.isSwitchedOn(blockGetter.getBlockState(pos)))
             MushroomTrampolineCapBlock.bounceEntity(entity.level(), pos, entity, false, entity.getDeltaMovement().y);
         else super.updateEntityAfterFallOn(blockGetter, entity);
     }
@@ -138,11 +139,12 @@ public class MushroomTrampolineCapBlock extends SuperMushroomCapBlock {
             return false;
         if (state.is(TagRegistry.BOUNCY_BLOCKS))
             return !entity.getType().is(TagRegistry.CANNOT_BOUNCE_ON_BLOCKS);
-        if (state.getBlock() instanceof BlueMushroomTrampolineCapBlock)
-            return state.hasProperty(BlockStatePropertyRegistry.ACTIVE) && !state.getValue(BlockStatePropertyRegistry.ACTIVE);
-        if (state.getBlock() instanceof RedMushroomTrampolineCapBlock)
-            return state.hasProperty(BlockStatePropertyRegistry.ACTIVE) && state.getValue(BlockStatePropertyRegistry.ACTIVE);
-        return state.getBlock() instanceof MushroomTrampolineCapBlock;
+        return state.getBlock() instanceof MushroomTrampolineCapBlock && MushroomTrampolineCapBlock.isSwitchedOn(state);
+    }
+
+    private static boolean isSwitchedOn(BlockState state) {
+        return !(state.getBlock() instanceof RedMushroomTrampolineCapBlock)
+                || state.getValue(BlockStatePropertyRegistry.ACTIVE) != state.getBlock() instanceof BlueMushroomTrampolineCapBlock;
     }
 
     @Nullable
