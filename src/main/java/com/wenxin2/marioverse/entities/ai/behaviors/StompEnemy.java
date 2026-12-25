@@ -6,7 +6,6 @@ import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -14,6 +13,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,9 +24,7 @@ public class StompEnemy extends Behavior<Villager> {
     private static final double SEARCH_DISTANCE = 10.0;
     private static final double GIVE_UP_DISTANCE = 14.0;
     private static final double LEAP_DISTANCE = 3.5;
-    private static final double LEAP_CLEARANCE = 0.8;
-    private static final double AIR_STEERING = 0.3;
-    private static final double MAX_AIR_SPEED = 0.4;
+    private static final double MAX_AIR_SPEED = 0.5;
     private static final float CHASE_SPEED = 0.7F;
     @Nullable private LivingEntity target;
     private long nextStartTime;
@@ -66,21 +64,25 @@ public class StompEnemy extends Behavior<Villager> {
 
     @Override
     protected void tick(ServerLevel world, Villager villager, long gameTime) {
-        BehaviorUtils.lookAtEntity(villager, this.target);
+        if (!(villager instanceof ToadEntity toad))
+            return;
+
+        BehaviorUtils.lookAtEntity(toad, this.target);
 
         if (this.isLeaping) {
-            this.steerLeap(villager);
+            this.steerLeap(toad);
             return;
         }
 
         if (this.leapDelay > 0)
             this.leapDelay--;
 
-        Vec3 offset = this.target.position().subtract(villager.position());
-        if (this.leapDelay == 0 && villager.onGround() && offset.horizontalDistance() <= LEAP_DISTANCE
-                && villager.hasLineOfSight(this.target))
-            this.leap(villager);
-        else villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.target, CHASE_SPEED, 2));
+        double leapSpeed = toad.getJumpSpeed(this.getLeapHeight(toad));
+        Vec3 offset = this.getOffsetToTarget(toad, this.getTicksToTarget(toad, leapSpeed));
+        if (this.leapDelay == 0 && toad.onGround() && offset.horizontalDistance() <= LEAP_DISTANCE + this.target.getBbWidth() / 2.0F
+                && toad.hasLineOfSight(this.target) && this.canLeap(world, toad))
+            this.leap(toad);
+        else toad.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.target, CHASE_SPEED, 2));
     }
 
     @Override
@@ -97,38 +99,55 @@ public class StompEnemy extends Behavior<Villager> {
     }
 
     private static boolean canFight(ToadEntity toad) {
-        return !toad.isSleeping() && !toad.isTrading() && !toad.isPassenger() && !toad.isInWaterOrBubble()
-                && !toad.getBrain().isActive(Activity.PANIC);
+        return !toad.isUsingShell() && !toad.hasFlower() && !toad.hasSuperStar() && !toad.isSleeping() && !toad.isTrading() && !toad.isPassenger()
+                && !toad.isInWaterOrBubble() && !toad.getBrain().isActive(Activity.PANIC);
     }
 
-    private void leap(Villager villager) {
-        double height = Math.max(0.0, this.target.getBoundingBox().maxY - villager.getY()) + LEAP_CLEARANCE;
-        double gravity = villager.getAttributeValue(Attributes.GRAVITY) * ToadEntity.RISING_GRAVITY;
-        Vec3 motion = villager.getDeltaMovement();
+    private double getLeapHeight(ToadEntity toad) {
+        return Math.max(0.0, this.target.getBoundingBox().maxY - toad.getY()) + ToadEntity.STOMP_CLEARANCE;
+    }
 
-        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        villager.getNavigation().stop();
-        villager.setDeltaMovement(motion.x, Math.sqrt(2.0 * gravity * height), motion.z);
-        villager.hasImpulse = true;
-        villager.playSound(SoundRegistry.MOB_JUMP.get(), 1.0F, 0.9F + villager.getRandom().nextFloat() * 0.2F);
+    private boolean canLeap(ServerLevel world, ToadEntity toad) {
+        double height = this.getLeapHeight(toad);
+        AABB jumpSpace = toad.getBoundingBox().expandTowards(0.0, height, 0.0);
+
+        return height <= ToadEntity.MAX_JUMP_HEIGHT && world.noCollision(toad, jumpSpace);
+    }
+
+    private void leap(ToadEntity toad) {
+        toad.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        toad.getNavigation().stop();
+        toad.jump(this.getLeapHeight(toad));
+        toad.playSound(SoundRegistry.MOB_JUMP.get(), 1.0F, 0.9F + toad.getRandom().nextFloat() * 0.2F);
 
         this.isLeaping = true;
         this.leapTicks = 0;
     }
 
-    private void steerLeap(Villager villager) {
-        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    private void steerLeap(ToadEntity toad) {
+        toad.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 
-        if (++this.leapTicks > 2 && villager.onGround()) {
+        if (++this.leapTicks > 2 && toad.onGround()) {
             this.isLeaping = false;
             this.leapDelay = LEAP_DELAY;
             return;
         }
 
-        Vec3 steering = this.target.position().subtract(villager.position()).multiply(AIR_STEERING, 0.0, AIR_STEERING);
+        double ticks = this.getTicksToTarget(toad, toad.getDeltaMovement().y);
+        Vec3 steering = this.getOffsetToTarget(toad, ticks).scale(1.0 / Math.max(2.0, ticks));
         if (steering.length() > MAX_AIR_SPEED)
             steering = steering.normalize().scale(MAX_AIR_SPEED);
-        villager.setDeltaMovement(steering.x, villager.getDeltaMovement().y, steering.z);
-        villager.hasImpulse = true;
+        toad.setDeltaMovement(steering.x, toad.getDeltaMovement().y, steering.z);
+        toad.hasImpulse = true;
+    }
+
+    private double getTicksToTarget(ToadEntity toad, double verticalSpeed) {
+        return toad.getAirTicks(verticalSpeed, toad.getY() - this.target.getBoundingBox().maxY);
+    }
+
+    private Vec3 getOffsetToTarget(ToadEntity toad, double ticks) {
+        double x = this.target.getX() + (this.target.getX() - this.target.xo) * ticks;
+        double z = this.target.getZ() + (this.target.getZ() - this.target.zo) * ticks;
+        return new Vec3(x - toad.getX(), 0.0, z - toad.getZ());
     }
 }

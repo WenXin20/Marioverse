@@ -89,7 +89,7 @@ public class ShootBouncingIceBallGoal extends Goal {
             this.livingEntity.setData(DataAttachmentRegistry.ICE_BALL_COUNT, iceBallCount + 1);
         } else if (iceBallCooldown == 0
                 && iceBallCount < this.maxIceBalls + this.addIceBallsWithIceFlower
-                && this.livingEntity.getData(DataAttachmentRegistry.HAS_FIRE_FLOWER)) {
+                && this.livingEntity.getData(DataAttachmentRegistry.HAS_ICE_FLOWER)) {
             this.shootIceBall();
             this.livingEntity.setData(DataAttachmentRegistry.ICE_BALL_COOLDOWN, ICE_BALL_COOLDOWN);
             this.livingEntity.setData(DataAttachmentRegistry.ICE_BALL_COUNT, iceBallCount + 1);

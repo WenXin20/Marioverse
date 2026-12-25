@@ -4,10 +4,15 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import com.wenxin2.marioverse.entities.ai.behaviors.AvoidFriendlies;
 import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.CollectPowerUp;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.PlayParkour;
 import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
+import com.wenxin2.marioverse.entities.ai.behaviors.ThrowShell;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
+import com.wenxin2.marioverse.entities.ai.behaviors.UsePowerUp;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SensorRegistry;
@@ -34,11 +39,16 @@ public class ToadGoalPackages {
 
         brain.addActivity(Activity.CORE, ImmutableList.of(
                 Pair.of(1, new CheerForPlayer()),
-                Pair.of(1, new StompEnemy())));
+                Pair.of(1, new ThrowShell()),
+                Pair.of(1, new StompEnemy()),
+                Pair.of(1, new UsePowerUp()),
+                Pair.of(2, new CollectPowerUp()),
+                Pair.of(3, new AvoidFriendlies())));
 
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(
                     Pair.of(1, greetPlayer),
+                    Pair.of(2, new PlayParkour()),
                     Pair.of(4, ToadGoalPackages.visitToads()),
                     Pair.of(5, ToadGoalPackages.lookAtToads())));
         } else {
@@ -51,6 +61,7 @@ public class ToadGoalPackages {
         brain.addActivityWithConditions(Activity.MEET, ToadGoalPackages.getSocialPackage(greetPlayer),
                 ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT)));
         brain.addActivity(Activity.IDLE, ToadGoalPackages.getSocialPackage(greetPlayer));
+        brain.addActivity(Activity.IDLE, ImmutableList.of(Pair.of(1, new PlayParkour())));
     }
 
     public static ImmutableList<MemoryModuleType<?>> getMemories() {

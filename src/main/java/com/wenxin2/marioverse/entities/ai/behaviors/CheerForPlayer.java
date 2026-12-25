@@ -51,9 +51,9 @@ public class CheerForPlayer extends Behavior<Villager> {
         villager.getBrain().getMemory(MemoryRegistry.CHEER_TARGET.get())
                 .ifPresent(target -> BehaviorUtils.lookAtEntity(villager, target));
 
-        if ((gameTime + villager.getId()) % HOP_INTERVAL == 0 && villager.onGround()
+        if (villager instanceof ToadEntity toad && (gameTime + villager.getId()) % HOP_INTERVAL == 0 && villager.onGround()
                 && !(world.getBlockState(villager.getOnPos()).getBlock() instanceof FarmBlock))
-            villager.getJumpControl().jump();
+            toad.jump(1.5 + villager.getRandom().nextDouble() * 1.5);
     }
 
     @Override

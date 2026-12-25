@@ -10,7 +10,7 @@ public class ToadHurtBySensor extends HurtBySensor {
     @Override
     protected void doTick(ServerLevel world, LivingEntity entity) {
         if (entity instanceof ToadEntity toad && toad.getLastDamageSource() != null
-                && toad.getLastDamageSource().getEntity() instanceof LivingEntity attacker && toad.canStomp(attacker)) {
+                && toad.getLastDamageSource().getEntity() instanceof LivingEntity attacker && toad.canAttack(attacker)) {
             toad.getBrain().eraseMemory(MemoryModuleType.HURT_BY);
             toad.getBrain().eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
         } else super.doTick(world, entity);

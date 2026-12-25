@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.client.models.entities;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.HoldableEntity;
 import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
@@ -13,6 +14,7 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class ToadModel extends GeoModel<ToadEntity> {
+    private static final float HOLD_ANGLE = 1.2F;
     private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm"};
 
     public ToadModel() {
@@ -51,6 +53,7 @@ public class ToadModel extends GeoModel<ToadEntity> {
     public void setCustomAnimations(ToadEntity animatable, long instanceId, AnimationState<ToadEntity> animationState) {
         EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
         float swing = Mth.cos(animationState.getLimbSwing() * 0.6662F) * animationState.getLimbSwingAmount();
+        boolean isHolding = HoldableEntity.getHeldEntity(animatable) != null;
 
         if (entityData != null) {
             this.addRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
@@ -58,8 +61,8 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
         this.addRotation("leftLeg", swing * 0.7F, 0.0F);
         this.addRotation("rightLeg", -swing * 0.7F, 0.0F);
-        this.addRotation("leftArm", -swing, 0.0F);
-        this.addRotation("rightArm", swing, 0.0F);
+        this.addRotation("leftArm", isHolding ? HOLD_ANGLE : -swing, 0.0F);
+        this.addRotation("rightArm", isHolding ? HOLD_ANGLE : swing, 0.0F);
 
         for (String name : ARMOR_BONES)
             this.getBone(name).ifPresent(bone -> bone.setHidden(true));

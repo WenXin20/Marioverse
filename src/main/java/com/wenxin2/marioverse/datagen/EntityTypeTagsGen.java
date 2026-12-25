@@ -232,6 +232,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(EntityTypeTags.ILLAGER)
                 .addTag(EntityTypeTags.ILLAGER_FRIENDS)
                 .add(EntityRegistry.DRY_BONES.get())
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.ARMOR_STAND)
                 .add(EntityType.BOGGED)
                 .add(EntityType.CREEPER)
@@ -271,6 +272,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.HEFTY_GOOMBA.get())
                 .add(EntityRegistry.MEGA_GOOMBA.get())
                 .add(EntityRegistry.MINI_GOOMBA.get())
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.ARMOR_STAND)
                 .add(EntityType.BOGGED)
                 .add(EntityType.CREEPER)
@@ -303,6 +305,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptionalTag(CompatRegistry.TWILIGHT_FOREST_BOSSES);;
 
         tag(TagRegistry.CAN_CONSUME_MINI_MUSHROOMS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -311,6 +314,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.CAN_CONSUME_SUPER_MUSHROOMS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -320,6 +324,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.CAN_CONSUME_ONE_UPS)
                 .addTag(TagRegistry.SNOWMAN_ENTITIES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
@@ -330,6 +335,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.CAN_CONSUME_SUPER_STARS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM);
@@ -373,6 +379,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(EntityTypeTags.SKELETONS)
                 .addTag(EntityTypeTags.ZOMBIES)
                 .addTag(Tags.EntityTypes.BOSSES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PIGLIN)
                 .add(EntityType.PIGLIN_BRUTE)
                 .add(EntityType.PLAYER)
@@ -881,6 +888,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.MINI_GOOMBA_CAN_ATTACH)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.ARMOR_STAND)
                 .add(EntityType.FROG)
                 .add(EntityType.IRON_GOLEM)
@@ -894,6 +902,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(TEST_DUMMY);
 
         tag(TagRegistry.PIRANHA_PLANT_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.BEE)
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
@@ -905,6 +914,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.POKEY_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.POKEY_ENTITIES)
@@ -913,6 +923,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.PORCUPUFFER_CAN_ATTACK)
                 .addTag(TagRegistry.CHEEP_CHEEPS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.AXOLOTL)
                 .add(EntityType.COD)
                 .add(EntityType.CREEPER)
@@ -933,6 +944,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.PORCUPUFFER_CAN_EAT)
                 .addTag(TagRegistry.CHEEP_CHEEPS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.AXOLOTL)
                 .add(EntityType.COD)
                 .add(EntityType.CREEPER)
@@ -1053,6 +1065,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.GOOMBA_ENTITIES)
                 .addTag(TagRegistry.KOOPA_TROOPA_ENTITIES)
                 .addTag(TagRegistry.POKEY_ENTITIES)
+                .addTag(TagRegistry.SNOWMAN_ENTITIES)
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
                 .add(EntityRegistry.BOO.get())
                 .add(EntityRegistry.DRY_BONES.get());

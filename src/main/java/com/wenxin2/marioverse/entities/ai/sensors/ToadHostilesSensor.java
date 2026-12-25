@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.entities.ai.sensors;
 
 import com.wenxin2.marioverse.entities.HoldableEntity;
+import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,14 +14,15 @@ public class ToadHostilesSensor extends VillagerHostilesSensor {
 
     @Override
     protected boolean isMatchingEntity(LivingEntity entity, LivingEntity target) {
-        if (entity instanceof ToadEntity toad && toad.canStomp(target))
+        if (entity instanceof ToadEntity toad && toad.canAttack(target))
             return false;
         return super.isMatchingEntity(entity, target)
                 || (entity.closerThan(target, AVOID_DISTANCE) && ToadHostilesSensor.isThreat(target));
     }
 
     public static boolean isThreat(LivingEntity target) {
-        return target.getType().is(TagRegistry.TOAD_AVOIDS) || ToadHostilesSensor.isHostile(target);
+        return !(target instanceof ShellEntity)
+                && (target.getType().is(TagRegistry.TOAD_AVOIDS) || ToadHostilesSensor.isHostile(target));
     }
 
     private static boolean isHostile(LivingEntity target) {

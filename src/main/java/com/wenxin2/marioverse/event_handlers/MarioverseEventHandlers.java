@@ -24,6 +24,7 @@ import com.wenxin2.marioverse.entities.IceCubeEntity;
 import com.wenxin2.marioverse.entities.KoopaTroopaEntity;
 import com.wenxin2.marioverse.entities.PorcupufferEntity;
 import com.wenxin2.marioverse.entities.ShellEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.WarpLinkableEntity;
 import com.wenxin2.marioverse.entities.ai.goals.BeePollinatesEntityGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ChaseTargetGoal;
@@ -354,7 +355,7 @@ public class MarioverseEventHandlers {
                     && ModList.get().isLoaded("supplementaries"))
                 SupplementariesCompat.addGoals(mob);
 
-            if (mob.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS))
+            if (mob.getType().is(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS) && !(mob instanceof ToadEntity))
                 mob.goalSelector.addGoal(0, new PickupAndThrowShellGoal(mob));
 
             if (mob.getType().is(TagRegistry.CAN_COLLECT_COINS))
@@ -366,18 +367,22 @@ public class MarioverseEventHandlers {
                         state -> state.is(BlockRegistry.STAR_COIN)));
 
             if (!(mob instanceof ShellEntity) && mob instanceof AbilitiesHandler) {
-                if (!(mob instanceof FireGoombaEntity)) {
+                if (!(mob instanceof FireGoombaEntity) && !(mob instanceof ToadEntity)) {
                     mob.goalSelector.addGoal(5, new ShootBouncingFireballGoal(mob, ConfigRegistry.MAX_MOB_FIREBALLS.get(),
                             0, true));
                     mob.goalSelector.addGoal(5, new ShootBouncingIceBallGoal(mob, ConfigRegistry.MAX_MOB_ICE_BALLS.get(),
                             0, true));
                 }
 
-                if (mob instanceof PathfinderMob pathfinderMob && !(mob instanceof KoopaTroopaEntity))
+                if (mob instanceof ToadEntity toad)
+                    toad.goalSelector.addGoal(3, new AvoidEntityGoal<>(toad, ShellEntity.class,
+                            shell -> shell instanceof ShellEntity movingShell && movingShell.isMovingShell()
+                                    && !toad.canStomp(movingShell), 3.0F, 1.0, 1.2, shell -> true));
+                else if (mob instanceof PathfinderMob pathfinderMob && !(mob instanceof KoopaTroopaEntity))
                     mob.goalSelector.addGoal(3, new AvoidEntityGoal<>(pathfinderMob, ShellEntity.class, 3.0F, 1.0, 1.2));
             }
 
-            if (!mob.getType().is(TagRegistry.CANNOT_CONSUME_POWER_UPS)) {
+            if (!mob.getType().is(TagRegistry.CANNOT_CONSUME_POWER_UPS) && !(mob instanceof ToadEntity)) {
                 if (mob.getType().is(TagRegistry.CAN_CONSUME_FIRE_FLOWERS) || ConfigRegistry.FIRE_FLOWER_POWERS_ALL_MOBS.get())
                     mob.goalSelector.addGoal(3, new ChaseTargetGoal<>(mob, 0.6F, FireFlowerEntity.class));
 

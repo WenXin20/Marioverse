@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities;
 import com.mojang.serialization.Dynamic;
 import com.wenxin2.marioverse.entities.ai.ToadGoalPackages;
 import com.wenxin2.marioverse.entities.ai.controls.ToadMoveControl;
+import com.wenxin2.marioverse.entities.ai.navigation.ToadPathNavigation;
 import com.wenxin2.marioverse.entities.ai.sensors.ToadHostilesSensor;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
@@ -33,7 +34,9 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +45,8 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -57,7 +62,9 @@ public class ToadEntity extends Villager implements GeoEntity {
     public static final String BOUNCED = "bounced";
     public static final String CHEER = "cheer";
     public static final String WAVE = "wave";
-    public static final double RISING_GRAVITY = 0.8;
+    public static final double FALLING_GRAVITY = 1.5;
+    public static final double MAX_JUMP_HEIGHT = 5.0;
+    public static final double STOMP_CLEARANCE = 0.8;
     private static final RawAnimation BOUNCED_ANIM = RawAnimation.begin().thenPlay("misc.bounced");
     private static final RawAnimation CHEER_ANIM = RawAnimation.begin().thenLoop("misc.cheer");
     private static final RawAnimation JUMP_ANIM = RawAnimation.begin().thenPlayAndHold("move.jump");
@@ -68,12 +75,11 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final int CHEER_MEMORY_TICKS = 100;
     private static final int MIN_GRIEF_TICKS = 12000;
     private static final int MAX_GRIEF_TICKS = 48000;
+    private static final int MAX_DROP = 8;
     private static final int SPAWN_TICKS = 10;
-    private static final float MAX_STOMP_HEIGHT = 2.5F;
     private static final float MIN_STOMP_HEALTH = 0.5F;
     private static final float SAFE_FALL_BONUS = 7.0F;
     private static final double CHEER_DISTANCE = 16.0;
-    private static final double FALLING_GRAVITY = 1.25;
     private static final double GRIEF_DISTANCE = 16.0;
     private static final double TALK_DISTANCE = 6.0;
     private static final EntityDataAccessor<Integer> EMOTION = SynchedEntityData
@@ -87,6 +93,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private int reactionTicks;
     private ToadEmotion grief = ToadEmotion.SAD;
     private long griefEndTime;
+    private boolean isUsingShell;
 
     public ToadEntity(EntityType<? extends Villager> entityType, Level level) {
         super(entityType, level);
@@ -95,7 +102,6 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "spawn_controller", 0, this::spawnController));
         controllers.add(new AnimationController<>(this, REACTION_CONTROLLER, 3, this::reactionController)
                 .triggerableAnim(BOUNCED, BOUNCED_ANIM)
                 .triggerableAnim(CHEER, CHEER_ANIM)
@@ -105,6 +111,11 @@ public class ToadEntity extends Villager implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new ToadPathNavigation(this, level);
     }
 
     @Override
@@ -162,13 +173,12 @@ public class ToadEntity extends Villager implements GeoEntity {
     @Override
     protected double getDefaultGravity() {
         double gravity = super.getDefaultGravity();
-        return this.getDeltaMovement().y > 0.0 ? gravity * RISING_GRAVITY : gravity * FALLING_GRAVITY;
+        return this.getDeltaMovement().y > 0.0 ? gravity : gravity * FALLING_GRAVITY;
     }
 
     @Override
-    protected float getJumpPower(float multiplier) {
-        float runBoost = (float) Math.min(this.getDeltaMovement().horizontalDistance() * 0.4, 0.08);
-        return super.getJumpPower(multiplier) + runBoost;
+    public int getMaxFallDistance() {
+        return MAX_DROP;
     }
 
     @Override
@@ -300,14 +310,98 @@ public class ToadEntity extends Villager implements GeoEntity {
         this.updateEmotion();
     }
 
+    public void jump(double height) {
+        Vec3 motion = this.getDeltaMovement();
+
+        this.setDeltaMovement(motion.x, this.getJumpSpeed(height), motion.z);
+        this.hasImpulse = true;
+    }
+
+    public double getJumpSpeed(double height) {
+        return Math.sqrt(2.0 * super.getDefaultGravity() * Math.min(height, MAX_JUMP_HEIGHT));
+    }
+
+    public double getAirTicks(double verticalSpeed, double height) {
+        double rising = super.getDefaultGravity();
+        double falling = rising * FALLING_GRAVITY;
+
+        if (verticalSpeed > 0.0) {
+            double peak = Math.max(0.0, height + verticalSpeed * verticalSpeed / (2.0 * rising));
+            return verticalSpeed / rising + Math.sqrt(2.0 * peak / falling);
+        }
+        return (verticalSpeed + Math.sqrt(verticalSpeed * verticalSpeed + 2.0 * falling * Math.max(0.0, height))) / falling;
+    }
+
+    public boolean hasFlower() {
+        return TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_FIRE_FLOWER)
+                || TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_ICE_FLOWER);
+    }
+
+    public boolean hasSuperStar() {
+        return TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_SUPER_STAR);
+    }
+
+    public boolean isUsingShell() {
+        return this.isUsingShell;
+    }
+
+    public void setUsingShell(boolean isUsingShell) {
+        this.isUsingShell = isUsingShell;
+    }
+
+    public boolean canAttack(LivingEntity target) {
+        return this.canStomp(target) || this.canUsePowerUpOn(target) || (this.isUsingShell && this.canThrowShellAt(target));
+    }
+
+    public boolean canThrowShellAt(LivingEntity target) {
+        return !this.isBaby() && target.isAlive() && ToadHostilesSensor.isThreat(target)
+                && !target.getType().is(TagRegistry.KOOPA_SHELL_CANNOT_DAMAGE)
+                && !TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR);
+    }
+
+    public boolean canUsePowerUpOn(LivingEntity target) {
+        EntityType<?> type = target.getType();
+
+        if (this.isBaby() || !target.isAlive() || !ToadHostilesSensor.isThreat(target)
+                || TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR))
+            return false;
+        if (this.hasSuperStar())
+            return !type.is(TagRegistry.SUPER_STAR_IMMUNE);
+        if (TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_FIRE_FLOWER))
+            return !target.fireImmune() && !type.is(TagRegistry.FIREBALL_IMMUNE);
+        return TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_ICE_FLOWER)
+                && target.canFreeze() && !type.is(TagRegistry.ICE_BALL_IMMUNE);
+    }
+
     public boolean canStomp(LivingEntity target) {
         boolean isStompable = !target.getType().is(TagRegistry.CANNOT_BE_STOMPED)
                 && (target.getType().is(TagRegistry.CAN_BE_STOMPED) || target.getType().is(TagRegistry.CAN_BE_INSTAKILL_STOMPED));
+        boolean isEnemy = target instanceof ShellEntity shell ? shell.isMovingShell() && !shell.isThrownBy(this)
+                : ToadHostilesSensor.isThreat(target);
 
-        return isStompable && ConfigRegistry.ENABLE_STOMPABLE_ENEMIES.get() && ToadHostilesSensor.isThreat(target)
+        return isStompable && ConfigRegistry.ENABLE_STOMPABLE_ENEMIES.get() && isEnemy
                 && !this.isBaby() && this.getHealth() >= this.getMaxHealth() * MIN_STOMP_HEALTH
-                && target.isAlive() && !target.isVehicle()
+                && target.isAlive() && !target.isVehicle() && target.getBbHeight() + STOMP_CLEARANCE <= MAX_JUMP_HEIGHT
                 && !TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR);
+    }
+
+    public boolean hasClearShot(LivingEntity target) {
+        Vec3 start = this.getEyePosition();
+        Vec3 end = target.getBoundingBox().getCenter();
+
+        return this.level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(1.0),
+                entity -> entity != this && entity != target && !(entity instanceof ShellEntity) && !ToadHostilesSensor.isThreat(entity)
+                        && entity.getBoundingBox().inflate(0.5).clip(start, end).isPresent()).isEmpty();
+    }
+
+    public void aimAt(LivingEntity target) {
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(this.getEyePosition());
+        float yaw = (float) (Mth.atan2(aim.z, aim.x) * Mth.RAD_TO_DEG) - 90.0F;
+
+        this.setYRot(yaw);
+        this.setYHeadRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setXRot((float) -(Mth.atan2(aim.y, aim.horizontalDistance()) * Mth.RAD_TO_DEG));
     }
 
     public boolean isSpawning() {
@@ -322,6 +416,11 @@ public class ToadEntity extends Villager implements GeoEntity {
         this.showEmotion(ToadEmotion.SHOCKED, 30);
         this.triggerAnim(REACTION_CONTROLLER, BOUNCED);
         this.playSound(SoundRegistry.BLOCK_BOUNCE.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+    }
+
+    public static boolean isFriendly(LivingEntity entity) {
+        return (entity instanceof Player && !entity.isSpectator())
+                || (entity instanceof AbstractVillager && !ToadHostilesSensor.isThreat(entity));
     }
 
     public static void cheerNearby(ServerLevel world, LivingEntity target) {
@@ -363,10 +462,6 @@ public class ToadEntity extends Villager implements GeoEntity {
         if (target instanceof Player)
             return ToadEmotion.CURIOUS;
         return target instanceof ToadEntity ? ToadEmotion.HAPPY : ToadEmotion.NEUTRAL;
-    }
-
-    private PlayState spawnController(AnimationState<ToadEntity> state) {
-        return this.isSpawning() ? state.setAndContinue(SPAWN_ANIM) : PlayState.STOP;
     }
 
     private PlayState reactionController(AnimationState<ToadEntity> state) {
