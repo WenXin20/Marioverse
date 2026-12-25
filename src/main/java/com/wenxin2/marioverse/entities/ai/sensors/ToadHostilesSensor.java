@@ -14,10 +14,10 @@ public class ToadHostilesSensor extends VillagerHostilesSensor {
 
     @Override
     protected boolean isMatchingEntity(LivingEntity entity, LivingEntity target) {
-        if (entity instanceof ToadEntity toad && toad.canAttack(target))
-            return false;
-        return super.isMatchingEntity(entity, target)
-                || (entity.closerThan(target, AVOID_DISTANCE) && ToadHostilesSensor.isThreat(target));
+        if (!(entity instanceof ToadEntity toad))
+            return super.isMatchingEntity(entity, target);
+        return !toad.canAttack(target) && (super.isMatchingEntity(toad, target)
+                || (toad.closerThan(target, AVOID_DISTANCE) && toad.isEnemy(target)));
     }
 
     public static boolean isThreat(LivingEntity target) {

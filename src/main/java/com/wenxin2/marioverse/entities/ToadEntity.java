@@ -15,21 +15,26 @@ import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.HolidayUtils;
 import java.util.List;
 import net.minecraft.Util;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
@@ -75,8 +80,11 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final int CHEER_MEMORY_TICKS = 100;
     private static final int MIN_GRIEF_TICKS = 12000;
     private static final int MAX_GRIEF_TICKS = 48000;
+    private static final int HAT_CHECK_INTERVAL = 100;
+    private static final int HOLIDAY_HAT_CHANCE = 50;
     private static final int MAX_DROP = 8;
     private static final int SPAWN_TICKS = 10;
+    private static final float HAT_DROP_CHANCE = 0.25F;
     private static final float MIN_STOMP_HEALTH = 0.5F;
     private static final float SAFE_FALL_BONUS = 7.0F;
     private static final double CHEER_DISTANCE = 16.0;
@@ -93,7 +101,10 @@ public class ToadEntity extends Villager implements GeoEntity {
     private int reactionTicks;
     private ToadEmotion grief = ToadEmotion.SAD;
     private long griefEndTime;
+    private boolean isRunningBrain;
+    private boolean isShowingTrade;
     private boolean isUsingShell;
+    private boolean isWearingHolidayHat;
 
     public ToadEntity(EntityType<? extends Villager> entityType, Level level) {
         super(entityType, level);
@@ -140,13 +151,27 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     @Override
     protected void customServerAiStep() {
+        this.isRunningBrain = true;
         super.customServerAiStep();
+        this.isRunningBrain = false;
 
         if (this.tickCount > SPAWN_TICKS && this.isSpawning())
             this.entityData.set(SPAWNING, false);
         if (this.reactionTicks > 0)
             this.reactionTicks--;
+        if (this.tickCount % HAT_CHECK_INTERVAL == 1)
+            this.updateHolidayHat();
         this.updateEmotion();
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
+        if (slot == EquipmentSlot.MAINHAND) {
+            if (this.isRunningBrain && this.isHoldingWeapon())
+                return;
+            this.isShowingTrade = this.isRunningBrain && !stack.isEmpty();
+        }
+        super.setItemSlot(slot, stack);
     }
 
     @Override
@@ -220,6 +245,8 @@ public class ToadEntity extends Villager implements GeoEntity {
         tag.putString("Variant", this.getToadVariant());
         tag.putInt("Grief", this.grief.ordinal());
         tag.putLong("GriefEndTime", this.griefEndTime);
+        tag.putBoolean("HolidayHat", this.isWearingHolidayHat);
+        tag.putBoolean("ShowingTrade", this.isShowingTrade);
     }
 
     @Override
@@ -230,6 +257,8 @@ public class ToadEntity extends Villager implements GeoEntity {
             this.setToadVariant(tag.getString("Variant"));
         this.grief = ToadEmotion.VALUES[Mth.clamp(tag.getInt("Grief"), 0, ToadEmotion.VALUES.length - 1)];
         this.griefEndTime = tag.getLong("GriefEndTime");
+        this.isWearingHolidayHat = tag.getBoolean("HolidayHat");
+        this.isShowingTrade = tag.getBoolean("ShowingTrade");
     }
 
     @Nullable
@@ -349,12 +378,31 @@ public class ToadEntity extends Villager implements GeoEntity {
         this.isUsingShell = isUsingShell;
     }
 
+    public boolean isAttackedBy(LivingEntity target) {
+        return target instanceof Mob mob && !(target instanceof ShellEntity) && mob.getTarget() == this;
+    }
+
+    public boolean isEnemy(LivingEntity target) {
+        return ToadHostilesSensor.isThreat(target) || this.isAttackedBy(target);
+    }
+
+    public boolean isHoldingWeapon() {
+        ItemStack stack = this.getMainHandItem();
+        return !this.isShowingTrade && (stack.is(ItemTags.WEAPON_ENCHANTABLE) || stack.is(ItemTags.TRIDENT_ENCHANTABLE));
+    }
+
+    public boolean canUseWeaponOn(LivingEntity target) {
+        return this.isHoldingWeapon() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() * MIN_STOMP_HEALTH
+                && target.isAlive() && this.isAttackedBy(target);
+    }
+
     public boolean canAttack(LivingEntity target) {
-        return this.canStomp(target) || this.canUsePowerUpOn(target) || (this.isUsingShell && this.canThrowShellAt(target));
+        return this.canStomp(target) || this.canUseWeaponOn(target) || this.canUsePowerUpOn(target)
+                || (this.isUsingShell && this.canThrowShellAt(target));
     }
 
     public boolean canThrowShellAt(LivingEntity target) {
-        return !this.isBaby() && target.isAlive() && ToadHostilesSensor.isThreat(target)
+        return !this.isBaby() && target.isAlive() && this.isEnemy(target)
                 && !target.getType().is(TagRegistry.KOOPA_SHELL_CANNOT_DAMAGE)
                 && !TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR);
     }
@@ -362,7 +410,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     public boolean canUsePowerUpOn(LivingEntity target) {
         EntityType<?> type = target.getType();
 
-        if (this.isBaby() || !target.isAlive() || !ToadHostilesSensor.isThreat(target)
+        if (this.isBaby() || !target.isAlive() || !this.isEnemy(target)
                 || TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR))
             return false;
         if (this.hasSuperStar())
@@ -377,7 +425,7 @@ public class ToadEntity extends Villager implements GeoEntity {
         boolean isStompable = !target.getType().is(TagRegistry.CANNOT_BE_STOMPED)
                 && (target.getType().is(TagRegistry.CAN_BE_STOMPED) || target.getType().is(TagRegistry.CAN_BE_INSTAKILL_STOMPED));
         boolean isEnemy = target instanceof ShellEntity shell ? shell.isMovingShell() && !shell.isThrownBy(this)
-                : ToadHostilesSensor.isThreat(target);
+                : this.isEnemy(target);
 
         return isStompable && ConfigRegistry.ENABLE_STOMPABLE_ENEMIES.get() && isEnemy
                 && !this.isBaby() && this.getHealth() >= this.getMaxHealth() * MIN_STOMP_HEALTH
@@ -390,7 +438,7 @@ public class ToadEntity extends Villager implements GeoEntity {
         Vec3 end = target.getBoundingBox().getCenter();
 
         return this.level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(1.0),
-                entity -> entity != this && entity != target && !(entity instanceof ShellEntity) && !ToadHostilesSensor.isThreat(entity)
+                entity -> entity != this && entity != target && !(entity instanceof ShellEntity) && !this.isEnemy(entity)
                         && entity.getBoundingBox().inflate(0.5).clip(start, end).isPresent()).isEmpty();
     }
 
@@ -428,6 +476,34 @@ public class ToadEntity extends Villager implements GeoEntity {
             if (toad != target && toad.hasLineOfSight(target))
                 toad.getBrain().setMemoryWithExpiry(MemoryRegistry.CHEER_TARGET.get(), target, CHEER_MEMORY_TICKS);
         }
+    }
+
+    private void updateHolidayHat() {
+        ItemStack hat = this.getItemBySlot(EquipmentSlot.HEAD);
+        boolean isChristmas = HolidayUtils.isChristmas();
+        boolean isHalloween = !isChristmas && HolidayUtils.isHalloween();
+        boolean isChristmasHat = hat.is(ItemRegistry.CHRISTMAS_HAT.get());
+        boolean isMask = hat.is(TagRegistry.HALLOWEEN_MASKS);
+
+        if (this.isWearingHolidayHat) {
+            if ((isChristmas && isChristmasHat) || (isHalloween && isMask))
+                return;
+            if (isChristmasHat || isMask)
+                this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            this.isWearingHolidayHat = false;
+        } else if (hat.isEmpty() && Math.floorMod(this.getUUID().hashCode(), 100) < HOLIDAY_HAT_CHANCE) {
+            if (isChristmas)
+                this.wearHolidayHat(new ItemStack(ItemRegistry.CHRISTMAS_HAT.get()));
+            else if (isHalloween)
+                BuiltInRegistries.ITEM.getRandomElementOf(TagRegistry.HALLOWEEN_MASKS, this.random)
+                        .ifPresent(mask -> this.wearHolidayHat(new ItemStack(mask)));
+        }
+    }
+
+    private void wearHolidayHat(ItemStack hat) {
+        this.setItemSlot(EquipmentSlot.HEAD, hat);
+        this.setDropChance(EquipmentSlot.HEAD, HAT_DROP_CHANCE);
+        this.isWearingHolidayHat = true;
     }
 
     private void updateEmotion() {

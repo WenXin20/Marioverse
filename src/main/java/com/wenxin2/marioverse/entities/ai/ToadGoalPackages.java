@@ -13,6 +13,7 @@ import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
 import com.wenxin2.marioverse.entities.ai.behaviors.ThrowShell;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
 import com.wenxin2.marioverse.entities.ai.behaviors.UsePowerUp;
+import com.wenxin2.marioverse.entities.ai.behaviors.UseWeapon;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SensorRegistry;
@@ -42,6 +43,7 @@ public class ToadGoalPackages {
                 Pair.of(1, new ThrowShell()),
                 Pair.of(1, new StompEnemy()),
                 Pair.of(1, new UsePowerUp()),
+                Pair.of(1, new UseWeapon()),
                 Pair.of(2, new CollectPowerUp()),
                 Pair.of(3, new AvoidFriendlies())));
 

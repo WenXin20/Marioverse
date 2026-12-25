@@ -42,7 +42,9 @@ public class StompEnemy extends Behavior<Villager> {
             return false;
 
         this.target = toad.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-                .flatMap(entities -> entities.findClosest(entity -> toad.closerThan(entity, SEARCH_DISTANCE) && toad.canStomp(entity)))
+                .flatMap(entities -> entities
+                        .findClosest(entity -> toad.closerThan(entity, SEARCH_DISTANCE)
+                        && toad.canStomp(entity) && !toad.canUseWeaponOn(entity)))
                 .orElse(null);
         return this.target != null;
     }
@@ -59,7 +61,7 @@ public class StompEnemy extends Behavior<Villager> {
     @Override
     protected boolean canStillUse(ServerLevel world, Villager villager, long gameTime) {
         return villager instanceof ToadEntity toad && this.target != null && StompEnemy.canFight(toad)
-                && toad.canStomp(this.target) && toad.closerThan(this.target, GIVE_UP_DISTANCE);
+                && toad.canStomp(this.target) && !toad.canUseWeaponOn(this.target) && toad.closerThan(this.target, GIVE_UP_DISTANCE);
     }
 
     @Override

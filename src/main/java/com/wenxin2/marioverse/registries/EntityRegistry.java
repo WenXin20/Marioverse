@@ -554,7 +554,7 @@ public class EntityRegistry {
                 .add(Attributes.MAX_HEALTH, 8)
                 .add(Attributes.MOVEMENT_SPEED, 0.6F).build());
 
-        event.put(EntityRegistry.TOAD.get(), ToadEntity.createAttributes().build());
+        event.put(EntityRegistry.TOAD.get(), ToadEntity.createAttributes().add(Attributes.ATTACK_DAMAGE, 1.0).build());
     }
 
     public static void init() {
