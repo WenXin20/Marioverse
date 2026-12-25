@@ -1,6 +1,9 @@
 package com.wenxin2.marioverse.entities.ai.behaviors;
 
 import com.google.common.collect.ImmutableMap;
+import com.wenxin2.marioverse.entities.ToadEmotion;
+import com.wenxin2.marioverse.entities.ToadEntity;
+import com.wenxin2.marioverse.registries.MemoryRegistry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -35,7 +38,8 @@ public class GreetPlayer extends Behavior<Villager> {
     protected boolean checkExtraStartConditions(ServerLevel world, Villager villager) {
         Player nearest = villager.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER).orElse(null);
 
-        if (nearest == null || villager.isTrading() || villager.isSleeping() || !villager.closerThan(nearest, GREET_DISTANCE))
+        if (nearest == null || villager.isTrading() || villager.isSleeping() || !villager.closerThan(nearest, GREET_DISTANCE)
+                || villager.getBrain().hasMemoryValue(MemoryRegistry.CHEER_TARGET.get()))
             return false;
 
         Long seenTime = this.lastSeen.put(nearest.getUUID(), world.getGameTime());
@@ -51,6 +55,12 @@ public class GreetPlayer extends Behavior<Villager> {
         villager.playSound(this.friendly ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 1.0F,
                 0.9F + villager.getRandom().nextFloat() * 0.2F);
         world.broadcastEntityEvent(villager, this.friendly ? EntityEvent.VILLAGER_HAPPY : EntityEvent.VILLAGER_ANGRY);
+
+        if (villager instanceof ToadEntity toad) {
+            toad.showEmotion(this.friendly ? ToadEmotion.HAPPY : ToadEmotion.ANGRY, DURATION);
+            if (this.friendly)
+                toad.triggerAnim(ToadEntity.REACTION_CONTROLLER, ToadEntity.WAVE);
+        }
     }
 
     @Override

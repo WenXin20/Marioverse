@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-24T12:47:22.3633318	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-24T15:25:21.7167316	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -12,7 +12,7 @@ dbb70dd49de04356cbf59de35c41bb88d587c97e data/marioverse/tags/entity_type/cannot
 6d1a66aa70d5a1805de9f33fe2bdcb966c4c3b3a data/marioverse/tags/entity_type/cannot_reward_one_ups.json
 1b59d2089d2a804e3dce11a8628b32e62e6a9938 data/marioverse/tags/entity_type/cannot_warp.json
 28275c398084ab1959c12370c26255db9f9768e9 data/marioverse/tags/entity_type/can_be_instakill_stomped.json
-f9438d0ae3087758f08089311e4b53deb5281af6 data/marioverse/tags/entity_type/can_be_stomped.json
+0dca2351e0c50e08c8bfe6c63383b9619ebd660f data/marioverse/tags/entity_type/can_be_stomped.json
 59e1812141723acb274aba681269e081b2504e67 data/marioverse/tags/entity_type/can_bonk_blocks.json
 837b5a3de82aee31fd154b5c06e7b161cd2a3054 data/marioverse/tags/entity_type/can_bonk_blocks_from_side.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/can_break_blocks_as_mega.json

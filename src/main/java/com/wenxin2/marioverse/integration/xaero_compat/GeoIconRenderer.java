@@ -11,9 +11,12 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.client.renderers.entities.layers.ToadProfessionLayer;
+import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -61,7 +64,7 @@ public class GeoIconRenderer {
         T animatable = (T) entity;
         RadarIconModelConfig formConfig = ((RadarIconModelForm) parameters.form).getConfig();
         RadarIconModelConfig config = formConfig != null ? formConfig : parameters.defaultModelConfig;
-        IconParts icon = new IconParts(config);
+        IconParts icon = new IconParts(config, entity);
         boolean allParts = icon.names.stream().allMatch(part -> part.startsWith(EXCLUDE_PREFIX));
 
         GeoModel<T> geoModel = renderer.getGeoModel();
@@ -101,7 +104,8 @@ public class GeoIconRenderer {
     }
 
     private static void collectBone(PoseStack poseStack, GeoBone bone, IconParts icon, boolean visible) {
-        if (bone.getName().startsWith(ARMOR_PREFIX) || icon.names.contains(EXCLUDE_PREFIX + bone.getName()))
+        if (bone.getName().startsWith(ARMOR_PREFIX) || icon.hiddenBones.contains(bone.getName())
+                || icon.names.contains(EXCLUDE_PREFIX + bone.getName()))
             return;
 
         boolean boneVisible = visible || icon.names.contains(bone.getName());
@@ -195,13 +199,21 @@ public class GeoIconRenderer {
     private static class IconParts {
         private final List<String> names;
         private final List<String> mainNames;
+        private final Set<String> hiddenBones = new HashSet<>();
         private final List<GeoVertex> backFaces = new ArrayList<>();
         private final List<GeoVertex> frontFaces = new ArrayList<>();
         private final List<GeoVertex> mainVertices = new ArrayList<>();
 
-        private IconParts(RadarIconModelConfig config) {
+        private IconParts(RadarIconModelConfig config, Entity entity) {
             this.names = config.modelPartsFields != null ? config.modelPartsFields : List.of();
             this.mainNames = config.modelMainPartFieldAliases != null ? config.modelMainPartFieldAliases : List.of();
+
+            if (entity instanceof ToadEntity toad) {
+                for (ToadEmotion emotion : ToadEmotion.VALUES) {
+                    if (emotion != toad.getEmotion())
+                        this.hiddenBones.add(emotion.getBoneName());
+                }
+            }
         }
     }
 }

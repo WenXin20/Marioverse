@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.client.models.entities;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import net.minecraft.client.renderer.RenderType;
@@ -12,8 +13,7 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class ToadModel extends GeoModel<ToadEntity> {
-    private static final String[] HIDDEN_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm",
-            "happy", "grin", "shocked", "scared", "curious", "sad", "angry"};
+    private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm"};
 
     public ToadModel() {
         super();
@@ -53,22 +53,25 @@ public class ToadModel extends GeoModel<ToadEntity> {
         float swing = Mth.cos(animationState.getLimbSwing() * 0.6662F) * animationState.getLimbSwingAmount();
 
         if (entityData != null) {
-            this.setRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
+            this.addRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
         }
 
-        this.setRotation("leftLeg", swing * 0.7F, 0.0F);
-        this.setRotation("rightLeg", -swing * 0.7F, 0.0F);
-        this.setRotation("leftArm", -swing, 0.0F);
-        this.setRotation("rightArm", swing, 0.0F);
+        this.addRotation("leftLeg", swing * 0.7F, 0.0F);
+        this.addRotation("rightLeg", -swing * 0.7F, 0.0F);
+        this.addRotation("leftArm", -swing, 0.0F);
+        this.addRotation("rightArm", swing, 0.0F);
 
-        for (String name : HIDDEN_BONES)
+        for (String name : ARMOR_BONES)
             this.getBone(name).ifPresent(bone -> bone.setHidden(true));
+        for (ToadEmotion emotion : ToadEmotion.VALUES)
+            this.getBone(emotion.getBoneName()).ifPresent(bone -> bone.setHidden(emotion != animatable.getEmotion()));
     }
 
-    private void setRotation(String name, float rotX, float rotY) {
+    private void addRotation(String name, float rotX, float rotY) {
         this.getBone(name).ifPresent(bone -> {
-            bone.setRotX(rotX);
-            bone.setRotY(rotY);
+            bone.setRotX(bone.getRotX() + rotX);
+            bone.setRotY(bone.getRotY() + rotY);
+            bone.resetStateChanges();
         });
     }
 }

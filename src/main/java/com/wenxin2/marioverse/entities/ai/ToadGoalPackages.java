@@ -4,9 +4,11 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
 import com.wenxin2.marioverse.registries.EntityRegistry;
+import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SensorRegistry;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -29,6 +31,8 @@ public class ToadGoalPackages {
     public static void addGoals(Brain<Villager> brain, boolean isBaby) {
         GreetPlayer greetPlayer = new GreetPlayer();
 
+        brain.addActivity(Activity.CORE, ImmutableList.of(Pair.of(1, new CheerForPlayer())));
+
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(
                     Pair.of(1, greetPlayer),
@@ -44,6 +48,13 @@ public class ToadGoalPackages {
         brain.addActivityWithConditions(Activity.MEET, ToadGoalPackages.getSocialPackage(greetPlayer),
                 ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT)));
         brain.addActivity(Activity.IDLE, ToadGoalPackages.getSocialPackage(greetPlayer));
+    }
+
+    public static ImmutableList<MemoryModuleType<?>> getMemories() {
+        return ImmutableList.<MemoryModuleType<?>>builder()
+                .addAll(Villager.MEMORY_TYPES)
+                .add(MemoryRegistry.CHEER_TARGET.get())
+                .build();
     }
 
     public static ImmutableList<SensorType<? extends Sensor<? super Villager>>> getSensors() {

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.wenxin2.marioverse.blocks.entities.GoalPoleBlockEntity;
 import com.wenxin2.marioverse.blocks.properties.BlockStatePropertyRegistry;
 import com.wenxin2.marioverse.blocks.states.ColumnBlockStates;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
@@ -253,11 +254,14 @@ public class GoalPoleBlock extends Block implements SimpleWaterloggedBlock, Enti
                 double flagStartTop = Math.min(posBottom.getY() + GoalPoleBlock.FLAG_HEIGHT + GoalPoleBlock.FLAG_BOTTOM_MARGIN, flagRestTop);
                 double flagTargetTop = Mth.clamp(entity.getY() + entity.getBbHeight(), flagStartTop, flagRestTop);
 
-                if (level instanceof ServerLevel serverWorld) {
+                if (level instanceof ServerLevel serverLevel) {
                     double particleY = Mth.clamp(entity.getY() + entity.getBbHeight(), posBottom.getY(), posTop.getY() + 1.0) + 0.75;
-                    serverWorld.sendParticles(this.getParticleForHeight(relativeHeight),
+                    serverLevel.sendParticles(this.getParticleForHeight(relativeHeight),
                             posTop.getX() + 0.5, particleY, posTop.getZ() + 0.5, 1, 0.0, 0.0, 0.0, 0.0);
                     this.updateConnectedFlags(level, pos, true);
+
+                    if (entity instanceof LivingEntity livingEntity)
+                        ToadEntity.cheerNearby(serverLevel, livingEntity);
                 }
 
                 if (level.getBlockEntity(posTop) != null && level.getBlockEntity(posTop) instanceof GoalPoleBlockEntity goalPoleTopBE) {

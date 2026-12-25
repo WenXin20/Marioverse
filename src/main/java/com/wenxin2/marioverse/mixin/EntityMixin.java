@@ -8,6 +8,7 @@ import com.wenxin2.marioverse.blocks.ClearWarpPipeBlock;
 import com.wenxin2.marioverse.blocks.WarpPipeBlock;
 import com.wenxin2.marioverse.entities.KoopaTroopaEntity;
 import com.wenxin2.marioverse.entities.ShellEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.WarpLinkableEntity;
 import com.wenxin2.marioverse.entities.power_ups.OneUpMushroomEntity;
 import com.wenxin2.marioverse.integration.sable_compat.SableProvider;
@@ -479,6 +480,11 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
 
                         if (stompingEntity.level() instanceof ServerLevel serverWorld)
                             ServerParticleUtils.spawnParticleRingAboveEntity(ParticleTypes.CRIT, serverWorld, damagedEntity, radius, 0, numParticles);
+
+                        if (damagedEntity instanceof ToadEntity toad) {
+                            toad.bounceOnHead(stompingEntity);
+                            break;
+                        }
 
                         boolean hasNoArmor = true;
                         for (ItemStack armorSlot : damagedEntity.getArmorSlots()) {

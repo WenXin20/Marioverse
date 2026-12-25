@@ -16,8 +16,12 @@ public class XaeroIconVariants {
     }
 
     public static Object getToadVariant(ResourceLocation texture, EntityRenderer<?> renderer, Entity entity) {
-        if (!(entity instanceof ToadEntity toad) || !toad.showsProfession())
+        if (!(entity instanceof ToadEntity toad))
             return String.valueOf(texture);
-        return texture + "/" + BuiltInRegistries.VILLAGER_PROFESSION.getKey(toad.getVillagerData().getProfession());
+
+        String variant = texture + "/" + toad.getEmotion().getBoneName();
+        if (!toad.showsProfession())
+            return variant;
+        return variant + "/" + BuiltInRegistries.VILLAGER_PROFESSION.getKey(toad.getVillagerData().getProfession());
     }
 }

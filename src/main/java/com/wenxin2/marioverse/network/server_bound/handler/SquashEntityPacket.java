@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.network.server_bound.handler;
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.entities.KoopaTroopaEntity;
 import com.wenxin2.marioverse.entities.ShellEntity;
+import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.power_ups.OneUpMushroomEntity;
 import com.wenxin2.marioverse.entities.projectiles.LargeSnowballProjectile;
 import com.wenxin2.marioverse.network.server_bound.data.SquashEntityPayload;
@@ -108,6 +109,11 @@ public class SquashEntityPacket {
 
                         if (damagedEntity instanceof LargeSnowballProjectile snowball)
                             snowball.discardEffectsOnSideHit(damagedEntity.level(), damagedEntity.blockPosition(), null);
+
+                        if (damagedEntity instanceof ToadEntity toad) {
+                            toad.bounceOnHead(stompingEntity);
+                            break;
+                        }
 
                         boolean hasNoArmor = true;
                         if (damagedEntity instanceof LivingEntity livingEntity) {
