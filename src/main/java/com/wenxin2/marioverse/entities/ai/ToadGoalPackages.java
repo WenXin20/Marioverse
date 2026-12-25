@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
@@ -31,7 +32,9 @@ public class ToadGoalPackages {
     public static void addGoals(Brain<Villager> brain, boolean isBaby) {
         GreetPlayer greetPlayer = new GreetPlayer();
 
-        brain.addActivity(Activity.CORE, ImmutableList.of(Pair.of(1, new CheerForPlayer())));
+        brain.addActivity(Activity.CORE, ImmutableList.of(
+                Pair.of(1, new CheerForPlayer()),
+                Pair.of(1, new StompEnemy())));
 
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(
@@ -65,6 +68,8 @@ public class ToadGoalPackages {
                 sensors.add(SensorRegistry.TOAD_BABIES.get());
             else if (sensor == SensorType.VILLAGER_HOSTILES)
                 sensors.add(SensorRegistry.TOAD_HOSTILES.get());
+            else if (sensor == SensorType.HURT_BY)
+                sensors.add(SensorRegistry.TOAD_HURT_BY.get());
             else sensors.add(sensor);
         }
         return sensors.build();

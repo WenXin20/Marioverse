@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-24T15:25:21.7167316	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-25T00:43:50.1991018	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -38,7 +38,7 @@ bb5bd7b027d1bb8941ccc3f06f3627805426cc8c data/marioverse/tags/entity_type/can_pi
 34c775d6a5fcf75ba1b2542746b9e42705724ca2 data/marioverse/tags/entity_type/can_shoot_supplementaries_cannon.json
 693a2494720d1494ef285de4430dab15caff2dee data/marioverse/tags/entity_type/can_smash_blocks.json
 837b5a3de82aee31fd154b5c06e7b161cd2a3054 data/marioverse/tags/entity_type/can_smash_blocks_from_side.json
-aeb24f4da760ca691b7300c18413c7baaa27aafe data/marioverse/tags/entity_type/can_stomp_enemies.json
+552865198dc9eab8d8b02b8562808d7af6e9e179 data/marioverse/tags/entity_type/can_stomp_enemies.json
 3a14066743d7a34e01eaa29837854934e775e7e3 data/marioverse/tags/entity_type/can_walk_on_quicksand.json
 dd5ddaddae058e14840d406350d553c5f1fd8e40 data/marioverse/tags/entity_type/can_wear_costumes.json
 3670ba84e35a530e3e1b1a5c5ab4d0eff41767a0 data/marioverse/tags/entity_type/can_wear_hats.json

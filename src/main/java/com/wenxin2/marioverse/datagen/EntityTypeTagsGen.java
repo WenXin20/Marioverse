@@ -407,6 +407,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES);
 
         tag(TagRegistry.CAN_STOMP_ENEMIES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)

@@ -39,7 +39,8 @@ public class GreetPlayer extends Behavior<Villager> {
         Player nearest = villager.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER).orElse(null);
 
         if (nearest == null || villager.isTrading() || villager.isSleeping() || !villager.closerThan(nearest, GREET_DISTANCE)
-                || villager.getBrain().hasMemoryValue(MemoryRegistry.CHEER_TARGET.get()))
+                || villager.getBrain().hasMemoryValue(MemoryRegistry.CHEER_TARGET.get())
+                || (villager instanceof ToadEntity toad && toad.isGrieving()))
             return false;
 
         Long seenTime = this.lastSeen.put(nearest.getUUID(), world.getGameTime());

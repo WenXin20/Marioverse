@@ -25,7 +25,8 @@ public class CheerForPlayer extends Behavior<Villager> {
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel world, Villager villager) {
-        return !villager.isSleeping() && !villager.isTrading() && !villager.getBrain().isActive(Activity.PANIC);
+        return !villager.isSleeping() && !villager.isTrading() && !villager.getBrain().isActive(Activity.PANIC)
+                && !(villager instanceof ToadEntity toad && toad.isGrieving());
     }
 
     @Override
