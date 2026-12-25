@@ -70,9 +70,7 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
         for (String name : ARMOR_BONES)
             this.getBone(name).ifPresent(bone -> bone.setHidden(true));
-
-        this.getBone("hat").ifPresent(bone -> bone.setHidden(!animatable.getItemBySlot(EquipmentSlot.HEAD).isEmpty()));
-
+        
         for (ToadEmotion emotion : ToadEmotion.VALUES)
             this.getBone(emotion.getBoneName()).ifPresent(bone -> bone.setHidden(emotion != animatable.getEmotion()));
     }
