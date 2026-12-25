@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-25T00:43:50.1991018	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-25T07:37:39.8653823	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -106,15 +106,15 @@ aeb24f4da760ca691b7300c18413c7baaa27aafe data/marioverse/tags/entity_type/red_ko
 1c2b1027227b45887d367477be5a83f1bca9f1a6 data/marioverse/tags/entity_type/snowball_can_instakill.json
 13bdbb8e4bc64dd2861b1fbb149d65c693bfd760 data/marioverse/tags/entity_type/snowball_immune.json
 6ea081ba5ae3d243c4206256eeb037b9a84f06ca data/marioverse/tags/entity_type/snowman.json
-544e2ee00b9167499cf35ead543c687cf0423ca8 data/marioverse/tags/entity_type/snowman_can_attack.json
+b4023752b5b1cb8ca5abbe9dec281d63736b98a3 data/marioverse/tags/entity_type/snowman_can_attack.json
 dbb70dd49de04356cbf59de35c41bb88d587c97e data/marioverse/tags/entity_type/snowman_defends_against.json
 da9ec5f7ed64a0d225e00ee60b8e6d6408b431fb data/marioverse/tags/entity_type/snowman_never_attacks.json
 c923c56ac30dbd17b4c64c0310356b47f160132e data/marioverse/tags/entity_type/snow_pokeys.json
-6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/snow_pokey_can_attack.json
+f362ef72d6aac79b9ec164b5fdbaa8b00bb89433 data/marioverse/tags/entity_type/snow_pokey_can_attack.json
 659f755db95cec7ee3f93718a8d2c79e50583b3e data/marioverse/tags/entity_type/spike_panel_immune.json
 f32abf517bf97e61dee70e9d6a198e3f0811ed6a data/marioverse/tags/entity_type/spiny_cheep_cheep_avoids.json
 aeb24f4da760ca691b7300c18413c7baaa27aafe data/marioverse/tags/entity_type/spiny_cheep_cheep_can_attack.json
-6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/splunkin_can_attack.json
+f362ef72d6aac79b9ec164b5fdbaa8b00bb89433 data/marioverse/tags/entity_type/splunkin_can_attack.json
 b2b3127fa9ea194af6d1c99652122f6f0df458ea data/marioverse/tags/entity_type/super_star_immune.json
 aae74dbfd956d87ff479f152e6ffb1e5896ee01e data/marioverse/tags/entity_type/thorns_immune.json
 1bc9c0a747bbb795ee041fa7bd2b3dd33d77e482 data/marioverse/tags/entity_type/toad_avoids.json

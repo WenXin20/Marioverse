@@ -987,6 +987,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityType.MAGMA_CUBE);
 
         tag(TagRegistry.SNOW_POKEY_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.SNOW_POKEY_ENTITIES)
@@ -994,6 +995,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.SNOW_POKEY_BODY.get());
 
         tag(TagRegistry.SNOWMAN_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
                 .add(EntityType.VILLAGER)
@@ -1029,6 +1031,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.SPLUNKIN_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.SUPER_STAR_IMMUNE)
