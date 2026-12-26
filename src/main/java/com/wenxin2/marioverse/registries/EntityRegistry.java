@@ -24,6 +24,7 @@ import com.wenxin2.marioverse.entities.PokeyEntity;
 import com.wenxin2.marioverse.entities.PorcupufferEntity;
 import com.wenxin2.marioverse.entities.RedKoopaShellEntity;
 import com.wenxin2.marioverse.entities.RedKoopaTroopaEntity;
+import com.wenxin2.marioverse.entities.SeatEntity;
 import com.wenxin2.marioverse.entities.SnowPokeyBodyEntity;
 import com.wenxin2.marioverse.entities.SnowPokeyEntity;
 import com.wenxin2.marioverse.entities.SnowmanBodyEntity;
@@ -102,10 +103,11 @@ public class EntityRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<PorcupufferEntity>> PORCUPUFFER;
     public static final DeferredHolder<EntityType<?>, EntityType<RedKoopaShellEntity>> RED_KOOPA_SHELL;
     public static final DeferredHolder<EntityType<?>, EntityType<RedKoopaTroopaEntity>> RED_KOOPA_TROOPA;
-    public static final DeferredHolder<EntityType<?>, EntityType<SnowPokeyEntity>> SNOW_POKEY;
+    public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT;
     public static final DeferredHolder<EntityType<?>, EntityType<SnowPokeyBodyEntity>> SNOW_POKEY_BODY;
-    public static final DeferredHolder<EntityType<?>, EntityType<SnowmanEntity>> SNOWMAN;
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowPokeyEntity>> SNOW_POKEY;
     public static final DeferredHolder<EntityType<?>, EntityType<SnowmanBodyEntity>> SNOWMAN_BODY;
+    public static final DeferredHolder<EntityType<?>, EntityType<SnowmanEntity>> SNOWMAN;
     public static final DeferredHolder<EntityType<?>, EntityType<SnowmanLargeBodyEntity>> SNOWMAN_LARGE_BODY;
     public static final DeferredHolder<EntityType<?>, EntityType<SpinyCheepCheepEntity>> SPINY_CHEEP_CHEEP;
     public static final DeferredHolder<EntityType<?>, EntityType<SplunkinEntity>> SPLUNKIN;
@@ -271,7 +273,8 @@ public class EntityRegistry {
                         .sized(0.875F, 0.875F).ridingOffset(0.075F).build("splunkin"));
         TOAD = Marioverse.ENTITIES.register("toad",
                 () -> EntityType.Builder.of(ToadEntity::new, MobCategory.MISC)
-                        .sized(0.6F, 1.7F).eyeHeight(0.8F).clientTrackingRange(10).build("toad"));
+                        .sized(0.6F, 1.7F).eyeHeight(0.8F).ridingOffset(-0.1875F)
+                        .clientTrackingRange(10).build("toad"));
 
         MUSHROOT_BOAT = Marioverse.ENTITIES.register("mushroot_boat",
                 () -> EntityType.Builder.<WoodTypeBoat>of((type, level)
@@ -293,6 +296,11 @@ public class EntityRegistry {
                                 -> new WoodTypeChestBoat(type, level, ItemRegistry.SPOOKROOT_CHEST_BOAT.get()), MobCategory.MISC)
                         .sized(1.375F, 0.5625F).clientTrackingRange(10)
                         .build("spookroot_chest_boat"));
+
+        SEAT = Marioverse.ENTITIES.register("seat",
+                () -> EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                        .sized(0.25F, 0.25F).passengerAttachments(0.0F).fireImmune()
+                        .clientTrackingRange(10).build("seat"));
     }
 
     @SubscribeEvent

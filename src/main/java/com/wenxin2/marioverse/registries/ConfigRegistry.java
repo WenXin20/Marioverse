@@ -91,6 +91,7 @@ public class ConfigRegistry {
 
     public static final String CATEGORY_CHRISTMAS = "christmas";
     public static final String CATEGORY_HALLOWEEN = "halloween";
+    public static final String CATEGORY_NEW_YEAR = "new_year";
 
     private final ModConfigSpec COMMON_SPEC;
     private final ModConfigSpec STARTUP_SPEC;
@@ -132,6 +133,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue DISABLE_JUMP_SOUND;
     public static ModConfigSpec.BooleanValue DISABLE_MARIOVERSE_TABS;
     public static ModConfigSpec.BooleanValue DISABLE_MOB_MASKS;
+    public static ModConfigSpec.BooleanValue DISABLE_NEW_YEAR_FIREWORKS;
     public static ModConfigSpec.BooleanValue DISABLE_PAYMENTS_TAB;
     public static ModConfigSpec.BooleanValue DISABLE_PIPE_PRICES;
     public static ModConfigSpec.BooleanValue DISABLE_PLAYER_WARP_DISRUPTING;
@@ -154,6 +156,7 @@ public class ConfigRegistry {
     public static ModConfigSpec.BooleanValue FLAG_WEATHER_REACTIONS;
     public static ModConfigSpec.BooleanValue FORCE_CHRISTMAS_HATS;
     public static ModConfigSpec.BooleanValue FORCE_MOB_MASKS;
+    public static ModConfigSpec.BooleanValue FORCE_NEW_YEAR_FIREWORKS;
     public static ModConfigSpec.BooleanValue ICE_FLOWER_POWERS_ALL_MOBS;
     public static ModConfigSpec.BooleanValue LUIGI_ABILITY_DOUBLE_JUMP;
     public static ModConfigSpec.BooleanValue MARIO_ABILITY_DOUBLE_JUMP;
@@ -1135,6 +1138,17 @@ public class ConfigRegistry {
                             .comment("Force Boos, Dry Bones, Goombas, Koopas, Snow Pokeys, & Snowmen to spawn wearing Christmas hats at any time.")
                             .comment("§9[Default: false]")
                             .define("force_christmas_hats", false);
+                BUILDER.pop();
+
+                BUILDER.push(CATEGORY_NEW_YEAR);
+                    DISABLE_NEW_YEAR_FIREWORKS = BUILDER.translation("configuration.marioverse.disable_new_year_fireworks")
+                            .comment("Ban Toads from staying up late & launching fireworks on New Year's Eve & New Year's Day.")
+                            .comment("§9[Default: false]")
+                            .define("disable_new_year_fireworks", false);
+                    FORCE_NEW_YEAR_FIREWORKS = BUILDER.translation("configuration.marioverse.force_new_year_fireworks")
+                            .comment("Force Toads to stay up late & launch fireworks on any night.")
+                            .comment("§9[Default: false]")
+                            .define("force_new_year_fireworks", false);
                 BUILDER.pop();
 
                 BUILDER.push(CATEGORY_HALLOWEEN);

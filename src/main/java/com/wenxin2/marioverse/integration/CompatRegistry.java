@@ -67,10 +67,12 @@ public class CompatRegistry {
     public static final TagKey<Block> CREATE_COPYCAT_ALLOW = TagRegistry.blockTags("create", "copycat_allow");
     public static final TagKey<Block> CREATE_MOVABLE_EMPTY_COLLIDER = TagRegistry.blockTags("create", "movable_empty_collider");
     public static final TagKey<Block> CREATE_SAFE_NBT = TagRegistry.blockTags("create", "safe_nbt");
+    public static final TagKey<Block> CREATE_SEATS = TagRegistry.blockTags("create", "seats");
     public static final TagKey<Block> CREATE_SIMPLE_MOUNTED_STORAGE = TagRegistry.blockTags("create", "simple_mounted_storage");
     public static final TagKey<Block> CREATE_SINGLE_BLOCK_INVENTORIES = TagRegistry.blockTags("create", "single_block_inventories");
     public static final TagKey<Block> SUPP_CANDLE_HOLDERS = TagRegistry.blockTags("supplementaries", "candle_holders");
     public static final TagKey<Block> SUPP_SCONCES = TagRegistry.blockTags("supplementaries", "sconces");
+    public static final TagKey<Block> TERRA_FURNITURE_CHAIRS = TagRegistry.blockTags("terra_furniture", "house_chair");
     public static final TagKey<Block> TF_TROPHIES = TagRegistry.blockTags("twilightforest", "trophies");
 
     private static <T> Supplier<@Nullable T> make(String name, Registry<T> registry) {

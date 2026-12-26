@@ -154,6 +154,7 @@ public class TagRegistry {
     public static final TagKey<Block> QUESTION_BLOCKS_CAN_PLACE = blockTags("question_blocks_can_place");
     public static final TagKey<Block> QUESTION_PANEL_BLOCKS = blockTags("question_panels");
     public static final TagKey<Block> SCREWS = blockTags("screws");
+    public static final TagKey<Block> SITTABLE_BLOCKS = blockTags("sittable_blocks");
     public static final TagKey<Block> SMASHABLE_BLOCKS = blockTags("smashable_blocks");
     public static final TagKey<Block> SNOWBALL_EXTINGUISHES = blockTags("snowball_extinguishes");
     public static final TagKey<Block> SPOOKROOT_LOGS = blockTags("spookroot_logs");
@@ -486,21 +487,23 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> RED_KOOPA_SHELL_CANNOT_ATTACK = entityTypeTags("red_koopa_shell_cannot_attack");
     public static final TagKey<EntityType<?>> RED_KOOPA_SHELL_CAN_INSTAKILL = entityTypeTags("red_koopa_shell_can_instakill");
     public static final TagKey<EntityType<?>> RED_KOOPA_TROOPA_CAN_ATTACK = entityTypeTags("red_koopa_troopa_can_attack");
+    public static final TagKey<EntityType<?>> SITTABLE_ENTITIES = entityTypeTags("sittable_entities");
     public static final TagKey<EntityType<?>> SNOWBALL_CAN_INSTAKILL = entityTypeTags("snowball_can_instakill");
     public static final TagKey<EntityType<?>> SNOWBALL_IMMUNE = entityTypeTags("snowball_immune");
-    public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
-    public static final TagKey<EntityType<?>> SNOW_POKEY_CAN_ATTACK = entityTypeTags("snow_pokey_can_attack");
-    public static final TagKey<EntityType<?>> SNOW_POKEY_ENTITIES = entityTypeTags("snow_pokeys");
-    public static final TagKey<EntityType<?>> SNOWMAN_ENTITIES = entityTypeTags("snowman");
     public static final TagKey<EntityType<?>> SNOWMAN_CAN_ATTACK = entityTypeTags("snowman_can_attack");
     public static final TagKey<EntityType<?>> SNOWMAN_DEFENDS_AGAINST = entityTypeTags("snowman_defends_against");
+    public static final TagKey<EntityType<?>> SNOWMAN_ENTITIES = entityTypeTags("snowman");
     public static final TagKey<EntityType<?>> SNOWMAN_NEVER_ATTACKS = entityTypeTags("snowman_never_attacks");
+    public static final TagKey<EntityType<?>> SNOW_POKEY_CAN_ATTACK = entityTypeTags("snow_pokey_can_attack");
+    public static final TagKey<EntityType<?>> SNOW_POKEY_ENTITIES = entityTypeTags("snow_pokeys");
     public static final TagKey<EntityType<?>> SPIKE_PANEL_IMMUNE = entityTypeTags("spike_panel_immune");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_AVOIDS = entityTypeTags("spiny_cheep_cheep_avoids");
     public static final TagKey<EntityType<?>> SPINY_CHEEP_CHEEP_CAN_ATTACK = entityTypeTags("spiny_cheep_cheep_can_attack");
     public static final TagKey<EntityType<?>> SPLUNKIN_CAN_ATTACK = entityTypeTags("splunkin_can_attack");
     public static final TagKey<EntityType<?>> SUPER_STAR_IMMUNE = entityTypeTags("super_star_immune");
+    public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
     public static final TagKey<EntityType<?>> TOAD_AVOIDS = entityTypeTags("toad_avoids");
+    public static final TagKey<EntityType<?>> TOAD_MOUNTS = entityTypeTags("toad_mounts");
     public static final TagKey<EntityType<?>> TRAVELS_HEAD_FIRST_IN_PIPES = entityTypeTags("travels_head_first_in_pipes");
     public static final TagKey<EntityType<?>> WARP_PIPE_CANNOT_SPAWN = entityTypeTags("warp_pipe_cannot_spawn");
 

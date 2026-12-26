@@ -35,7 +35,7 @@ public class PlayParkour extends Behavior<Villager> {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel world, Villager villager) {
         if (!(villager instanceof ToadEntity toad) || world.getGameTime() < this.nextStartTime || !toad.onGround()
-                || toad.isGrieving() || toad.isTrading() || toad.isSleeping())
+                || toad.isGrieving() || toad.isTrading() || toad.isSleeping() || toad.isPassenger())
             return false;
 
         this.nextStartTime = world.getGameTime() + toad.getRandom().nextIntBetweenInclusive(MIN_COOLDOWN, MAX_COOLDOWN);

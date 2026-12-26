@@ -17,6 +17,8 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 public class EntityTypeTagsGen extends EntityTypeTagsProvider {
     private static final ResourceLocation AUTOMOBILE = ResourceLocation.fromNamespaceAndPath("automobility", "automobile");
     private static final ResourceLocation AUTOMOBILITY_HITBOX = ResourceLocation.fromNamespaceAndPath("automobility", "hitbox");
+    private static final ResourceLocation CREATE_SEAT = ResourceLocation.fromNamespaceAndPath("create", "seat");
+    private static final ResourceLocation CUSHION = ResourceLocation.withDefaultNamespace("cushion");
     private static final ResourceLocation FEMALE_VILLAGER = ResourceLocation.fromNamespaceAndPath("mca", "female_villager");
     private static final ResourceLocation FEMALE_ZOMBIE_VILLAGER = ResourceLocation.fromNamespaceAndPath("mca", "female_zombie_villager");
     private static final ResourceLocation GUARD_VILLAGER = ResourceLocation.fromNamespaceAndPath("guardvillagers", "guard");
@@ -987,6 +989,11 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.QUESTION_BLOCK_CANNOT_SPAWN);
 
+        tag(TagRegistry.SITTABLE_ENTITIES)
+                .add(EntityRegistry.SEAT.get())
+                .addOptional(CREATE_SEAT)
+                .addOptional(CUSHION);
+
         tag(TagRegistry.SNOWBALL_CAN_INSTAKILL)
                 .addTag(TagRegistry.CHEEP_CHEEPS)
                 .addTag(TagRegistry.GOOMBA_ENTITIES)
@@ -1069,6 +1076,14 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.SNOW_POKEY_ENTITIES)
                 .add(EntityRegistry.BOO.get())
                 .add(EntityRegistry.DRY_BONES.get());
+
+        tag(TagRegistry.TOAD_MOUNTS)
+                .add(EntityType.CAMEL)
+                .add(EntityType.DONKEY)
+                .add(EntityType.HORSE)
+                .add(EntityType.MULE)
+                .add(EntityType.PIG)
+                .add(EntityType.STRIDER);
 
         tag(TagRegistry.TRAVELS_HEAD_FIRST_IN_PIPES)
                 .add(EntityRegistry.FIRE_GOOMBA.get())

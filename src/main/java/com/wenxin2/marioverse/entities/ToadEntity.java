@@ -63,17 +63,24 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class ToadEntity extends Villager implements GeoEntity {
+    public static final String HOLD_CONTROLLER = "hold_controller";
+    public static final String POSE_CONTROLLER = "pose_controller";
     public static final String REACTION_CONTROLLER = "reaction_controller";
     public static final String BOUNCED = "bounced";
     public static final String CHEER = "cheer";
+    public static final String PLACE = "place";
     public static final String WAVE = "wave";
     public static final double FALLING_GRAVITY = 1.5;
     public static final double MAX_JUMP_HEIGHT = 5.0;
     public static final double STOMP_CLEARANCE = 0.8;
     private static final RawAnimation BOUNCED_ANIM = RawAnimation.begin().thenPlay("misc.bounced");
     private static final RawAnimation CHEER_ANIM = RawAnimation.begin().thenLoop("misc.cheer");
+    private static final RawAnimation HOLD_ANIM = RawAnimation.begin().thenLoop("misc.hold");
     private static final RawAnimation JUMP_ANIM = RawAnimation.begin().thenPlayAndHold("move.jump");
     private static final RawAnimation PANIC_ANIM = RawAnimation.begin().thenLoop("move.panic");
+    private static final RawAnimation PLACE_ANIM = RawAnimation.begin().thenPlay("misc.place");
+    private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("misc.sit");
+    private static final RawAnimation SLEEP_ANIM = RawAnimation.begin().thenLoop("misc.sleep");
     private static final RawAnimation SPAWN_ANIM = RawAnimation.begin().thenPlayAndHold("misc.spawn");
     private static final RawAnimation WAVE_ANIM = RawAnimation.begin().thenPlay("misc.wave");
     private static final List<ToadEmotion> GRIEF_EMOTIONS = List.of(ToadEmotion.SAD, ToadEmotion.ANGRY, ToadEmotion.SHOCKED);
@@ -101,6 +108,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private int reactionTicks;
     private ToadEmotion grief = ToadEmotion.SAD;
     private long griefEndTime;
+    private boolean isHoldingProp;
     private boolean isRunningBrain;
     private boolean isShowingTrade;
     private boolean isUsingShell;
@@ -113,9 +121,12 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, POSE_CONTROLLER, 3, this::poseController));
+        controllers.add(new AnimationController<>(this, HOLD_CONTROLLER, 3, this::holdController));
         controllers.add(new AnimationController<>(this, REACTION_CONTROLLER, 3, this::reactionController)
                 .triggerableAnim(BOUNCED, BOUNCED_ANIM)
                 .triggerableAnim(CHEER, CHEER_ANIM)
+                .triggerableAnim(PLACE, PLACE_ANIM)
                 .triggerableAnim(WAVE, WAVE_ANIM));
     }
 
@@ -159,8 +170,11 @@ public class ToadEntity extends Villager implements GeoEntity {
             this.entityData.set(SPAWNING, false);
         if (this.reactionTicks > 0)
             this.reactionTicks--;
-        if (this.tickCount % HAT_CHECK_INTERVAL == 1)
+        if (this.tickCount % HAT_CHECK_INTERVAL == 1) {
             this.updateHolidayHat();
+            if (!this.isBaby())
+                ToadGoalPackages.updateSchedule(this.getBrain());
+        }
         this.updateEmotion();
     }
 
@@ -245,6 +259,7 @@ public class ToadEntity extends Villager implements GeoEntity {
         tag.putString("Variant", this.getToadVariant());
         tag.putInt("Grief", this.grief.ordinal());
         tag.putLong("GriefEndTime", this.griefEndTime);
+        tag.putBoolean("HoldingProp", this.isHoldingProp);
         tag.putBoolean("HolidayHat", this.isWearingHolidayHat);
         tag.putBoolean("ShowingTrade", this.isShowingTrade);
     }
@@ -257,8 +272,10 @@ public class ToadEntity extends Villager implements GeoEntity {
             this.setToadVariant(tag.getString("Variant"));
         this.grief = ToadEmotion.VALUES[Mth.clamp(tag.getInt("Grief"), 0, ToadEmotion.VALUES.length - 1)];
         this.griefEndTime = tag.getLong("GriefEndTime");
+        this.isHoldingProp = tag.getBoolean("HoldingProp");
         this.isWearingHolidayHat = tag.getBoolean("HolidayHat");
         this.isShowingTrade = tag.getBoolean("ShowingTrade");
+        this.clearProp();
     }
 
     @Nullable
@@ -538,6 +555,42 @@ public class ToadEntity extends Villager implements GeoEntity {
         if (target instanceof Player)
             return ToadEmotion.CURIOUS;
         return target instanceof ToadEntity ? ToadEmotion.HAPPY : ToadEmotion.NEUTRAL;
+    }
+
+    public boolean isRidingMount() {
+        return this.getControlledVehicle() instanceof Mob mount && mount.getType().is(TagRegistry.TOAD_MOUNTS);
+    }
+
+    public void holdProp(ItemStack stack) {
+        if (!this.isHoldingProp && !this.getOffhandItem().isEmpty())
+            return;
+
+        this.setItemSlot(EquipmentSlot.OFFHAND, stack);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        this.isHoldingProp = true;
+    }
+
+    public void clearProp() {
+        if (!this.isHoldingProp)
+            return;
+
+        this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        this.setDropChance(EquipmentSlot.OFFHAND, DEFAULT_EQUIPMENT_DROP_CHANCE);
+        this.isHoldingProp = false;
+    }
+
+    public boolean isSittingDown() {
+        return this.getVehicle() != null && this.getVehicle().shouldRiderSit();
+    }
+
+    private PlayState poseController(AnimationState<ToadEntity> state) {
+        if (this.isSleeping())
+            return state.setAndContinue(SLEEP_ANIM);
+        return this.isSittingDown() ? state.setAndContinue(SIT_ANIM) : PlayState.STOP;
+    }
+
+    private PlayState holdController(AnimationState<ToadEntity> state) {
+        return HoldableEntity.getHeldEntity(this) != null ? state.setAndContinue(HOLD_ANIM) : PlayState.STOP;
     }
 
     private PlayState reactionController(AnimationState<ToadEntity> state) {

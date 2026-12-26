@@ -1588,6 +1588,7 @@
   "entity.marioverse.porcupuffer": "Porcupuffer",
   "entity.marioverse.red_koopa_shell": "Red Koopa Shell",
   "entity.marioverse.red_koopa_troopa": "Red Koopa Troopa",
+  "entity.marioverse.seat": "Seat",
   "entity.marioverse.snow_pokey": "Snow Pokey",
   "entity.marioverse.snow_pokey_body": "Snow Pokey",
   "entity.marioverse.snowman": "Snowman",
@@ -3028,6 +3029,7 @@
 
   "marioverse.configuration.christmas": "Christmas",
   "marioverse.configuration.halloween": "Halloween",
+  "marioverse.configuration.new_year": "New Year",
 
   "configuration.marioverse.all_mobs_can_stomp": "All Mobs Can Stomp",
   "configuration.marioverse.allow_fast_travel": "Allow Fast Travel",
@@ -3081,6 +3083,7 @@
   "configuration.marioverse.disable_jump_sound": "Disable Jump Sound",
   "configuration.marioverse.disable_marioverse_tabs": "Disable Marioverse Creative Tabs",
   "configuration.marioverse.disable_mob_masks": "Disable Mob Masks",
+  "configuration.marioverse.disable_new_year_fireworks": "Disable New Year Fireworks",
   "configuration.marioverse.disable_payments_tab": "Disable Payments Tab",
   "configuration.marioverse.disable_pipe_prices": "Disable Prices",
   "configuration.marioverse.disable_player_warp_disrupting": "Disable Player Warp Disrupting",
@@ -3113,6 +3116,7 @@
   "configuration.marioverse.flag_weather_reactions": "React to Weather",
   "configuration.marioverse.force_christmas_hats": "Force Christmas Hats",
   "configuration.marioverse.force_mob_masks": "Force Mob Masks",
+  "configuration.marioverse.force_new_year_fireworks": "Force New Year Fireworks",
   "configuration.marioverse.gold_koopa_shell_coin_circle_radius": "Coin Circle Radius",
   "configuration.marioverse.gold_koopa_shell_damage": "Shell Damage",
   "configuration.marioverse.gold_koopa_troopa_hide_duration": "Hide Duration",

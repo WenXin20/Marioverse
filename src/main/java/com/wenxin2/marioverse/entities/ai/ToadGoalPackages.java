@@ -8,7 +8,10 @@ import com.wenxin2.marioverse.entities.ai.behaviors.AvoidFriendlies;
 import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.CollectPowerUp;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.LaunchFirework;
 import com.wenxin2.marioverse.entities.ai.behaviors.PlayParkour;
+import com.wenxin2.marioverse.entities.ai.behaviors.RideMount;
+import com.wenxin2.marioverse.entities.ai.behaviors.SitDown;
 import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
 import com.wenxin2.marioverse.entities.ai.behaviors.ThrowShell;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
@@ -17,6 +20,7 @@ import com.wenxin2.marioverse.entities.ai.behaviors.UseWeapon;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SensorRegistry;
+import com.wenxin2.marioverse.utils.HolidayUtils;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
@@ -30,10 +34,19 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.entity.schedule.ScheduleBuilder;
 
 public class ToadGoalPackages {
     private static final float SPEED = 0.5F;
     private static final int INTERACT_RANGE = 8;
+    private static final Schedule NEW_YEAR_SCHEDULE = new ScheduleBuilder(new Schedule())
+            .changeActivityAt(10, Activity.IDLE)
+            .changeActivityAt(2000, Activity.WORK)
+            .changeActivityAt(9000, Activity.MEET)
+            .changeActivityAt(11000, Activity.IDLE)
+            .changeActivityAt(20000, Activity.REST)
+            .build();
 
     public static void addGoals(Brain<Villager> brain, boolean isBaby) {
         GreetPlayer greetPlayer = new GreetPlayer();
@@ -45,7 +58,10 @@ public class ToadGoalPackages {
                 Pair.of(1, new UsePowerUp()),
                 Pair.of(1, new UseWeapon()),
                 Pair.of(2, new CollectPowerUp()),
-                Pair.of(3, new AvoidFriendlies())));
+                Pair.of(3, new AvoidFriendlies()),
+                Pair.of(4, new LaunchFirework()),
+                Pair.of(4, new RideMount()),
+                Pair.of(4, new SitDown())));
 
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(
@@ -64,6 +80,13 @@ public class ToadGoalPackages {
                 ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT)));
         brain.addActivity(Activity.IDLE, ToadGoalPackages.getSocialPackage(greetPlayer));
         brain.addActivity(Activity.IDLE, ImmutableList.of(Pair.of(1, new PlayParkour())));
+    }
+
+    public static void updateSchedule(Brain<Villager> brain) {
+        Schedule schedule = HolidayUtils.isNewYear() ? NEW_YEAR_SCHEDULE : Schedule.VILLAGER_DEFAULT;
+
+        if (brain.getSchedule() != schedule)
+            brain.setSchedule(schedule);
     }
 
     public static ImmutableList<MemoryModuleType<?>> getMemories() {

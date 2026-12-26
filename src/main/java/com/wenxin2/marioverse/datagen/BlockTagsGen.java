@@ -4,6 +4,7 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.integration.CompatRegistry;
 import com.wenxin2.marioverse.registries.BlockRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -1024,6 +1025,11 @@ public class BlockTagsGen extends BlockTagsProvider {
                 .add(BlockRegistry.WAXED_OXIDIZED_COPPER_SCREW.get())
                 .add(BlockRegistry.WAXED_WEATHERED_COPPER_SCREW.get())
                 .add(BlockRegistry.WEATHERED_COPPER_SCREW.get());
+
+        tag(TagRegistry.SITTABLE_BLOCKS)
+                .addTag(BlockTags.STAIRS)
+                .addOptionalTag(CompatRegistry.CREATE_SEATS)
+                .addOptionalTag(CompatRegistry.TERRA_FURNITURE_CHAIRS);
 
         tag(TagRegistry.SMASHABLE_BLOCKS)
                 .addTag(TagRegistry.CRACKED_CALCITE_BRICK_BLOCKS)

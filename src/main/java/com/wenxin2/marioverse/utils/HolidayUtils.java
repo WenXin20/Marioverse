@@ -22,4 +22,13 @@ public final class HolidayUtils {
             return true;
         return !ConfigRegistry.DISABLE_MOB_MASKS.get() && date.getMonthValue() == 10 && date.getDayOfMonth() >= 30;
     }
+
+    public static boolean isNewYear() {
+        LocalDate date = LocalDate.now();
+
+        if (ConfigRegistry.FORCE_NEW_YEAR_FIREWORKS.get())
+            return true;
+        return !ConfigRegistry.DISABLE_NEW_YEAR_FIREWORKS.get() && ((date.getMonthValue() == 12 && date.getDayOfMonth() == 31)
+                || (date.getMonthValue() == 1 && date.getDayOfMonth() == 1));
+    }
 }

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "marioverse:seat",
+    {
+      "id": "create:seat",
+      "required": false
+    },
+    {
+      "id": "minecraft:cushion",
+      "required": false
+    }
+  ]
+}

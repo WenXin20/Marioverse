@@ -8,7 +8,6 @@ import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.constant.DataTickets;
@@ -16,8 +15,6 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class ToadModel extends GeoModel<ToadEntity> {
-    private static final float HOLD_ANGLE = 1.2F;
-    private static final float SLEEPING_HEAD_ANGLE = -20.0F * Mth.DEG_TO_RAD;
     private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm"};
 
     public ToadModel() {
@@ -56,21 +53,23 @@ public class ToadModel extends GeoModel<ToadEntity> {
     public void setCustomAnimations(ToadEntity animatable, long instanceId, AnimationState<ToadEntity> animationState) {
         EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
         float swing = Mth.cos(animationState.getLimbSwing() * 0.6662F) * animationState.getLimbSwingAmount();
-        boolean isHolding = HoldableEntity.getHeldEntity(animatable) != null;
 
-        if (animatable.hasPose(Pose.SLEEPING))
-            this.addRotation("head", SLEEPING_HEAD_ANGLE, 0.0F);
-        else if (entityData != null)
+        if (entityData != null && !animatable.hasPose(Pose.SLEEPING))
             this.addRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
 
-        this.addRotation("leftLeg", swing * 0.7F, 0.0F);
-        this.addRotation("rightLeg", -swing * 0.7F, 0.0F);
-        this.addRotation("leftArm", isHolding ? HOLD_ANGLE : -swing, 0.0F);
-        this.addRotation("rightArm", isHolding ? HOLD_ANGLE : swing, 0.0F);
+        if (!animatable.isSittingDown()) {
+            this.addRotation("leftLeg", swing * 0.7F, 0.0F);
+            this.addRotation("rightLeg", -swing * 0.7F, 0.0F);
+        }
+
+        if (HoldableEntity.getHeldEntity(animatable) == null) {
+            this.addRotation("leftArm", -swing, 0.0F);
+            this.addRotation("rightArm", swing, 0.0F);
+        }
 
         for (String name : ARMOR_BONES)
             this.getBone(name).ifPresent(bone -> bone.setHidden(true));
-        
+
         for (ToadEmotion emotion : ToadEmotion.VALUES)
             this.getBone(emotion.getBoneName()).ifPresent(bone -> bone.setHidden(emotion != animatable.getEmotion()));
     }

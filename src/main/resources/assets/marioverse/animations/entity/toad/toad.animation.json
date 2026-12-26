@@ -85,6 +85,79 @@
 				}
 			}
 		},
+		"misc.hold": {
+			"loop": true,
+			"animation_length": 1.0,
+			"bones": {
+				"leftArm": {
+					"rotation": {
+						"0.0": {"vector": [-70, 0, 0]}
+					}
+				},
+				"rightArm": {
+					"rotation": {
+						"0.0": {"vector": [-70, 0, 0]}
+					}
+				}
+			}
+		},
+		"misc.place": {
+			"animation_length": 0.75,
+			"bones": {
+				"head": {
+					"rotation": {
+						"0.0": {"vector": [0, 0, 0]},
+						"0.4": {"vector": [20, 0, 0]},
+						"0.75": {"vector": [0, 0, 0]}
+					}
+				},
+				"leftArm": {
+					"rotation": {
+						"0.0": {"vector": [0, 0, 0]},
+						"0.4": {"vector": [-65, 0, 0]},
+						"0.75": {"vector": [0, 0, 0]}
+					}
+				}
+			}
+		},
+		"misc.sit": {
+			"loop": true,
+			"animation_length": 1.0,
+			"bones": {
+				"leftLeg": {
+					"rotation": {
+						"0.0": {"vector": [-90, 0, 0]}
+					},
+					"position": {
+						"0.0": {"vector": [0, 1, -4]}
+					}
+				},
+				"rightLeg": {
+					"rotation": {
+						"0.0": {"vector": [-90, 0, 0]}
+					},
+					"position": {
+						"0.0": {"vector": [0, 1, -4]}
+					}
+				}
+			}
+		},
+		"misc.sleep": {
+			"loop": true,
+			"animation_length": 1.0,
+			"bones": {
+				"root": {
+					"position": {
+						"0.0": {"vector": [0, -9.6, 0]}
+					}
+				},
+				"head": {
+					"rotation": {
+						"0.0": {"vector": [30, 0, 0]}
+					}
+				}
+			}
+		},
 		"misc.wave": {
 			"animation_length": 1.75,
 			"bones": {

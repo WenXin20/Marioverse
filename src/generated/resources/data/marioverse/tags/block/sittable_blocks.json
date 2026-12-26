@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:stairs",
+    {
+      "id": "#create:seats",
+      "required": false
+    },
+    {
+      "id": "#terra_furniture:house_chair",
+      "required": false
+    }
+  ]
+}

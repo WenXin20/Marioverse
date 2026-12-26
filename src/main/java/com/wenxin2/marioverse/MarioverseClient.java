@@ -88,6 +88,7 @@ import net.minecraft.client.model.ChestBoatModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -488,6 +489,7 @@ public class MarioverseClient {
         event.registerEntityRenderer(EntityRegistry.PORCUPUFFER.get(), PorcupufferRenderer::new);
         event.registerEntityRenderer(EntityRegistry.RED_KOOPA_SHELL.get(), KoopaShellRenderer::new);
         event.registerEntityRenderer(EntityRegistry.RED_KOOPA_TROOPA.get(), KoopaTroopaRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.SEAT.get(), NoopRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY.get(), PokeyRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOW_POKEY_BODY.get(), PokeyBodyRenderer::new);
         event.registerEntityRenderer(EntityRegistry.SNOWMAN.get(), SnowmanRenderer::new);

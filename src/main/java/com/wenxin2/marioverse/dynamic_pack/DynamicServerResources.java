@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
@@ -31,6 +32,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModList;
@@ -41,10 +43,12 @@ import org.slf4j.Logger;
 
 public final class DynamicServerResources implements PackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<ResourceLocation, byte[]> lootTables = new HashMap<>();
-    private final Map<ResourceLocation, byte[]> colorSets = new HashMap<>();
+    private final Map<ResourceLocation, byte[]> blockTags = new HashMap<>();
     private final Map<ResourceLocation, byte[]> bucketTags = new HashMap<>();
+    private final Map<ResourceLocation, byte[]> colorSets = new HashMap<>();
+    private final Map<ResourceLocation, byte[]> lootTables = new HashMap<>();
     private final Map<ResourceLocation, byte[]> recipes = new HashMap<>();
+    private static final List<String> FURNITURE_NAMES = List.of("armchair", "bench", "chair", "couch", "sofa", "stool");
     private final PackLocationInfo location;
 
     public DynamicServerResources(PackLocationInfo location) {
@@ -54,6 +58,7 @@ public final class DynamicServerResources implements PackResources {
         this.generateBucketTags();
         this.generateRecipes(RegistryEventHandlers.WARP_DOORS, "marioverse:warp_door",
                 "marioverse:warp_doors", TagRegistry.CRAFTS_WARP_DOOR);
+        this.generateSittableTag();
         this.generateRecipes(RegistryEventHandlers.WARP_TRAPDOORS, "marioverse:warp_trapdoor",
                 "marioverse:warp_trapdoors", TagRegistry.CRAFTS_WARP_TRAPDOOR);
     }
@@ -242,6 +247,10 @@ public final class DynamicServerResources implements PackResources {
         if (data != null)
             return () -> new ByteArrayInputStream(data);
 
+        byte[] blockTag = blockTags.get(location);
+        if (blockTag != null)
+            return () -> new ByteArrayInputStream(blockTag);
+
         byte[] bucketTag = bucketTags.get(location);
         if (bucketTag != null)
             return () -> new ByteArrayInputStream(bucketTag);
@@ -284,6 +293,11 @@ public final class DynamicServerResources implements PackResources {
 
                 output.accept(out, () -> buildTrapDoorBlockTag(tag).get());
             }
+        }
+
+        for (Map.Entry<ResourceLocation, byte[]> entry : blockTags.entrySet()) {
+            if (entry.getKey().getNamespace().equals(namespace))
+                output.accept(entry.getKey(), () -> new ByteArrayInputStream(entry.getValue()));
         }
 
         if (path.equals("tags/item")) {
@@ -513,6 +527,27 @@ public final class DynamicServerResources implements PackResources {
 
         byte[] data = json.toString().getBytes(StandardCharsets.UTF_8);
         return () -> new ByteArrayInputStream(data);
+    }
+
+    private void generateSittableTag() {
+        JsonArray values = new JsonArray();
+
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (DynamicServerResources.isFurniture(id.getPath(), block instanceof EntityBlock))
+                values.add(id.toString());
+        }
+
+        JsonObject json = new JsonObject();
+        json.addProperty("replace", false);
+        json.add("values", values);
+        blockTags.put(TagRegistry.SITTABLE_BLOCKS.location().withPrefix("tags/block/").withSuffix(".json"),
+                json.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static boolean isFurniture(String path, boolean hasBlockEntity) {
+        String name = path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('_')) + 1);
+        return FURNITURE_NAMES.contains(name) && !(name.equals("bench") && hasBlockEntity);
     }
 
     private static JsonObject createDoorLootTable(ResourceLocation blockId, Map<String, String> dropProperties) {

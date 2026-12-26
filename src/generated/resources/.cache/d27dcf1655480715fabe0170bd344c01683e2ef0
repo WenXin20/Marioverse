@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-20T21:47:21.5790752	Tags for minecraft:block mod id marioverse
+// 1.21.1	2026-12-26T17:26:32.0243322	Tags for minecraft:block mod id marioverse
 0d273a477729e70532eef1b6b2aedbc5fe7c59e2 data/create/tags/block/brittle.json
 2ae05645c670586c0191a5c9c3fc23facc74c41c data/create/tags/block/copycat_allow.json
 b5b05bcd88861c9f86addd1c4b4cc47c720ee239 data/create/tags/block/corals.json
@@ -153,6 +153,7 @@ e36112a8f1fed7d2a05ff106eaf9656362143461 data/marioverse/tags/block/polished_cal
 64a18dc5aeeebd750b6b8a26163067be8b023a33 data/marioverse/tags/block/question_panels.json
 b5198f3739de7f61b4b40d9e39658a2b36218478 data/marioverse/tags/block/sable/floaty.json
 3e80cdfffa963ca4b5422c2382e732ee5b66c43f data/marioverse/tags/block/screws.json
+069875d3a62c00e606720ffe43a056fd219bb2dd data/marioverse/tags/block/sittable_blocks.json
 a3c02b0be1a55969deb4073f6e31212d97aaaaee data/marioverse/tags/block/smashable_blocks.json
 9fb6cd7811f403ea26737ea108993c71ca2bc5bd data/marioverse/tags/block/snowball_extinguishes.json
 9af734d692177164b236b501f8ae8a5f38367709 data/marioverse/tags/block/spookroot_logs.json
