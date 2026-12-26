@@ -293,11 +293,11 @@ public final class DynamicServerResources implements PackResources {
 
                 output.accept(out, () -> buildTrapDoorBlockTag(tag).get());
             }
-        }
 
-        for (Map.Entry<ResourceLocation, byte[]> entry : blockTags.entrySet()) {
-            if (entry.getKey().getNamespace().equals(namespace))
-                output.accept(entry.getKey(), () -> new ByteArrayInputStream(entry.getValue()));
+            for (Map.Entry<ResourceLocation, byte[]> entry : blockTags.entrySet()) {
+                if (entry.getKey().getNamespace().equals(namespace))
+                    output.accept(entry.getKey(), () -> new ByteArrayInputStream(entry.getValue()));
+            }
         }
 
         if (path.equals("tags/item")) {
