@@ -20,7 +20,6 @@ public class TaperedArmorBufferSource implements MultiBufferSource, AutoCloseabl
     private static final float DEPTH_PADDING_SCALE = 0.5F;
     private static final float NECK = 10.0F * PIXEL;
     private static final float ARMOR_BOTTOM = 2.0F * PIXEL;
-    private static final float TORSO_BOTTOM = 3.0F * PIXEL;
     private static final float TORSO_TOP = 7.25F * PIXEL;
     private static final float HIDDEN_EDGE_OFFSET = 0.05F * PIXEL;
     private static final int WIDTH_PIXELS = 8;
@@ -28,14 +27,14 @@ public class TaperedArmorBufferSource implements MultiBufferSource, AutoCloseabl
     private static final int HEIGHT_PIXELS = 12;
     private static final int WAIST_PIXEL = 8;
     private static final int UPPER_ROWS = 3;
-    private static final int LOWER_ROWS = 5;
+    private static final int LOWER_ROWS = 7;
     private static final List<Band> UPPER_WIDTH = List.of(new Band(1, 7, 1));
     private static final List<Band> LOWER_WIDTH = List.of(new Band(0, 8, 0));
     private static final List<Band> HIDDEN_EDGES = List.of(new Band(0, 1, 1), new Band(7, 8, 6));
     private static final List<Band> UPPER_DEPTH = List.of(new Band(0, 3, 1), new Band(1, 4, 4));
     private static final List<Band> LOWER_DEPTH = List.of(new Band(0, 3, 0), new Band(1, 3, 3), new Band(1, 4, 5));
     private static final List<Band> UPPER_HEIGHT = List.of(new Band(8, 9, 0), new Band(10, 12, 1));
-    private static final List<Band> LOWER_HEIGHT = List.of(new Band(2, 4, 0), new Band(5, 8, 2));
+    private static final List<Band> LOWER_HEIGHT = List.of(new Band(0, 4, 0), new Band(5, 8, 4));
     private static final float EPSILON = 0.0001F;
     @Nullable
     private static TaperedArmorBufferSource active;
@@ -166,7 +165,7 @@ public class TaperedArmorBufferSource implements MultiBufferSource, AutoCloseabl
             float armorWaist = armorBottom + armorRow * WAIST_PIXEL;
             float waist = TORSO_TOP + padding / 3.0F;
             float top = NECK + padding * 0.6F;
-            float bottom = TORSO_BOTTOM - padding * 0.6F;
+            float bottom = ARMOR_BOTTOM - padding * 0.6F;
 
             if (this.getSpan(face, Direction.Axis.Y) < EPSILON) {
                 boolean isTop = face.getFirst().position.y >= armorWaist;
