@@ -1078,11 +1078,17 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.DRY_BONES.get());
 
         tag(TagRegistry.TOAD_MOUNTS)
+                .addTag(TagRegistry.TOAD_MOUNTS_CARROT_ON_A_STICK)
+                .addTag(TagRegistry.TOAD_MOUNTS_WARPED_FUNGUS_ON_A_STICK)
                 .add(EntityType.CAMEL)
                 .add(EntityType.DONKEY)
                 .add(EntityType.HORSE)
-                .add(EntityType.MULE)
-                .add(EntityType.PIG)
+                .add(EntityType.MULE);
+
+        tag(TagRegistry.TOAD_MOUNTS_CARROT_ON_A_STICK)
+                .add(EntityType.PIG);
+
+        tag(TagRegistry.TOAD_MOUNTS_WARPED_FUNGUS_ON_A_STICK)
                 .add(EntityType.STRIDER);
 
         tag(TagRegistry.TRAVELS_HEAD_FIRST_IN_PIPES)

@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import com.wenxin2.marioverse.entities.ai.behaviors.AvoidFriendlies;
 import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.CollectPowerUp;
+import com.wenxin2.marioverse.entities.ai.behaviors.FleeDanger;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.LaunchFirework;
 import com.wenxin2.marioverse.entities.ai.behaviors.PlayParkour;
@@ -62,6 +63,8 @@ public class ToadGoalPackages {
                 Pair.of(4, new LaunchFirework()),
                 Pair.of(4, new RideMount()),
                 Pair.of(4, new SitDown())));
+
+        brain.addActivity(Activity.PANIC, ImmutableList.of(Pair.of(0, new FleeDanger())));
 
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(

@@ -504,6 +504,8 @@ public class TagRegistry {
     public static final TagKey<EntityType<?>> THORNS_IMMUNE = entityTypeTags("thorns_immune");
     public static final TagKey<EntityType<?>> TOAD_AVOIDS = entityTypeTags("toad_avoids");
     public static final TagKey<EntityType<?>> TOAD_MOUNTS = entityTypeTags("toad_mounts");
+    public static final TagKey<EntityType<?>> TOAD_MOUNTS_CARROT_ON_A_STICK = entityTypeTags("toad_mounts_carrot_on_a_stick");
+    public static final TagKey<EntityType<?>> TOAD_MOUNTS_WARPED_FUNGUS_ON_A_STICK = entityTypeTags("toad_mounts_warped_fungus_on_a_stick");
     public static final TagKey<EntityType<?>> TRAVELS_HEAD_FIRST_IN_PIPES = entityTypeTags("travels_head_first_in_pipes");
     public static final TagKey<EntityType<?>> WARP_PIPE_CANNOT_SPAWN = entityTypeTags("warp_pipe_cannot_spawn");
 

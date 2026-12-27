@@ -82,6 +82,6 @@ public class UseWeapon extends Behavior<Villager> {
 
     private static boolean canFight(ToadEntity toad) {
         return !toad.isUsingShell() && !toad.hasFlower() && !toad.hasSuperStar() && !toad.isSleeping() && !toad.isTrading()
-                && (!toad.isPassenger() || toad.isRidingMount());
+                && (!toad.isPassenger() || toad.isOnMount());
     }
 }

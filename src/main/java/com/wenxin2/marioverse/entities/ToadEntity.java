@@ -557,6 +557,10 @@ public class ToadEntity extends Villager implements GeoEntity {
         return target instanceof ToadEntity ? ToadEmotion.HAPPY : ToadEmotion.NEUTRAL;
     }
 
+    public boolean isOnMount() {
+        return this.getVehicle() != null && this.getVehicle().getType().is(TagRegistry.TOAD_MOUNTS);
+    }
+
     public boolean isRidingMount() {
         return this.getControlledVehicle() instanceof Mob mount && mount.getType().is(TagRegistry.TOAD_MOUNTS);
     }
