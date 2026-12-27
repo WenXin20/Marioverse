@@ -41,7 +41,7 @@ public class RideMount extends Behavior<Villager> {
     private static final int INVITE_COOLDOWN = 600;
     private static final int MAX_COOLDOWN = 6000;
     private static final int MAX_DURATION = 12000;
-    private static final int MAX_RIDERS = 8;
+    private static final int MAX_RIDERS = 2;
     private static final int MAX_RIDE_TICKS = 1200;
     private static final int MIN_COOLDOWN = 2400;
     private static final int MIN_RIDE_TICKS = 600;
