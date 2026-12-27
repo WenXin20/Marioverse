@@ -25,7 +25,7 @@ import com.wenxin2.marioverse.entities.KoopaTroopaEntity;
 import com.wenxin2.marioverse.entities.PorcupufferEntity;
 import com.wenxin2.marioverse.entities.ShellEntity;
 import com.wenxin2.marioverse.entities.ToadEntity;
-import com.wenxin2.marioverse.entities.ToadSaddle;
+import com.wenxin2.marioverse.entities.SaddledHandler;
 import com.wenxin2.marioverse.entities.WarpLinkableEntity;
 import com.wenxin2.marioverse.entities.ai.goals.BeePollinatesEntityGoal;
 import com.wenxin2.marioverse.entities.ai.goals.ChaseTargetGoal;
@@ -560,7 +560,7 @@ public class MarioverseEventHandlers {
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
 
-        ToadSaddle.remove(entity);
+        SaddledHandler.remove(entity);
 
         if (ConfigRegistry.ENABLE_STOMPABLE_ENEMIES.get()
                 && (entity.getType().is(TagRegistry.CAN_STOMP_ENEMIES) || ConfigRegistry.ALL_MOBS_CAN_STOMP.get()
@@ -1090,7 +1090,7 @@ public class MarioverseEventHandlers {
 
         if (event.isDismounting() && event.getEntityMounting() instanceof ToadEntity toad && event.getEntityBeingMounted()
                 .getPassengers().stream().noneMatch(passenger -> passenger != toad && passenger instanceof ToadEntity))
-            ToadSaddle.remove(event.getEntityBeingMounted());
+            SaddledHandler.remove(event.getEntityBeingMounted());
     }
 
     @SubscribeEvent

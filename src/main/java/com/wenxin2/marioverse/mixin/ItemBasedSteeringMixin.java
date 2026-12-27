@@ -1,6 +1,6 @@
 package com.wenxin2.marioverse.mixin;
 
-import com.wenxin2.marioverse.entities.SteeringHolder;
+import com.wenxin2.marioverse.entities.Steerable;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.ItemBasedSteering;
@@ -14,7 +14,7 @@ public abstract class ItemBasedSteeringMixin {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void mv$storeSteering(SynchedEntityData data, EntityDataAccessor<Integer> boostTime,
                                   EntityDataAccessor<Boolean> hasSaddle, CallbackInfo info) {
-        if (((SynchedEntityDataAccessor) data).mv$getEntity() instanceof SteeringHolder holder)
+        if (((SynchedEntityDataAccessor) data).mv$getEntity() instanceof Steerable holder)
             holder.mv$setSteering((ItemBasedSteering) (Object) this);
     }
 }

@@ -11,23 +11,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
-public class ToadSaddle {
-    private static final String TAG = "marioverse:toad_saddle";
+public class SaddledHandler {
+    private static final String SADDLED_BY_TOAD = "marioverse:saddled_by_toad";
 
     public static void equip(Entity mount) {
         if (mount.level().isClientSide || !(mount instanceof Saddleable saddleable) || saddleable.isSaddled())
             return;
 
-        boolean hasSteering = ToadSaddle.getSteering(mount) != null;
+        boolean hasSteering = SaddledHandler.getSteering(mount) != null;
         if (!hasSteering && mount.getSlot(AbstractHorse.EQUIPMENT_SLOT_OFFSET) == SlotAccess.NULL)
             return;
 
         ItemStack saddle = new ItemStack(Items.SADDLE);
-        saddle.set(DataComponentRegistry.TOAD_SADDLE.get(), true);
+        saddle.set(DataComponentRegistry.SADDLED_BY_TOAD.get(), true);
         saddleable.equipSaddle(saddle, SoundSource.NEUTRAL);
 
         if (hasSteering)
-            mount.getPersistentData().putBoolean(TAG, true);
+            mount.getPersistentData().putBoolean(SADDLED_BY_TOAD, true);
     }
 
     public static void remove(Entity mount) {
@@ -35,22 +35,22 @@ public class ToadSaddle {
             return;
 
         SlotAccess slot = mount.getSlot(AbstractHorse.EQUIPMENT_SLOT_OFFSET);
-        if (ToadSaddle.isToadSaddle(slot.get()))
+        if (SaddledHandler.isSaddle(slot.get()))
             slot.set(ItemStack.EMPTY);
 
-        ItemBasedSteering steering = ToadSaddle.getSteering(mount);
-        if (steering != null && mount.getPersistentData().getBoolean(TAG)) {
+        ItemBasedSteering steering = SaddledHandler.getSteering(mount);
+        if (steering != null && mount.getPersistentData().getBoolean(SADDLED_BY_TOAD)) {
             steering.setSaddle(false);
-            mount.getPersistentData().remove(TAG);
+            mount.getPersistentData().remove(SADDLED_BY_TOAD);
         }
     }
 
-    public static boolean isToadSaddle(ItemStack stack) {
-        return stack.getOrDefault(DataComponentRegistry.TOAD_SADDLE.get(), false);
+    public static boolean isSaddle(ItemStack stack) {
+        return stack.getOrDefault(DataComponentRegistry.SADDLED_BY_TOAD.get(), false);
     }
 
     @Nullable
     private static ItemBasedSteering getSteering(Entity mount) {
-        return mount instanceof SteeringHolder holder ? holder.mv$getSteering() : null;
+        return mount instanceof Steerable holder ? holder.mv$getSteering() : null;
     }
 }

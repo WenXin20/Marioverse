@@ -3,7 +3,7 @@ package com.wenxin2.marioverse.entities.ai.behaviors;
 import com.google.common.collect.ImmutableMap;
 import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
-import com.wenxin2.marioverse.entities.ToadSaddle;
+import com.wenxin2.marioverse.entities.SaddledHandler;
 import com.wenxin2.marioverse.mixin.EntityAccessor;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.function.Predicate;
@@ -187,7 +187,7 @@ public class RideMount extends Behavior<Villager> {
         boolean isInDanger = RideMount.isInDanger(toad);
         double pace = isInDanger ? DEFEND_PACE : RIDE_PACE;
 
-        ToadSaddle.equip(this.mount);
+        SaddledHandler.equip(this.mount);
         if (!isInDanger && !toad.isTrading() && !RideMount.canPlay(toad))
             this.endTime = Math.min(this.endTime, gameTime);
         if (!toad.isRidingMount()) {
