@@ -74,7 +74,8 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.POKEY.get())
                 .add(EntityRegistry.POKEY_BODY.get())
                 .add(EntityRegistry.SNOW_POKEY.get())
-                .add(EntityRegistry.SNOW_POKEY_BODY.get());
+                .add(EntityRegistry.SNOW_POKEY_BODY.get())
+                .add(EntityRegistry.TOAD.get());
 
         tag(EntityTypeTags.IMPACT_PROJECTILES)
                 .add(EntityRegistry.DRY_BONES_SHELL.get())
@@ -110,6 +111,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.ICE_FLOWER.get());
 
         tag(TagRegistry.BOO_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.CANNOT_BE_STOMPED)
@@ -187,6 +189,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(TEST_DUMMY);
 
         tag(TagRegistry.CAN_BONK_BLOCKS)
+                .add(EntityRegistry.TOAD.get())
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES)
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
@@ -200,15 +203,18 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.CAN_DO_DAMAGE_AS_MEGA)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.CAN_CLAIM_CHECKPOINT_FLAGS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
                 .addOptional(GUARD_VILLAGER);
 
         tag(TagRegistry.CAN_COLLECT_COINS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PIGLIN)
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
@@ -218,6 +224,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.CAN_COLLECT_STAR_COINS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PIGLIN)
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
@@ -302,6 +309,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.CAN_CONSUME_MEGA_MUSHROOMS)
                 .addTag(Tags.EntityTypes.BOSSES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.ELDER_GUARDIAN)
                 .add(EntityType.PLAYER)
                 .addOptionalTag(CompatRegistry.TWILIGHT_FOREST_BOSSES);;
@@ -356,6 +364,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.CAN_HIT_ON_OFF_SWITCHES)
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.CAN_HIT_ON_OFF_SWITCHES_FROM_SIDE)
@@ -363,6 +372,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(TagRegistry.CAN_HIT_QUESTION_BLOCKS)
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -374,6 +384,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES);
 
         tag(TagRegistry.CAN_LOWER_FLAGS)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER);
 
         tag(TagRegistry.CAN_PICKUP_AND_THROW_SHELLS)
@@ -401,10 +412,12 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.POKEY.get())
                 .add(EntityRegistry.POKEY_BODY.get())
                 .add(EntityRegistry.SNOW_POKEY.get())
-                .add(EntityRegistry.SNOW_POKEY_BODY.get());
+                .add(EntityRegistry.SNOW_POKEY_BODY.get())
+                .add(EntityRegistry.TOAD.get());
 
         tag(TagRegistry.CAN_SMASH_BLOCKS)
                 .addTag(EntityTypeTags.IMPACT_PROJECTILES)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -627,6 +640,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PORCUPUFFER.get());
 
         tag(TagRegistry.DEEP_CHEEP_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -644,6 +658,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.DRY_BONES_TAIL.get());
 
         tag(TagRegistry.DRY_BONES_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -673,6 +688,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(MALE_VILLAGER);
 
         tag(TagRegistry.EEP_CHEEP_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -688,6 +704,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.DRY_BONES.get());
 
         tag(TagRegistry.FIRE_GOOMBA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PIGLIN)
                 .add(EntityType.PIGLIN_BRUTE)
@@ -755,6 +772,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.BOO.get());
 
         tag(TagRegistry.GOOMBA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
@@ -781,6 +799,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.HEFTY_GOOMBA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
@@ -816,6 +835,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.GOLD_KOOPA_TROOPA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -835,6 +855,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.GREEN_KOOPA_TROOPA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -858,6 +879,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PIRANHA_PLANT.get());
 
         tag(TagRegistry.RED_KOOPA_TROOPA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
@@ -869,6 +891,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(TagRegistry.KOOPA_SHELL_ENTITIES);
 
         tag(TagRegistry.MEGA_GOOMBA_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.PLAYER)
                 .add(EntityType.SNOW_GOLEM)
@@ -1044,6 +1067,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.PORCUPUFFER.get());
 
         tag(TagRegistry.SPINY_CHEEP_CHEEP_CAN_ATTACK)
+                .add(EntityRegistry.TOAD.get())
                 .add(EntityType.PLAYER)
                 .add(EntityType.VILLAGER)
                 .add(EntityType.WANDERING_TRADER)
