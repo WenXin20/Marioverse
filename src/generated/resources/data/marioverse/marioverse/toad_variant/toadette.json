@@ -1,0 +1,7 @@
+{
+  "asset_id": "marioverse:entity/toad/toadette",
+  "model": "marioverse:entity/toad/toadette",
+  "name": {
+    "translate": "entity.marioverse.toad.toadette"
+  }
+}

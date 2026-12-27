@@ -1,0 +1,8 @@
+{
+  "asset_id": "marioverse:entity/toad/orange_toad",
+  "spawn_conditions": [
+    {
+      "priority": 0
+    }
+  ]
+}

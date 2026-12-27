@@ -5,6 +5,7 @@ import com.wenxin2.marioverse.entities.ai.ToadGoalPackages;
 import com.wenxin2.marioverse.entities.ai.controls.ToadMoveControl;
 import com.wenxin2.marioverse.entities.ai.navigation.ToadPathNavigation;
 import com.wenxin2.marioverse.entities.ai.sensors.ToadHostilesSensor;
+import com.wenxin2.marioverse.entities.variants.ToadVariant;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
@@ -15,6 +16,7 @@ import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.registries.ToadVariantRegistry;
 import com.wenxin2.marioverse.utils.HolidayUtils;
 import java.util.List;
 import net.minecraft.Util;
@@ -24,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -291,8 +294,8 @@ public class ToadEntity extends Villager implements GeoEntity {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
-        if (this.getToadVariant().equals(ToadVariants.NORMAL))
-            this.setToadVariant(Util.getRandom(ToadVariants.COLORS, this.random));
+        if (ToadVariantRegistry.getVariant(this.registryAccess(), this.getToadVariant()).isEmpty())
+            ToadVariantRegistry.getRandomName(world, this.blockPosition(), this.random).ifPresent(this::setToadVariant);
         this.entityData.set(SPAWNING, true);
 
         return super.finalizeSpawn(world, difficulty, spawnType, spawnData);
@@ -312,16 +315,14 @@ public class ToadEntity extends Villager implements GeoEntity {
     public ItemStack getPickResult() {
         ItemStack stack = new ItemStack(ItemRegistry.TOAD_SPAWN_EGG.get());
 
-        if (this.isSpecialVariant())
+        if (this.getVariantData().name().isPresent())
             stack.set(DataComponentRegistry.VARIANT.get(), this.getToadVariant());
         return stack;
     }
 
     @Override
     protected Component getTypeName() {
-        if (this.isSpecialVariant())
-            return Component.translatable(this.getType().getDescriptionId() + "." + this.getToadVariant());
-        return this.getType().getDescription();
+        return this.getVariantData().name().orElseGet(() -> this.getType().getDescription());
     }
 
     public String getToadVariant() {
@@ -329,13 +330,12 @@ public class ToadEntity extends Villager implements GeoEntity {
     }
 
     public void setToadVariant(String variant) {
-        boolean isValid = ToadVariants.COLORS.contains(variant) || variant.equals(ToadVariants.TOADETTE)
-                || variant.equals(ToadVariants.TOADSWORTH);
-        this.entityData.set(VARIANT, isValid ? variant : ToadVariants.NORMAL);
+        ResourceLocation id = ToadVariantRegistry.getId(variant);
+        this.entityData.set(VARIANT, id != null ? ToadVariantRegistry.getName(id) : ToadVariants.NORMAL);
     }
 
-    public boolean isSpecialVariant() {
-        return this.getToadVariant().equals(ToadVariants.TOADETTE) || this.getToadVariant().equals(ToadVariants.TOADSWORTH);
+    public ToadVariant getVariantData() {
+        return ToadVariantRegistry.getVariant(this.registryAccess(), this.getToadVariant()).orElse(ToadVariant.DEFAULT);
     }
 
     public boolean showsProfession() {

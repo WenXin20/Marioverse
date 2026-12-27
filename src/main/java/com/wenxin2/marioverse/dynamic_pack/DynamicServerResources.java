@@ -48,7 +48,7 @@ public final class DynamicServerResources implements PackResources {
     private final Map<ResourceLocation, byte[]> colorSets = new HashMap<>();
     private final Map<ResourceLocation, byte[]> lootTables = new HashMap<>();
     private final Map<ResourceLocation, byte[]> recipes = new HashMap<>();
-    private static final List<String> FURNITURE_NAMES = List.of("armchair", "bench", "chair", "couch", "sofa", "stool");
+    private static final List<String> FURNITURE_NAMES = List.of("armchair", "bench", "chair", "couch", "sofa", "stool", "toilet");
     private final PackLocationInfo location;
 
     public DynamicServerResources(PackLocationInfo location) {

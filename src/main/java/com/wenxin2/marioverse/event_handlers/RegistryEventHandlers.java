@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.event_handlers;
 import com.wenxin2.marioverse.inventory.WarpPipeFluidHandler;
 import com.wenxin2.marioverse.inventory.WarpPipeItemHandler;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
+import com.wenxin2.marioverse.registries.ToadVariantRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.util.RandomSource;
 import com.wenxin2.marioverse.Marioverse;
@@ -423,7 +424,8 @@ public class RegistryEventHandlers {
         generator.addProvider(event.includeServer(), new DatapackBuiltinEntriesProvider(output, provider, new RegistrySetBuilder()
                 .add(Registries.BANNER_PATTERN, BannerPatternRegistry::bootstrap)
                 .add(Registries.DAMAGE_TYPE, DamageTypeRegistry::bootstrap)
-                .add(Registries.CONFIGURED_FEATURE, SuperTreeFeatures::bootstrap), Set.of(Marioverse.MOD_ID)));
+                .add(Registries.CONFIGURED_FEATURE, SuperTreeFeatures::bootstrap)
+                .add(ToadVariantRegistry.TOAD_VARIANT, ToadVariantRegistry::bootstrap), Set.of(Marioverse.MOD_ID)));
 
         generator.addProvider(event.includeServer(), blockTags);
         generator.addProvider(event.includeServer(), new BannerPatternTagsGen(output, provider, existingFileHelper));

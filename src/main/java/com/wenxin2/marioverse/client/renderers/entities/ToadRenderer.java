@@ -11,6 +11,7 @@ import com.wenxin2.marioverse.integration.create_compat.CreateCompat;
 import com.wenxin2.marioverse.integration.create_compat.CreateHatRenderer;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -37,6 +38,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
     private static final String ARMOR_BODY = "armorBody";
     private static final String ARMOR_LEFT_ARM = "armorLeftArm";
     private static final String ARMOR_RIGHT_ARM = "armorRightArm";
+    private static final String FACE = "face";
     private static final String HELMET = "armorHead";
     private static final String RIGHT_ARM = "rightArm";
     private static final String LEFT_ARM = "leftArm";
@@ -58,11 +60,10 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             @Override
             protected ItemStack getStackForBone(GeoBone bone, ToadEntity animatable) {
                 return switch (bone.getName()) {
-                    case HELMET -> {
+                    case FACE, HELMET -> {
                         ItemStack hat = animatable.getItemBySlot(EquipmentSlot.HEAD);
-                        boolean isArmor = hat.getItem() instanceof ArmorItem
-                                || (hat.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock);
-                        yield isArmor ? null : hat;
+                        boolean isArmor = hat.getItem() instanceof ArmorItem || ToadRenderer.isMobHead(hat);
+                        yield isArmor || !bone.getName().equals(ToadRenderer.getHatBone(hat)) ? null : hat;
                     }
                     case LEFT_ARM -> animatable.getOffhandItem();
                     case RIGHT_ARM -> animatable.getMainHandItem();
@@ -82,6 +83,13 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             @Override
             protected void renderStackForBone(PoseStack poseStack, GeoBone bone, ItemStack stack, ToadEntity animatable,
                                               MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
+                if (bone.getName().equals(FACE)) {
+                    poseStack.translate(0.0F, 0.166F, 0.0F);
+                    poseStack.scale(0.578F, 0.481F, 0.578F);
+                    super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
+                    return;
+                }
+
                 if (bone.getName().equals(HELMET)) {
                     poseStack.scale(0.95F, 0.85F, 0.95F);
                     poseStack.translate(0.0F, 0.45F, 0.0F);
@@ -145,11 +153,17 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             @Override
             protected ItemStack getArmorItemForBone(GeoBone bone, ToadEntity animatable) {
                 EquipmentSlot boneSlot = switch (bone.getName()) {
-                    case HELMET -> EquipmentSlot.HEAD;
+                    case FACE, HELMET -> EquipmentSlot.HEAD;
                     case ARMOR_BODY, ARMOR_LEFT_ARM, ARMOR_RIGHT_ARM -> EquipmentSlot.CHEST;
                     default -> null;
                 };
-                return boneSlot == armorSlot ? armor.apply(animatable) : null;
+
+                if (boneSlot != armorSlot)
+                    return null;
+
+                ItemStack stack = armor.apply(animatable);
+                boolean isWrongBone = boneSlot == EquipmentSlot.HEAD && !bone.getName().equals(ToadRenderer.getHatBone(stack));
+                return isWrongBone ? null : stack;
             }
 
             @NotNull
@@ -175,6 +189,24 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                     poseStack.translate(Math.signum(bone.getPivotX()) * 0.03125F, 0.0625F, 0.0F);
                 super.prepModelPartForRender(poseStack, bone, sourcePart);
             }
+
+            @Override
+            protected void renderSkullAsArmor(PoseStack poseStack, GeoBone bone, ItemStack stack, AbstractSkullBlock skullBlock,
+                                              MultiBufferSource bufferSource, int packedLight) {
+                poseStack.pushPose();
+                poseStack.translate(0.0F, 0.049F, 0.0F);
+                poseStack.scale(0.974F, 0.811F, 0.974F);
+                super.renderSkullAsArmor(poseStack, bone, stack, skullBlock, bufferSource, packedLight);
+                poseStack.popPose();
+            }
         });
+    }
+
+    private static boolean isMobHead(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock;
+    }
+
+    private static String getHatBone(ItemStack stack) {
+        return stack.is(TagRegistry.HALLOWEEN_MASKS) || ToadRenderer.isMobHead(stack) ? FACE : HELMET;
     }
 }

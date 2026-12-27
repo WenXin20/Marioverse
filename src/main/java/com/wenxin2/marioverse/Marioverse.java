@@ -30,6 +30,7 @@ import com.wenxin2.marioverse.registries.RecipeSerializerRegistry;
 import com.wenxin2.marioverse.registries.SensorRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
+import com.wenxin2.marioverse.registries.ToadVariantRegistry;
 import com.wenxin2.marioverse.registries.TreeRegistry;
 import com.wenxin2.marioverse.registries.WoodTypeRegistry;
 import net.minecraft.advancements.CriterionTrigger;
@@ -175,6 +176,7 @@ public class Marioverse {
         bus.addListener(RegistryEventHandlers::addPackFinder);
         bus.addListener(RegistryEventHandlers::gatherData);
         bus.addListener(PowerUpTypeRegistry::registerRegistry);
+        bus.addListener(ToadVariantRegistry::registerRegistry);
 //        bus.addListener(TreesDataGen::gatherData);
     }
 
