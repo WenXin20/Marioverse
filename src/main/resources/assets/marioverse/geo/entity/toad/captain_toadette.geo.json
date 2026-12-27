@@ -503,7 +503,7 @@
 				{
 					"name": "rightFoot",
 					"parent": "feet",
-					"pivot": [-5, 3, -1],
+					"pivot": [-3, 3, -1],
 					"cubes": [
 						{"origin": [-4, 0.05, -3], "size": [3, 3, 4], "inflate": -0.05, "uv": [0, 76], "mirror": true}
 					]
