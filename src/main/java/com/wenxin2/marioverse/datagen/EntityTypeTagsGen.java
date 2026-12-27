@@ -74,8 +74,7 @@ public class EntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(EntityRegistry.POKEY.get())
                 .add(EntityRegistry.POKEY_BODY.get())
                 .add(EntityRegistry.SNOW_POKEY.get())
-                .add(EntityRegistry.SNOW_POKEY_BODY.get())
-                .add(EntityRegistry.TOAD.get());
+                .add(EntityRegistry.SNOW_POKEY_BODY.get());
 
         tag(EntityTypeTags.IMPACT_PROJECTILES)
                 .add(EntityRegistry.DRY_BONES_SHELL.get())

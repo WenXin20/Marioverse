@@ -52,8 +52,8 @@ public class ToadModel extends GeoModel<ToadEntity> {
             this.addRotation("head", entityData.headPitch() * Mth.DEG_TO_RAD, entityData.netHeadYaw() * Mth.DEG_TO_RAD);
 
         if (!animatable.isSittingDown()) {
-            this.addRotation("leftLeg", swing * 0.7F, 0.0F);
-            this.addRotation("rightLeg", -swing * 0.7F, 0.0F);
+            this.addRotation("leftFoot", swing * 0.7F, 0.0F);
+            this.addRotation("rightFoot", -swing * 0.7F, 0.0F);
         }
 
         if (HoldableEntity.getHeldEntity(animatable) == null) {

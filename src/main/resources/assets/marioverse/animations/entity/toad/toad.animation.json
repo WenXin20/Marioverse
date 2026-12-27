@@ -25,7 +25,7 @@
 						}
 					}
 				},
-				"leftLeg": {
+				"leftShoe": {
 					"rotation": {
 						"0.0": {
 							"vector": [0, 0, 0]
@@ -35,7 +35,7 @@
 						}
 					}
 				},
-				"rightLeg": {
+				"rightShoe": {
 					"rotation": {
 						"0.0": {
 							"vector": [0, 0, 0]
@@ -190,7 +190,7 @@
 			"loop": true,
 			"animation_length": 1,
 			"bones": {
-				"leftLeg": {
+				"leftShoe": {
 					"rotation": {
 						"vector": [-90, 0, 25]
 					},
@@ -198,7 +198,7 @@
 						"vector": [0, 1, -4]
 					}
 				},
-				"rightLeg": {
+				"rightShoe": {
 					"rotation": {
 						"vector": [-90, 0, -25]
 					},

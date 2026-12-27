@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-27T10:59:31.682752	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-27T13:33:18.8610827	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 f362ef72d6aac79b9ec164b5fdbaa8b00bb89433 data/marioverse/tags/entity_type/boo_can_attack.json
@@ -129,7 +129,7 @@ ca049038b34d05d99a21a104618cd6ddbaf3b894 data/minecraft/tags/entity_type/axolotl
 0026296983cb41c3b83196c4074a9728b72e581c data/minecraft/tags/entity_type/can_breathe_under_water.json
 499509579a2d01aee016087d84ad1bbdfa83b9e3 data/minecraft/tags/entity_type/fall_damage_immune.json
 9db024acb1781c385d34e74ca5d9aaca9f0e6135 data/minecraft/tags/entity_type/freeze_immune_entity_types.json
-1b9bd3ef4664c205eb3c3d2f85001924ac8f1ef2 data/minecraft/tags/entity_type/frog_food.json
+68d00486dd0e534f7343f8205e47da2c6a617953 data/minecraft/tags/entity_type/frog_food.json
 6aab7d318224e7d6bea7047bbff7bdc013c39e14 data/minecraft/tags/entity_type/impact_projectiles.json
 19443162a35180f2cac1583c2728ac564296c99f data/minecraft/tags/entity_type/not_scary_for_pufferfish.json
 36569be02b0d1aff59642a2900e4c9d1eda1ecff data/minecraft/tags/entity_type/redirectable_projectile.json
