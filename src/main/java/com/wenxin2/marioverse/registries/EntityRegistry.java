@@ -273,7 +273,7 @@ public class EntityRegistry {
                         .sized(0.875F, 0.875F).ridingOffset(0.075F).build("splunkin"));
         TOAD = Marioverse.ENTITIES.register("toad",
                 () -> EntityType.Builder.of(ToadEntity::new, MobCategory.MISC)
-                        .sized(0.6F, 1.7F).eyeHeight(0.8F).ridingOffset(-0.1875F)
+                        .sized(0.6F, 1.7F).eyeHeight(0.8F)
                         .clientTrackingRange(10).build("toad"));
 
         MUSHROOT_BOAT = Marioverse.ENTITIES.register("mushroot_boat",

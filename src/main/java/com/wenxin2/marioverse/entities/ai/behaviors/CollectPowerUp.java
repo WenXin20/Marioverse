@@ -11,6 +11,7 @@ import com.wenxin2.marioverse.entities.power_ups.SuperMushroomEntity;
 import com.wenxin2.marioverse.entities.power_ups.SuperStarEntity;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
+import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.Comparator;
 import net.minecraft.server.level.ServerLevel;
@@ -99,7 +100,9 @@ public class CollectPowerUp extends Behavior<Villager> {
         if (powerUp instanceof SuperStarEntity)
             return !toad.hasSuperStar() && type.is(TagRegistry.CAN_CONSUME_SUPER_STARS);
         if (powerUp instanceof OneUpMushroomEntity)
-            return toad.getOffhandItem().isEmpty() && type.is(TagRegistry.CAN_CONSUME_ONE_UPS);
+            return toad.getCurio(ToadEntity.CHARM_SLOT).isEmpty()
+                    && !toad.getOffhandItem().is(ItemRegistry.ONE_UP_MUSHROOM.get())
+                    && type.is(TagRegistry.CAN_CONSUME_ONE_UPS);
         return powerUp instanceof SuperMushroomEntity && type.is(TagRegistry.CAN_CONSUME_SUPER_MUSHROOMS)
                 && (toad.getHealth() < toad.getMaxHealth() || TickEventHandlers.hasFlag(toad, DataAttachmentRegistry.HAS_MINI_MUSHROOM));
     }

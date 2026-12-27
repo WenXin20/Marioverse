@@ -8,11 +8,16 @@ import com.wenxin2.marioverse.client.renderers.entities.layers.ToadProfessionLay
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.integration.create_compat.CreateCompat;
 import com.wenxin2.marioverse.integration.create_compat.CreateHatRenderer;
+import com.wenxin2.marioverse.registries.ConfigRegistry;
+import com.wenxin2.marioverse.registries.ItemRegistry;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
@@ -28,34 +33,22 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.renderer.layer.ItemArmorGeoLayer;
 
 public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
+    private static final String ARMOR_BODY = "armorBody";
+    private static final String ARMOR_LEFT_ARM = "armorLeftArm";
+    private static final String ARMOR_RIGHT_ARM = "armorRightArm";
     private static final String HELMET = "armorHead";
     private static final String RIGHT_ARM = "rightArm";
     private static final String LEFT_ARM = "leftArm";
+    private static final String TORSO = "torso";
 
     public ToadRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ToadModel());
         this.shadowRadius = 0.5F;
         this.addRenderLayer(new ToadProfessionLayer(this));
-
-        this.addRenderLayer(new ItemArmorGeoLayer<>(this) {
-            @Nullable
-            @Override
-            protected ItemStack getArmorItemForBone(GeoBone bone, ToadEntity animatable) {
-                return bone.getName().equals(HELMET) ? this.helmetStack : null;
-            }
-
-            @NotNull
-            @Override
-            protected EquipmentSlot getEquipmentSlotForBone(GeoBone bone, ItemStack stack, ToadEntity animatable) {
-                return EquipmentSlot.HEAD;
-            }
-
-            @NotNull
-            @Override
-            protected ModelPart getModelPartForBone(GeoBone bone, EquipmentSlot slot, ItemStack stack, ToadEntity animatable, HumanoidModel<?> baseModel) {
-                return baseModel.head;
-            }
-        });
+        this.addArmorLayer(EquipmentSlot.HEAD, toad -> toad.getItemBySlot(EquipmentSlot.HEAD));
+        this.addArmorLayer(EquipmentSlot.HEAD, toad -> toad.getCurio(ToadEntity.HAT_SLOT));
+        this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.SHIRT_SLOT));
+        this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.NECKLACE_SLOT));
 
         this.addRenderLayer(new BlockAndItemGeoLayer<>(this) {
             @Nullable
@@ -103,6 +96,62 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                                       VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
                 if (bone.getName().equals(HELMET) && CreateCompat.isLoaded())
                     CreateHatRenderer.render(poseStack, bufferSource, packedLight, animatable);
+                if (!bone.getName().equals(TORSO) || !ConfigRegistry.RENDER_ONE_UP_CHARM.get())
+                    return;
+
+                ItemStack charm = animatable.getCurio(ToadEntity.CHARM_SLOT);
+                if (!charm.is(ItemRegistry.ONE_UP_MUSHROOM.get()))
+                    return;
+
+                boolean isCovered = !animatable.getCurio(ToadEntity.SHIRT_SLOT).isEmpty()
+                        || !animatable.getCurio(ToadEntity.NECKLACE_SLOT).isEmpty();
+
+                poseStack.pushPose();
+                poseStack.translate(-0.13F, 0.32F, isCovered ? -0.345F : -0.28F);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                poseStack.scale(0.25F, 0.25F, 0.45F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(charm, ItemDisplayContext.NONE, packedLight,
+                        OverlayTexture.NO_OVERLAY, poseStack, bufferSource, animatable.level(), animatable.getId());
+                poseStack.popPose();
+            }
+        });
+    }
+
+    private void addArmorLayer(EquipmentSlot armorSlot, Function<ToadEntity, ItemStack> armor) {
+        this.addRenderLayer(new ItemArmorGeoLayer<>(this) {
+            @Nullable
+            @Override
+            protected ItemStack getArmorItemForBone(GeoBone bone, ToadEntity animatable) {
+                EquipmentSlot boneSlot = switch (bone.getName()) {
+                    case HELMET -> EquipmentSlot.HEAD;
+                    case ARMOR_BODY, ARMOR_LEFT_ARM, ARMOR_RIGHT_ARM -> EquipmentSlot.CHEST;
+                    default -> null;
+                };
+                return boneSlot == armorSlot ? armor.apply(animatable) : null;
+            }
+
+            @NotNull
+            @Override
+            protected EquipmentSlot getEquipmentSlotForBone(GeoBone bone, ItemStack stack, ToadEntity animatable) {
+                return armorSlot;
+            }
+
+            @NotNull
+            @Override
+            protected ModelPart getModelPartForBone(GeoBone bone, EquipmentSlot slot, ItemStack stack, ToadEntity animatable, HumanoidModel<?> baseModel) {
+                return switch (bone.getName()) {
+                    case ARMOR_BODY -> baseModel.body;
+                    case ARMOR_LEFT_ARM -> baseModel.leftArm;
+                    case ARMOR_RIGHT_ARM -> baseModel.rightArm;
+                    default -> baseModel.head;
+                };
+            }
+
+            @Override
+            protected void prepModelPartForRender(PoseStack poseStack, GeoBone bone, ModelPart sourcePart) {
+                if (bone.getName().equals(ARMOR_LEFT_ARM) || bone.getName().equals(ARMOR_RIGHT_ARM))
+                    poseStack.translate(Math.signum(bone.getPivotX()) * 0.03125F, 0.0625F, 0.0F);
+                super.prepModelPartForRender(poseStack, bone, sourcePart);
             }
         });
     }

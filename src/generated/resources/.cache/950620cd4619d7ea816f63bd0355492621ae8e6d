@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-26T18:25:57.1065419	Tags for minecraft:entity_type mod id marioverse
+// 1.21.1	2026-12-26T18:58:30.8204214	Tags for minecraft:entity_type mod id marioverse
 44f403a7e81a606f61a6f18750ca7a1519500e02 data/c/tags/entity_type/boats.json
 565fad8ac5d7043b657fb6d5f66cc6edc5095988 data/marioverse/tags/entity_type/bee_can_pollinate.json
 6ded3ea2e35a47445f95b3e2a263d918575d48cf data/marioverse/tags/entity_type/boo_can_attack.json
@@ -41,9 +41,9 @@ d090c602f84c7ba97bf548a6ee2cd5a5ea776baf data/marioverse/tags/entity_type/can_co
 552865198dc9eab8d8b02b8562808d7af6e9e179 data/marioverse/tags/entity_type/can_stomp_enemies.json
 3a14066743d7a34e01eaa29837854934e775e7e3 data/marioverse/tags/entity_type/can_walk_on_quicksand.json
 dd5ddaddae058e14840d406350d553c5f1fd8e40 data/marioverse/tags/entity_type/can_wear_costumes.json
-3670ba84e35a530e3e1b1a5c5ab4d0eff41767a0 data/marioverse/tags/entity_type/can_wear_hats.json
+5bd7991122005957811c253d14baf29e62871927 data/marioverse/tags/entity_type/can_wear_hats.json
 2b1e8d1b589b5a367c9c9a546fa7cb336d3e737a data/marioverse/tags/entity_type/can_wear_pants.json
-2b1e8d1b589b5a367c9c9a546fa7cb336d3e737a data/marioverse/tags/entity_type/can_wear_shirts.json
+32d073ed247286927df0f4d8723b83cb235f517d data/marioverse/tags/entity_type/can_wear_shirts.json
 2b1e8d1b589b5a367c9c9a546fa7cb336d3e737a data/marioverse/tags/entity_type/can_wear_shoes.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/marioverse/tags/entity_type/checkpoint_flag_cannot_spawn.json
 8a861b24dc51483a42c994da351f0875a16481f9 data/marioverse/tags/entity_type/cheep_cheeps.json

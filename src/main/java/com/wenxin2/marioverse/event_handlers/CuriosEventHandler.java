@@ -1,5 +1,7 @@
 package com.wenxin2.marioverse.event_handlers;
 
+import com.wenxin2.marioverse.entities.ToadEntity;
+import com.wenxin2.marioverse.registries.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -11,6 +13,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.event.CurioAttributeModifierEvent;
+import top.theillusivec4.curios.api.event.DropRulesEvent;
+import top.theillusivec4.curios.api.type.capability.ICurio;
 
 @EventBusSubscriber(modid = "marioverse")
 public class CuriosEventHandler {
@@ -48,5 +52,11 @@ public class CuriosEventHandler {
             event.addModifier(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(modifierId, toughness, AttributeModifier.Operation.ADD_VALUE));
         if (knockbackResistance != 0)
             event.addModifier(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(modifierId, knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    @SubscribeEvent
+    public static void onCurioDropRules(DropRulesEvent event) {
+        if (event.getEntity() instanceof ToadEntity toad && !toad.shouldDropHolidayHat())
+            event.addOverride(stack -> stack.is(ItemRegistry.CHRISTMAS_HAT.get()), ICurio.DropRule.DESTROY);
     }
 }

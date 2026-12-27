@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entities": [
+    "marioverse:toad",
     "minecraft:armor_stand",
     "minecraft:bogged",
     "minecraft:drowned",

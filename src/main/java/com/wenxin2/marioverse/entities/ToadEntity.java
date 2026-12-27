@@ -61,6 +61,7 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import top.theillusivec4.curios.api.CuriosApi;
 
 public class ToadEntity extends Villager implements GeoEntity {
     public static final String HOLD_CONTROLLER = "hold_controller";
@@ -70,9 +71,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     public static final String CHEER = "cheer";
     public static final String PLACE = "place";
     public static final String WAVE = "wave";
-    public static final double FALLING_GRAVITY = 1.5;
-    public static final double MAX_JUMP_HEIGHT = 5.0;
-    public static final double STOMP_CLEARANCE = 0.8;
+
     private static final RawAnimation BOUNCED_ANIM = RawAnimation.begin().thenPlay("misc.bounced");
     private static final RawAnimation CHEER_ANIM = RawAnimation.begin().thenLoop("misc.cheer");
     private static final RawAnimation HOLD_ANIM = RawAnimation.begin().thenLoop("misc.hold");
@@ -83,6 +82,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final RawAnimation SLEEP_ANIM = RawAnimation.begin().thenLoop("misc.sleep");
     private static final RawAnimation SPAWN_ANIM = RawAnimation.begin().thenPlayAndHold("misc.spawn");
     private static final RawAnimation WAVE_ANIM = RawAnimation.begin().thenPlay("misc.wave");
+
     private static final List<ToadEmotion> GRIEF_EMOTIONS = List.of(ToadEmotion.SAD, ToadEmotion.ANGRY, ToadEmotion.SHOCKED);
     private static final int CHEER_MEMORY_TICKS = 100;
     private static final int MIN_GRIEF_TICKS = 12000;
@@ -97,6 +97,15 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final double CHEER_DISTANCE = 16.0;
     private static final double GRIEF_DISTANCE = 16.0;
     private static final double TALK_DISTANCE = 6.0;
+
+    public static final String CHARM_SLOT = "charm";
+    public static final String HAT_SLOT = "costume_hat";
+    public static final String NECKLACE_SLOT = "necklace";
+    public static final String SHIRT_SLOT = "costume_shirt";
+
+    public static final double FALLING_GRAVITY = 1.5;
+    public static final double MAX_JUMP_HEIGHT = 5.0;
+    public static final double STOMP_CLEARANCE = 0.8;
     private static final EntityDataAccessor<Integer> EMOTION = SynchedEntityData
             .defineId(ToadEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SPAWNING = SynchedEntityData
@@ -496,29 +505,33 @@ public class ToadEntity extends Villager implements GeoEntity {
     }
 
     private void updateHolidayHat() {
-        ItemStack hat = this.getItemBySlot(EquipmentSlot.HEAD);
+        ItemStack costumeHat = this.getCurio(HAT_SLOT);
+        ItemStack helmet = this.getItemBySlot(EquipmentSlot.HEAD);
         boolean isChristmas = HolidayUtils.isChristmas();
         boolean isHalloween = !isChristmas && HolidayUtils.isHalloween();
-        boolean isChristmasHat = hat.is(ItemRegistry.CHRISTMAS_HAT.get());
-        boolean isMask = hat.is(TagRegistry.HALLOWEEN_MASKS);
+        boolean isChristmasHat = costumeHat.is(ItemRegistry.CHRISTMAS_HAT.get());
+        boolean isMask = helmet.is(TagRegistry.HALLOWEEN_MASKS);
 
         if (this.isWearingHolidayHat) {
             if ((isChristmas && isChristmasHat) || (isHalloween && isMask))
                 return;
-            if (isChristmasHat || isMask)
+            if (isChristmasHat)
+                this.setCurio(HAT_SLOT, ItemStack.EMPTY);
+            if (isMask || helmet.is(ItemRegistry.CHRISTMAS_HAT.get()))
                 this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             this.isWearingHolidayHat = false;
-        } else if (hat.isEmpty() && Math.floorMod(this.getUUID().hashCode(), 100) < HOLIDAY_HAT_CHANCE) {
-            if (isChristmas)
-                this.wearHolidayHat(new ItemStack(ItemRegistry.CHRISTMAS_HAT.get()));
-            else if (isHalloween)
+        } else if (Math.floorMod(this.getUUID().hashCode(), 100) < HOLIDAY_HAT_CHANCE) {
+            if (isChristmas && costumeHat.isEmpty()) {
+                this.setCurio(HAT_SLOT, new ItemStack(ItemRegistry.CHRISTMAS_HAT.get()));
+                this.isWearingHolidayHat = true;
+            } else if (isHalloween && helmet.isEmpty())
                 BuiltInRegistries.ITEM.getRandomElementOf(TagRegistry.HALLOWEEN_MASKS, this.random)
-                        .ifPresent(mask -> this.wearHolidayHat(new ItemStack(mask)));
+                        .ifPresent(mask -> this.wearMask(new ItemStack(mask)));
         }
     }
 
-    private void wearHolidayHat(ItemStack hat) {
-        this.setItemSlot(EquipmentSlot.HEAD, hat);
+    private void wearMask(ItemStack mask) {
+        this.setItemSlot(EquipmentSlot.HEAD, mask);
         this.setDropChance(EquipmentSlot.HEAD, HAT_DROP_CHANCE);
         this.isWearingHolidayHat = true;
     }
@@ -555,6 +568,20 @@ public class ToadEntity extends Villager implements GeoEntity {
         if (target instanceof Player)
             return ToadEmotion.CURIOUS;
         return target instanceof ToadEntity ? ToadEmotion.HAPPY : ToadEmotion.NEUTRAL;
+    }
+
+    public ItemStack getCurio(String slot) {
+        return CuriosApi.getCuriosInventory(this).flatMap(inventory -> inventory.getStacksHandler(slot))
+                .filter(handler -> handler.getSlots() > 0)
+                .map(handler -> handler.getStacks().getStackInSlot(0)).orElse(ItemStack.EMPTY);
+    }
+
+    public void setCurio(String slot, ItemStack stack) {
+        CuriosApi.getCuriosInventory(this).ifPresent(inventory -> inventory.setEquippedCurio(slot, 0, stack));
+    }
+
+    public boolean shouldDropHolidayHat() {
+        return !this.isWearingHolidayHat || this.random.nextFloat() < HAT_DROP_CHANCE;
     }
 
     public boolean isOnMount() {
