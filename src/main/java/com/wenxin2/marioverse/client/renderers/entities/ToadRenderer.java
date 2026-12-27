@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wenxin2.marioverse.client.models.entities.ToadModel;
+import com.wenxin2.marioverse.client.renderers.TaperedArmorBufferSource;
 import com.wenxin2.marioverse.client.renderers.entities.layers.ToadProfessionLayer;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.integration.create_compat.CreateCompat;
@@ -40,6 +41,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
     private static final String RIGHT_ARM = "rightArm";
     private static final String LEFT_ARM = "leftArm";
     private static final String TORSO = "torso";
+    private static final float HELD_ITEM_SCALE = 0.65F;
 
     public ToadRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ToadModel());
@@ -47,6 +49,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
         this.addRenderLayer(new ToadProfessionLayer(this));
         this.addArmorLayer(EquipmentSlot.HEAD, toad -> toad.getItemBySlot(EquipmentSlot.HEAD));
         this.addArmorLayer(EquipmentSlot.HEAD, toad -> toad.getCurio(ToadEntity.HAT_SLOT));
+        this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getItemBySlot(EquipmentSlot.CHEST));
         this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.SHIRT_SLOT));
         this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.NECKLACE_SLOT));
 
@@ -79,14 +82,19 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             @Override
             protected void renderStackForBone(PoseStack poseStack, GeoBone bone, ItemStack stack, ToadEntity animatable,
                                               MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
-                if (!bone.getName().equals(HELMET)) {
-                    poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-                    poseStack.translate(0.0F, 0.125F, -0.35F);
-                } else {
+                if (bone.getName().equals(HELMET)) {
                     poseStack.scale(0.95F, 0.85F, 0.95F);
                     poseStack.translate(0.0F, 0.45F, 0.0F);
+                    super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
+                    return;
                 }
-                super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
+
+                poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+                poseStack.translate(0.0F, 0.0625F, -0.375F);
+                poseStack.scale(HELD_ITEM_SCALE, HELD_ITEM_SCALE, HELD_ITEM_SCALE);
+                Minecraft.getInstance().getItemRenderer().renderStatic(animatable, stack,
+                        this.getTransformTypeForStack(bone, stack, animatable), bone.getName().equals(LEFT_ARM),
+                        poseStack, bufferSource, animatable.level(), packedLight, packedOverlay, animatable.getId());
             }
         });
 
@@ -104,10 +112,11 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                     return;
 
                 boolean isCovered = !animatable.getCurio(ToadEntity.SHIRT_SLOT).isEmpty()
-                        || !animatable.getCurio(ToadEntity.NECKLACE_SLOT).isEmpty();
+                        || !animatable.getCurio(ToadEntity.NECKLACE_SLOT).isEmpty()
+                        || !animatable.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
 
                 poseStack.pushPose();
-                poseStack.translate(-0.13F, 0.32F, isCovered ? -0.345F : -0.28F);
+                poseStack.translate(-0.13F, 0.32F, isCovered ? -0.33F : -0.28F);
                 poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
                 poseStack.scale(0.25F, 0.25F, 0.45F);
                 Minecraft.getInstance().getItemRenderer().renderStatic(charm, ItemDisplayContext.NONE, packedLight,
@@ -119,6 +128,19 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
 
     private void addArmorLayer(EquipmentSlot armorSlot, Function<ToadEntity, ItemStack> armor) {
         this.addRenderLayer(new ItemArmorGeoLayer<>(this) {
+            @Override
+            public void renderForBone(PoseStack poseStack, ToadEntity animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
+                                      VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+                if (!bone.getName().equals(ARMOR_BODY)) {
+                    super.renderForBone(poseStack, animatable, bone, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+                    return;
+                }
+
+                try (TaperedArmorBufferSource armorBuffer = new TaperedArmorBufferSource(bufferSource, poseStack.last())) {
+                    super.renderForBone(poseStack, animatable, bone, renderType, armorBuffer, buffer, partialTick, packedLight, packedOverlay);
+                }
+            }
+
             @Nullable
             @Override
             protected ItemStack getArmorItemForBone(GeoBone bone, ToadEntity animatable) {

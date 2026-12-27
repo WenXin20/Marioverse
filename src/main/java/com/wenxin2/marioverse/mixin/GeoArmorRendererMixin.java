@@ -1,6 +1,7 @@
 package com.wenxin2.marioverse.mixin;
 
 import com.wenxin2.marioverse.client.renderers.EntityEffectBufferSource;
+import com.wenxin2.marioverse.client.renderers.TaperedArmorBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,7 @@ public abstract class GeoArmorRendererMixin {
             index = 0)
     private MultiBufferSource mv$useEffectFoilBuffer(MultiBufferSource bufferSource) {
         EntityEffectBufferSource effectBuffer = EntityEffectBufferSource.getActive(this.currentEntity);
-        return effectBuffer != null ? effectBuffer : bufferSource;
+        return TaperedArmorBufferSource.wrapActive(effectBuffer != null ? effectBuffer : bufferSource);
     }
 
     @ModifyArg(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V",
@@ -27,6 +28,6 @@ public abstract class GeoArmorRendererMixin {
             index = 2, remap = false)
     private MultiBufferSource mv$useEffectRenderBuffer(MultiBufferSource bufferSource) {
         EntityEffectBufferSource effectBuffer = EntityEffectBufferSource.getActive(this.currentEntity);
-        return effectBuffer != null ? effectBuffer : bufferSource;
+        return TaperedArmorBufferSource.wrapActive(effectBuffer != null ? effectBuffer : bufferSource);
     }
 }
