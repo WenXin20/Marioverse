@@ -21,6 +21,7 @@ import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.DyedItemUtils;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -85,13 +86,11 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -1242,7 +1241,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     private static ItemStack rollHeadItem(RandomSource random, DifficultyInstance difficulty) {
         if (SnowmanEntity.isChristmas() && random.nextFloat() < CHRISTMAS_HAT_CHANCE)
-            return new ItemStack(ItemRegistry.CHRISTMAS_HAT.get());
+            return DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
         if (SnowmanEntity.isHalloween() && random.nextFloat() < HALLOWEEN_PUMPKIN_CHANCE)
             return new ItemStack(Items.CARVED_PUMPKIN);
         if (random.nextFloat() < HELMET_CHANCE * difficulty.getSpecialMultiplier())
@@ -1251,9 +1250,9 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         float roll = random.nextFloat();
 
         if (roll < BLUE_BUCKET_CHANCE)
-            return SnowmanEntity.dyedStack(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.BLUE);
+            return DyedItemUtils.createDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.BLUE);
         if (roll < BLUE_BUCKET_CHANCE + OTHER_BUCKET_CHANCE)
-            return SnowmanEntity.dyedStack(ItemRegistry.PLASTIC_BUCKET.get(), SnowmanEntity.otherColor(DyeColor.BLUE, random));
+            return DyedItemUtils.createDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyedItemUtils.getOtherColor(DyeColor.BLUE, random));
         return ItemStack.EMPTY;
     }
 
@@ -1272,17 +1271,8 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
         if (roll < YELLOW_SCARF_CHANCE)
             return new ItemStack(ItemRegistry.SCARF.get());
         if (roll < YELLOW_SCARF_CHANCE + OTHER_SCARF_CHANCE)
-            return SnowmanEntity.dyedStack(ItemRegistry.SCARF.get(), SnowmanEntity.otherColor(DyeColor.YELLOW, random));
+            return DyedItemUtils.createDyed(ItemRegistry.SCARF.get(), DyedItemUtils.getOtherColor(DyeColor.YELLOW, random));
         return ItemStack.EMPTY;
-    }
-
-    private static ItemStack dyedStack(Item item, DyeColor color) {
-        return DyedItemColor.applyDyes(new ItemStack(item), List.of(DyeItem.byColor(color)));
-    }
-
-    private static DyeColor otherColor(DyeColor excluded, RandomSource random) {
-        int count = DyeColor.values().length;
-        return DyeColor.byId((excluded.getId() + 1 + random.nextInt(count - 1)) % count);
     }
 
     private static boolean isChristmas() {

@@ -9,6 +9,7 @@ import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.DyedItemUtils;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -214,7 +216,7 @@ public class SnowPokeyEntity extends PokeyEntity implements GeoEntity, NeutralMo
 
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             if (random.nextFloat() < 0.60F) {
-                ItemStack stack = new ItemStack(ItemRegistry.PLASTIC_BUCKET.get());
+                ItemStack stack = DyedItemUtils.createRandomlyDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.RED, random);
 
                 if (random.nextFloat() < 0.2F && this.level() instanceof ServerLevelAccessor levelAccessor)
                     PlasticBucketItem.applyRandomTrim(levelAccessor, random, stack);
@@ -252,7 +254,7 @@ public class SnowPokeyEntity extends PokeyEntity implements GeoEntity, NeutralMo
                 boolean appliedHat = false;
 
                 if (random.nextFloat() < 0.40F) {
-                    ItemStack hat = new ItemStack(ItemRegistry.CHRISTMAS_HAT.get());
+                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
                     this.setItemSlot(EquipmentSlot.HEAD, hat);
                     appliedHat = true;
                 }

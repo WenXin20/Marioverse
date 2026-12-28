@@ -6,6 +6,7 @@
     - Two new professions, builder and guard
     - Modded villager professions also work, but will not wear a profession outfit
       - To add an outfit, place a texture in `assets/<mod id>/textures/entity/toad/profession/<profession>_toad.png`
+- Added a 5% chance for Xmas Hats, Scarves, & plastic buckets to be dyed on mobs that spawns with it
 - Fixed mobs using ice flowers correctly
 - Fixed mobs bouncing on deactivated mushroom trampoline blocks
 

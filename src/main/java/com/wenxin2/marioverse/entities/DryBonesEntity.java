@@ -14,6 +14,7 @@ import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.PowerUpTypeRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import com.wenxin2.marioverse.utils.DyedItemUtils;
 import com.wenxin2.marioverse.utils.ServerParticleUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -56,6 +57,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -319,7 +321,7 @@ public class DryBonesEntity extends Monster implements GeoEntity {
                 boolean appliedHat = false;
 
                 if (random.nextFloat() < 0.40F) {
-                    ItemStack hat = new ItemStack(ItemRegistry.CHRISTMAS_HAT.get());
+                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
                     this.setItemSlot(EquipmentSlot.HEAD, hat);
                     appliedHat = true;
                 }

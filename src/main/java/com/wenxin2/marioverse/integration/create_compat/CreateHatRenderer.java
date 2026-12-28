@@ -13,15 +13,19 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import org.joml.Vector3f;
 
 public class CreateHatRenderer {
-    private static final float CAP_BOTTOM = 15.4F / 16.0F;
+    private static final float CAP_HEIGHT = 12.0F;
+    private static final float CAP_OVERLAP = 0.6F;
+    private static final float CAP_WIDTH = 14.0F;
     private static final CreateHatArmorLayer<ToadEntity, CapModel> HAT_LAYER = new CreateHatArmorLayer<>(new CapParent());
 
-    public static void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ToadEntity toad) {
+    public static void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ToadEntity toad,
+                              float capPivotY, Vector3f capSize) {
         poseStack.pushPose();
-        poseStack.translate(0.0F, CAP_BOTTOM, 0.0F);
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.translate(0.0F, (capPivotY - CAP_OVERLAP) / 16.0F, 0.0F);
+        poseStack.scale(-capSize.x() / CAP_WIDTH, -capSize.y() / CAP_HEIGHT, capSize.z() / CAP_WIDTH);
         HAT_LAYER.render(poseStack, bufferSource, packedLight, toad, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         poseStack.popPose();
     }
