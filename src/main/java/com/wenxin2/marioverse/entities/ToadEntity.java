@@ -110,6 +110,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final int HAT_CHECK_INTERVAL = 100;
     private static final int HOLIDAY_HAT_CHANCE = 50;
     private static final int MAX_DROP = 8;
+    private static final int MUSHROOMS_PER_BABY = 3;
     private static final int SPAWN_TICKS = 10;
     private static final float HAT_DROP_CHANCE = 0.25F;
     private static final float MIN_STOMP_HEALTH = 0.5F;
@@ -365,6 +366,30 @@ public class ToadEntity extends Villager implements GeoEntity {
     @Override
     public boolean canBreed() {
         return false;
+    }
+
+    @Override
+    public boolean wantsToPickUp(ItemStack stack) {
+        if (!stack.is(TagRegistry.TOAD_FOOD))
+            return super.wantsToPickUp(stack);
+        return !this.isBaby() && this.countMushrooms() < MUSHROOMS_PER_BABY && this.getInventory().canAddItem(stack);
+    }
+
+    @Override
+    public void eatAndDigestFood() {
+        if (this.countMushrooms() < MUSHROOMS_PER_BABY) {
+            super.eatAndDigestFood();
+            return;
+        }
+
+        int remaining = MUSHROOMS_PER_BABY;
+        for (ItemStack stack : this.getInventory().getItems()) {
+            if (!stack.is(TagRegistry.TOAD_FOOD))
+                continue;
+            int eaten = Math.min(remaining, stack.getCount());
+            stack.shrink(eaten);
+            remaining -= eaten;
+        }
     }
 
     @Nullable
@@ -680,13 +705,19 @@ public class ToadEntity extends Villager implements GeoEntity {
     }
 
     public boolean canHaveBaby() {
-        return super.canBreed() && !this.isTrading() && !this.isPassenger() && !this.isGrieving()
+        boolean hasMushrooms = this.countMushrooms() >= MUSHROOMS_PER_BABY && !this.isSleeping() && this.getAge() == 0;
+        return (hasMushrooms || super.canBreed()) && !this.isTrading() && !this.isPassenger() && !this.isGrieving()
                 && this.getVariantData().breedingRole() != BreedingRole.NONE;
     }
 
     public boolean canHaveBabyWith(ToadEntity partner) {
         return partner != this && this.canHaveBaby() && partner.canHaveBaby()
                 && this.getVariantData().breedingRole() != partner.getVariantData().breedingRole();
+    }
+
+    private int countMushrooms() {
+        return this.getInventory().getItems().stream().filter(stack -> stack.is(TagRegistry.TOAD_FOOD))
+                .mapToInt(ItemStack::getCount).sum();
     }
 
     private String getChildVariant(ServerLevel world, ToadEntity partner) {

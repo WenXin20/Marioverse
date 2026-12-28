@@ -117,7 +117,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             public void renderForBone(PoseStack poseStack, ToadEntity animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
                                       VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
                 if (bone.getName().equals(HELMET) && CreateCompat.isLoaded())
-                    CreateHatRenderer.render(poseStack, bufferSource, packedLight, animatable);
+                    CreateHatRenderer.render(poseStack, bufferSource, packedLight, animatable, bone.getPivotY(), ToadRenderer.getCubeSize(bone));
                 if (!bone.getName().equals(TORSO) || !ConfigRegistry.RENDER_ONE_UP_CHARM.get())
                     return;
 

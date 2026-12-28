@@ -693,6 +693,10 @@ public class ItemTagsGen extends ItemTagsProvider {
                 .addOptionalTag(TF_TROPHIES)
                 .addOptional(TF_QUEST_RAM_TROPHY);
 
+        tag(TagRegistry.TOAD_FOOD)
+                .addTag(Tags.Items.MUSHROOMS)
+                .add(ItemRegistry.SUPER_MUSHROOM.get());
+
         tag(TagRegistry.WARP_FUEL)
                 .add(BlockRegistry.COIN.asItem())
                 .add(ItemRegistry.STAR_COIN.get());
