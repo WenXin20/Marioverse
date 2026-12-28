@@ -1,5 +1,7 @@
 {
   "asset_id": "marioverse:entity/toad/orange_toad",
+  "baby_asset_id": "marioverse:entity/toad/baby/orange_toad",
+  "baby_model": "marioverse:entity/toad/baby_toad",
   "spawn_conditions": [
     {
       "priority": 0

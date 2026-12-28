@@ -1,12 +1,14 @@
 package com.wenxin2.marioverse.registries;
 
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.entities.variants.BreedingRole;
 import com.wenxin2.marioverse.entities.variants.ToadVariant;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,25 +34,28 @@ public class ToadVariantRegistry {
     public static void bootstrap(BootstrapContext<ToadVariant> context) {
         for (String color : ToadVariants.COLORS)
             ToadVariantRegistry.register(context, color, new ToadVariant(ToadVariantRegistry.getAsset(color + "_toad"),
-                    ToadVariant.DEFAULT_MODEL, Optional.empty(), List.of(new ToadVariant.SpawnRule(Optional.empty(), 0))));
+                    ToadVariant.DEFAULT_MODEL, Optional.of(ToadVariantRegistry.getAsset("baby/" + color + "_toad")),
+                    Optional.of(ToadVariantRegistry.getAsset("baby_toad")), Optional.empty(),
+                    BreedingRole.FATHER, false,
+                    List.of(new ToadVariant.SpawnRule(Optional.empty(), 0))));
 
-        for (String special : List.of(ToadVariants.TOADETTE, ToadVariants.TOADSWORTH))
-            ToadVariantRegistry.register(context, special, new ToadVariant(ToadVariantRegistry.getAsset(special),
-                    ToadVariantRegistry.getAsset(special), Optional.of(Component.translatable("entity.marioverse.toad." + special)), List.of()));
+        ToadVariantRegistry.registerSpecial(context, ToadVariants.TOADETTE, BreedingRole.MOTHER, false);
+        ToadVariantRegistry.registerSpecial(context, ToadVariants.TOADSWORTH, BreedingRole.FATHER, true);
     }
 
     public static Optional<ToadVariant> getVariant(RegistryAccess registries, String name) {
         return registries.registry(TOAD_VARIANT).flatMap(registry -> registry.getOptional(ToadVariantRegistry.getId(name)));
     }
 
-    public static Optional<String> getRandomName(ServerLevelAccessor world, BlockPos pos, RandomSource random) {
+    public static Optional<String> getRandomName(ServerLevelAccessor world, BlockPos pos, RandomSource random,
+                                                 Predicate<Holder.Reference<ToadVariant>> filter) {
         List<String> names = new ArrayList<>();
         int highest = Integer.MIN_VALUE;
 
         for (Holder.Reference<ToadVariant> variant : world.registryAccess().registryOrThrow(TOAD_VARIANT).holders().toList()) {
             OptionalInt priority = variant.value().getSpawnPriority(world, pos);
 
-            if (priority.isEmpty() || priority.getAsInt() < highest)
+            if (priority.isEmpty() || priority.getAsInt() < highest || !filter.test(variant))
                 continue;
             if (priority.getAsInt() > highest)
                 names.clear();
@@ -75,5 +80,15 @@ public class ToadVariantRegistry {
 
     private static void register(BootstrapContext<ToadVariant> context, String name, ToadVariant variant) {
         context.register(ResourceKey.create(TOAD_VARIANT, ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID, name)), variant);
+    }
+
+    private static void registerSpecial(BootstrapContext<ToadVariant> context, String name, BreedingRole breedingRole,
+                                        boolean hasRandomBabyColor) {
+        Optional<ResourceLocation> babyAsset = hasRandomBabyColor ? Optional.empty() : Optional.of(ToadVariantRegistry.getAsset("baby/" + name));
+        Optional<ResourceLocation> babyModel = hasRandomBabyColor ? Optional.empty() : Optional.of(ToadVariantRegistry.getAsset("baby_" + name));
+
+        ToadVariantRegistry.register(context, name, new ToadVariant(ToadVariantRegistry.getAsset(name), ToadVariantRegistry.getAsset(name),
+                babyAsset, babyModel, Optional.of(Component.translatable("entity.marioverse.toad." + name)), breedingRole,
+                hasRandomBabyColor, List.of()));
     }
 }

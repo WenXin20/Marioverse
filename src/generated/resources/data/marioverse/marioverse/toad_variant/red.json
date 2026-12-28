@@ -1,5 +1,7 @@
 {
   "asset_id": "marioverse:entity/toad/red_toad",
+  "baby_asset_id": "marioverse:entity/toad/baby/red_toad",
+  "baby_model": "marioverse:entity/toad/baby_toad",
   "spawn_conditions": [
     {
       "priority": 0

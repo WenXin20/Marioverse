@@ -56,7 +56,11 @@ public class CuriosEventHandler {
 
     @SubscribeEvent
     public static void onCurioDropRules(DropRulesEvent event) {
-        if (event.getEntity() instanceof ToadEntity toad && !toad.shouldDropHolidayHat())
+        if (!(event.getEntity() instanceof ToadEntity toad))
+            return;
+        if (!toad.shouldDropHolidayHat())
             event.addOverride(stack -> stack.is(ItemRegistry.CHRISTMAS_HAT.get()), ICurio.DropRule.DESTROY);
+        if (!toad.shouldDropWinterScarf())
+            event.addOverride(stack -> stack.is(ItemRegistry.SCARF.get()), ICurio.DropRule.DESTROY);
     }
 }

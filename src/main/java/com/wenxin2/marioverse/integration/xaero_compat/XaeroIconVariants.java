@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
+@SuppressWarnings("unused") // Referenced by json files
 public class XaeroIconVariants {
     public static final String TAMED = "tamed";
     public static final String WILD = "wild";
@@ -19,7 +20,8 @@ public class XaeroIconVariants {
         if (!(entity instanceof ToadEntity toad))
             return String.valueOf(texture);
 
-        String variant = texture + "/" + toad.getEmotion().getBoneName();
+        String variant = texture + "/" + toad.getEmotion().getBoneName() + (toad.isBaby() ? "/baby" : "")
+                + (toad.showsPacifier() ? "/pacifier" : "");
         if (!toad.showsProfession())
             return variant;
         return variant + "/" + BuiltInRegistries.VILLAGER_PROFESSION.getKey(toad.getVillagerData().getProfession());

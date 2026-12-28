@@ -1,5 +1,8 @@
 {
   "asset_id": "marioverse:entity/toad/toadette",
+  "baby_asset_id": "marioverse:entity/toad/baby/toadette",
+  "baby_model": "marioverse:entity/toad/baby_toadette",
+  "breeding_role": "mother",
   "model": "marioverse:entity/toad/toadette",
   "name": {
     "translate": "entity.marioverse.toad.toadette"

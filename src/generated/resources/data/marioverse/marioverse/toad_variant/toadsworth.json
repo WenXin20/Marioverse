@@ -3,5 +3,6 @@
   "model": "marioverse:entity/toad/toadsworth",
   "name": {
     "translate": "entity.marioverse.toad.toadsworth"
-  }
+  },
+  "random_baby_color": true
 }

@@ -45,12 +45,14 @@ import xaero.hud.minimap.radar.icon.definition.form.model.RadarIconModelForm;
 import xaero.hud.minimap.radar.icon.definition.form.model.config.RadarIconModelConfig;
 
 public class GeoIconRenderer {
+    private static final float BABY_SCALE = 0.7F;
     private static final float BLOCK_SIZE = 32.0F;
     private static final float ICON_CENTER = 32.0F;
     private static final float ICON_DEPTH = -250.0F;
     private static final String ARMOR_PREFIX = "armor";
     private static final String EXCLUDE_PREFIX = "!";
     private static final String GLOWMASK_SUFFIX = "_glowmask.png";
+    private static final String PACIFIER = "pacifier";
 
     public static boolean canRender(EntityRenderer<?> renderer, Entity entity, RadarIconCreator.Parameters parameters) {
         return renderer instanceof GeoEntityRenderer<?> && parameters.form instanceof RadarIconModelForm
@@ -80,7 +82,8 @@ public class GeoIconRenderer {
         if (icon.backFaces.isEmpty() && icon.frontFaces.isEmpty())
             return false;
 
-        float scale = BLOCK_SIZE * config.baseScale * Math.min(parameters.scale, 1.0F);
+        float babyScale = entity instanceof ToadEntity toad && toad.usesSmallModel() ? BABY_SCALE : 1.0F;
+        float scale = BLOCK_SIZE * config.baseScale * Math.min(parameters.scale, 1.0F) * babyScale;
         ResourceLocation texture = renderer.getTextureLocation(animatable);
         ResourceLocation glowTexture = GeoIconRenderer.hasGlowTexture(renderer, texture) ? AutoGlowingTexture.getEmissiveResource(texture) : null;
         GeoIconRenderer.drawIcon(guiGraphics, icon, scale, config.offsetX, config.offsetY, texture);
@@ -213,6 +216,8 @@ public class GeoIconRenderer {
                     if (emotion != toad.getEmotion())
                         this.hiddenBones.add(emotion.getBoneName());
                 }
+                if (!toad.showsPacifier())
+                    this.hiddenBones.add(PACIFIER);
             }
         }
     }

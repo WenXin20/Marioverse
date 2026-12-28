@@ -6,6 +6,7 @@ import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.SaddledHandler;
 import com.wenxin2.marioverse.mixin.EntityAccessor;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,9 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -71,7 +75,7 @@ public class RideMount extends Behavior<Villager> {
         }
         if (this.nextStartTime == 0L)
             this.nextStartTime = RideMount.getNextStartTime(toad, world.getGameTime());
-        if (toad.isPassenger() || toad.isTrading() || toad.isSleeping() || toad.isUsingShell())
+        if (toad.isPassenger() || toad.isVehicle() || toad.isTrading() || toad.isSleeping() || toad.isUsingShell())
             return false;
 
         boolean isCheckTick = (world.getGameTime() + toad.getId()) % CHECK_INTERVAL == 0;
@@ -173,6 +177,11 @@ public class RideMount extends Behavior<Villager> {
         this.endTime = gameTime + toad.getRandom().nextIntBetweenInclusive(MIN_RIDE_TICKS, MAX_RIDE_TICKS);
         toad.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 
+        for (WrappedGoal wrappedGoal : this.mount.goalSelector.getAvailableGoals()) {
+            if (wrappedGoal.getGoal() instanceof FollowParentGoal followGoal)
+                followGoal.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
         ItemStack steeringItem = RideMount.getSteeringItem(this.mount);
         if (this.isDriver && !steeringItem.isEmpty())
             toad.holdProp(steeringItem);
@@ -222,7 +231,7 @@ public class RideMount extends Behavior<Villager> {
     }
 
     private static boolean canMount(Mob mob, ToadEntity toad) {
-        return mob.getType().is(TagRegistry.TOAD_MOUNTS) && mob.isAlive() && !mob.isBaby() && !mob.isNoAi()
+        return mob.getType().is(TagRegistry.TOAD_MOUNTS) && mob.isAlive() && (!mob.isBaby() || toad.isBaby()) && !mob.isNoAi()
                 && RideMount.hasFreeSeat(mob, toad) && !mob.isPassenger() && !mob.isLeashed() && !mob.isInWater();
     }
 
@@ -265,6 +274,7 @@ public class RideMount extends Behavior<Villager> {
     }
 
     private static long getNextStartTime(Villager villager, long gameTime) {
-        return gameTime + villager.getRandom().nextIntBetweenInclusive(MIN_COOLDOWN, MAX_COOLDOWN);
+        int cooldown = villager.getRandom().nextIntBetweenInclusive(MIN_COOLDOWN, MAX_COOLDOWN);
+        return gameTime + (villager.isBaby() ? cooldown / 2 : cooldown);
     }
 }

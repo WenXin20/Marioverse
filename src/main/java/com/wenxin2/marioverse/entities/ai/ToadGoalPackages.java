@@ -9,13 +9,17 @@ import com.wenxin2.marioverse.entities.ai.behaviors.CheerForPlayer;
 import com.wenxin2.marioverse.entities.ai.behaviors.CollectPowerUp;
 import com.wenxin2.marioverse.entities.ai.behaviors.FleeDanger;
 import com.wenxin2.marioverse.entities.ai.behaviors.GreetPlayer;
+import com.wenxin2.marioverse.entities.ai.behaviors.HaveBaby;
+import com.wenxin2.marioverse.entities.ai.behaviors.HoldBaby;
 import com.wenxin2.marioverse.entities.ai.behaviors.LaunchFirework;
+import com.wenxin2.marioverse.entities.ai.behaviors.PlayGames;
 import com.wenxin2.marioverse.entities.ai.behaviors.PlayParkour;
 import com.wenxin2.marioverse.entities.ai.behaviors.RideMount;
 import com.wenxin2.marioverse.entities.ai.behaviors.SitDown;
 import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
 import com.wenxin2.marioverse.entities.ai.behaviors.ThrowShell;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
+import com.wenxin2.marioverse.entities.ai.behaviors.UsePacifier;
 import com.wenxin2.marioverse.entities.ai.behaviors.UsePowerUp;
 import com.wenxin2.marioverse.entities.ai.behaviors.UseWeapon;
 import com.wenxin2.marioverse.registries.EntityRegistry;
@@ -51,6 +55,7 @@ public class ToadGoalPackages {
 
     public static void addGoals(Brain<Villager> brain, boolean isBaby) {
         GreetPlayer greetPlayer = new GreetPlayer();
+        PlayGames playGames = new PlayGames();
 
         brain.addActivity(Activity.CORE, ImmutableList.of(
                 Pair.of(1, new CheerForPlayer()),
@@ -60,6 +65,8 @@ public class ToadGoalPackages {
                 Pair.of(1, new UseWeapon()),
                 Pair.of(2, new CollectPowerUp()),
                 Pair.of(3, new AvoidFriendlies()),
+                Pair.of(3, new HoldBaby()),
+                Pair.of(3, new UsePacifier()),
                 Pair.of(4, new LaunchFirework()),
                 Pair.of(4, new RideMount()),
                 Pair.of(4, new SitDown())));
@@ -70,6 +77,7 @@ public class ToadGoalPackages {
             brain.addActivity(Activity.PLAY, ImmutableList.of(
                     Pair.of(1, greetPlayer),
                     Pair.of(2, new PlayParkour()),
+                    Pair.of(3, playGames),
                     Pair.of(4, ToadGoalPackages.visitToads()),
                     Pair.of(5, ToadGoalPackages.lookAtToads())));
         } else {
@@ -82,7 +90,9 @@ public class ToadGoalPackages {
         brain.addActivityWithConditions(Activity.MEET, ToadGoalPackages.getSocialPackage(greetPlayer),
                 ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT)));
         brain.addActivity(Activity.IDLE, ToadGoalPackages.getSocialPackage(greetPlayer));
-        brain.addActivity(Activity.IDLE, ImmutableList.of(Pair.of(1, new PlayParkour())));
+        brain.addActivity(Activity.IDLE, ImmutableList.of(
+                Pair.of(1, new PlayParkour()),
+                Pair.of(3, isBaby ? playGames : new HaveBaby())));
     }
 
     public static void updateSchedule(Brain<Villager> brain) {

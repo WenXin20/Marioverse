@@ -38,7 +38,8 @@ public class PlayParkour extends Behavior<Villager> {
                 || toad.isGrieving() || toad.isTrading() || toad.isSleeping() || toad.isPassenger())
             return false;
 
-        this.nextStartTime = world.getGameTime() + toad.getRandom().nextIntBetweenInclusive(MIN_COOLDOWN, MAX_COOLDOWN);
+        int cooldown = toad.getRandom().nextIntBetweenInclusive(MIN_COOLDOWN, MAX_COOLDOWN);
+        this.nextStartTime = world.getGameTime() + (toad.isBaby() ? cooldown / 2 : cooldown);
         this.spot = PlayParkour.findSpot(world, toad);
         return this.spot != null;
     }

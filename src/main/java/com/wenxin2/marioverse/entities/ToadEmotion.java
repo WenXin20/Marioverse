@@ -8,7 +8,8 @@ public enum ToadEmotion {
     SCARED("scared"),
     CURIOUS("curious"),
     SAD("sad"),
-    ANGRY("angry");
+    ANGRY("angry"),
+    OPEN("open");
 
     public static final ToadEmotion[] VALUES = ToadEmotion.values();
     private final String boneName;

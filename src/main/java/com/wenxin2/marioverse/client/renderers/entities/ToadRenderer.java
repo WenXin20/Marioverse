@@ -29,6 +29,8 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
@@ -85,6 +87,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             protected void renderStackForBone(PoseStack poseStack, GeoBone bone, ItemStack stack, ToadEntity animatable,
                                               MultiBufferSource bufferSource, float partialTick, int packedLight, int packedOverlay) {
                 if (bone.getName().equals(FACE)) {
+                    ToadRenderer.scaleToBone(poseStack, bone, 8.0F, 6.0F);
                     poseStack.translate(0.0F, 0.166F, 0.0F);
                     poseStack.scale(0.578F, 0.481F, 0.578F);
                     super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
@@ -92,6 +95,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                 }
 
                 if (bone.getName().equals(HELMET)) {
+                    ToadRenderer.scaleToBone(poseStack, bone, 14.0F, 12.0F);
                     poseStack.scale(0.95F, 0.85F, 0.95F);
                     poseStack.translate(0.0F, 0.45F, 0.0F);
                     super.renderStackForBone(poseStack, bone, stack, animatable, bufferSource, partialTick, packedLight, packedOverlay);
@@ -100,7 +104,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
 
                 poseStack.mulPose(new Quaternionf().rotationZYX(bone.getRotZ(), bone.getRotY(), bone.getRotX()).invert());
                 poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-                poseStack.translate(0.0F, 0.0625F, -0.375F);
+                poseStack.translate(0.0F, 0.0625F, -ToadRenderer.getCubeSize(bone).y() / 16.0F);
                 poseStack.scale(HELD_ITEM_SCALE, HELD_ITEM_SCALE, HELD_ITEM_SCALE);
                 Minecraft.getInstance().getItemRenderer().renderStatic(animatable, stack,
                         this.getTransformTypeForStack(bone, stack, animatable), bone.getName().equals(LEFT_ARM),
@@ -134,6 +138,19 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                 poseStack.popPose();
             }
         });
+    }
+
+    @Override
+    public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, ToadEntity animatable, BakedGeoModel model,
+                                    boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
+        float scale = animatable.usesSmallModel() ? animatable.getAgeScale() : 1.0F;
+        super.scaleModelForRender(widthScale * scale, heightScale * scale, poseStack, animatable, model, isReRender, partialTick,
+                packedLight, packedOverlay);
+    }
+
+    @Override
+    protected float getShadowRadius(ToadEntity animatable) {
+        return super.getShadowRadius(animatable) * animatable.getAgeScale();
     }
 
     private void addArmorLayer(EquipmentSlot armorSlot, Function<ToadEntity, ItemStack> armor) {
@@ -196,6 +213,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
             protected void renderSkullAsArmor(PoseStack poseStack, GeoBone bone, ItemStack stack, AbstractSkullBlock skullBlock,
                                               MultiBufferSource bufferSource, int packedLight) {
                 poseStack.pushPose();
+                ToadRenderer.scaleToBone(poseStack, bone, 8.0F, 6.0F);
                 poseStack.translate(0.0F, 0.049F, 0.0F);
                 poseStack.scale(0.974F, 0.811F, 0.974F);
                 super.renderSkullAsArmor(poseStack, bone, stack, skullBlock, bufferSource, packedLight);
@@ -210,5 +228,14 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
 
     private static String getHatBone(ItemStack stack) {
         return stack.is(TagRegistry.HALLOWEEN_MASKS) || ToadRenderer.isMobHead(stack) ? FACE : HELMET;
+    }
+
+    private static Vector3f getCubeSize(GeoBone bone) {
+        return bone.getCubes().isEmpty() ? new Vector3f(6.0F) : bone.getCubes().getFirst().size().toVector3f();
+    }
+
+    private static void scaleToBone(PoseStack poseStack, GeoBone bone, float width, float height) {
+        Vector3f size = ToadRenderer.getCubeSize(bone);
+        poseStack.scale(size.x() / width, size.y() / height, size.z() / width);
     }
 }
