@@ -89,6 +89,6 @@ public class ToadVariantRegistry {
 
         ToadVariantRegistry.register(context, name, new ToadVariant(ToadVariantRegistry.getAsset(name), ToadVariantRegistry.getAsset(name),
                 babyAsset, babyModel, Optional.of(Component.translatable("entity.marioverse.toad." + name)), breedingRole,
-                hasRandomBabyColor, List.of()));
+                hasRandomBabyColor, hasRandomBabyColor ? List.of() : List.of(new ToadVariant.SpawnRule(Optional.empty(), 0))));
     }
 }
