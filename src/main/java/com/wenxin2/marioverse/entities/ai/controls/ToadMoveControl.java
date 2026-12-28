@@ -94,7 +94,7 @@ public class ToadMoveControl extends MoveControl {
         this.mob.setSpeed(0.0F);
 
         if ((this.jumpTicks > 2 && this.mob.onGround()) || this.jumpTicks > MAX_JUMP_TICKS
-                || this.mob.isInWaterOrBubble() || this.mob.isPassenger()) {
+                || this.mob.isInWaterOrBubble() || this.mob.isPassenger() || this.mob.isSleeping()) {
             this.landing = null;
             return;
         }

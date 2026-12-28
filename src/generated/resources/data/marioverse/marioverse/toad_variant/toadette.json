@@ -6,5 +6,10 @@
   "model": "marioverse:entity/toad/toadette",
   "name": {
     "translate": "entity.marioverse.toad.toadette"
-  }
+  },
+  "spawn_conditions": [
+    {
+      "priority": 0
+    }
+  ]
 }

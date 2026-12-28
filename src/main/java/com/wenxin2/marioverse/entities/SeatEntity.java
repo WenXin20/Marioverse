@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities;
 import com.wenxin2.marioverse.integration.create_compat.CreateCompat;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,17 +73,8 @@ public class SeatEntity extends Entity {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        BlockPos pos = this.blockPosition();
-        Direction front = this.getDirection();
-
-        for (Direction side : List.of(front, front.getClockWise(), front.getCounterClockWise(), front.getOpposite())) {
-            for (BlockPos floor : List.of(pos.relative(side), pos.relative(side).below())) {
-                Vec3 location = DismountHelper.findSafeDismountLocation(passenger.getType(), this.level(), floor, false);
-                if (location != null)
-                    return location;
-            }
-        }
-        return Vec3.atBottomCenterOf(pos.above());
+        Vec3 exit = SeatEntity.findExit(this.level(), this.blockPosition(), this.getDirection(), passenger);
+        return exit != null ? exit : Vec3.atBottomCenterOf(this.blockPosition().above());
     }
 
     @Override
@@ -112,6 +104,25 @@ public class SeatEntity extends Entity {
         seat.moveTo(spot.position().x, spot.position().y, spot.position().z, spot.facing().toYRot(), 0.0F);
         world.addFreshEntity(seat);
         return entity.startRiding(seat);
+    }
+
+    @Nullable
+    public static Vec3 findExit(Level level, BlockPos pos, Direction front, LivingEntity passenger) {
+        List<Direction> sides = List.of(front, front.getClockWise(), front.getCounterClockWise(), front.getOpposite());
+        List<BlockPos> exits = new ArrayList<>();
+        sides.forEach(side -> exits.add(pos.relative(side)));
+        sides.forEach(side -> exits.add(pos.relative(side).relative(side.getClockWise())));
+
+        for (BlockPos exit : exits) {
+            for (BlockPos floor : List.of(exit, exit.below())) {
+                if (level.getBlockState(floor).is(TagRegistry.SITTABLE_BLOCKS) || level.getBlockState(floor.below()).is(TagRegistry.SITTABLE_BLOCKS))
+                    continue;
+                Vec3 location = DismountHelper.findSafeDismountLocation(passenger.getType(), level, floor, false);
+                if (location != null)
+                    return location;
+            }
+        }
+        return null;
     }
 
     private boolean isSeatValid() {

@@ -66,6 +66,8 @@ public class UseWeapon extends Behavior<Villager> {
             this.nextAttackTime = gameTime + ATTACK_COOLDOWN;
             villager.swing(InteractionHand.MAIN_HAND);
             villager.doHurtTarget(this.target);
+            if (villager instanceof ToadEntity toad)
+                toad.triggerAnim(ToadEntity.REACTION_CONTROLLER, ToadEntity.ATTACK);
         }
     }
 

@@ -68,8 +68,8 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                         boolean isArmor = hat.getItem() instanceof ArmorItem || ToadRenderer.isMobHead(hat);
                         yield isArmor || !bone.getName().equals(ToadRenderer.getHatBone(hat)) ? null : hat;
                     }
-                    case LEFT_ARM -> animatable.getOffhandItem();
-                    case RIGHT_ARM -> animatable.getMainHandItem();
+                    case LEFT_ARM -> ToadRenderer.this.getHandItem(animatable, true);
+                    case RIGHT_ARM -> ToadRenderer.this.getHandItem(animatable, false);
                     default -> null;
                 };
             }
@@ -220,6 +220,17 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                 poseStack.popPose();
             }
         });
+    }
+
+    private ItemStack getHandItem(ToadEntity toad, boolean isLeftArm) {
+        ItemStack mainHand = toad.getMainHandItem();
+        ItemStack offhand = toad.getOffhandItem();
+
+        if (!(this.getGeoModel() instanceof ToadModel model) || !model.hasStaff(toad))
+            return isLeftArm ? offhand : mainHand;
+        if (model.isStaffInLeftHand(toad) == isLeftArm)
+            return ItemStack.EMPTY;
+        return mainHand.isEmpty() ? offhand : mainHand;
     }
 
     private static boolean isMobHead(ItemStack stack) {

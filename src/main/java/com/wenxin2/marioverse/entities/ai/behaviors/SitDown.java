@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.wenxin2.marioverse.entities.SeatEntity;
 import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
+import com.wenxin2.marioverse.integration.create_compat.CreateCompat;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class SitDown extends Behavior<Villager> {
@@ -26,6 +28,8 @@ public class SitDown extends Behavior<Villager> {
     private static final int WALK_TICKS = 300;
     private static final int MIN_SIT_TICKS = 400;
     private static final int MAX_SIT_TICKS = 1200;
+    private static final int MIN_BABY_SIT_TICKS = 100;
+    private static final int MAX_BABY_SIT_TICKS = 300;
     private static final int MIN_COOLDOWN = 600;
     private static final int MAX_COOLDOWN = 2400;
     private static final int SEARCH_RANGE = 8;
@@ -46,7 +50,7 @@ public class SitDown extends Behavior<Villager> {
         if (!(villager instanceof ToadEntity toad))
             return false;
         if (SitDown.isSeated(toad))
-            return true;
+            return SitDown.canStandUp(toad);
         if (this.nextStartTime == 0L)
             this.nextStartTime = SitDown.getNextStartTime(toad, world.getGameTime());
         if (world.getGameTime() < this.nextStartTime || toad.isPassenger() || toad.isTrading() || !toad.onGround()
@@ -65,8 +69,9 @@ public class SitDown extends Behavior<Villager> {
 
     @Override
     protected boolean canStillUse(ServerLevel world, Villager villager, long gameTime) {
-        return villager instanceof ToadEntity toad && gameTime < this.endTime && SitDown.canRelax(toad)
-                && (SitDown.isSeated(toad) || (!toad.isPassenger() && this.seatPos != null));
+        return villager instanceof ToadEntity toad && gameTime < this.endTime
+                && (SitDown.isSeated(toad) ? SitDown.canStaySeated(toad)
+                : !toad.isPassenger() && this.seatPos != null && SitDown.canRelax(toad));
     }
 
     @Override
@@ -96,8 +101,8 @@ public class SitDown extends Behavior<Villager> {
 
     @Override
     protected void stop(ServerLevel world, Villager villager, long gameTime) {
-        if (SitDown.isSeated(villager))
-            villager.stopRiding();
+        if (SitDown.isSeated(villager) && SitDown.canStandUp(villager))
+            SitDown.standUp(world, villager);
 
         villager.getPersistentData().remove(SITTING);
         villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -108,13 +113,38 @@ public class SitDown extends Behavior<Villager> {
     private static boolean isSeated(Villager villager) {
         Entity seat = villager.getVehicle();
 
-        return seat != null && seat.getType().is(TagRegistry.SITTABLE_ENTITIES) && villager.getPersistentData().getBoolean(SITTING);
+        return seat != null && seat.getType().is(TagRegistry.SITTABLE_ENTITIES);
+    }
+
+    private static boolean isSittingByChoice(Villager villager) {
+        return villager.getPersistentData().getBoolean(SITTING);
+    }
+
+    private static boolean canStandUp(Villager villager) {
+        return SitDown.isSittingByChoice(villager) || !CreateCompat.isLoaded() || !CreateCompat.isWorking(villager);
+    }
+
+    private static boolean canStaySeated(ToadEntity toad) {
+        Brain<Villager> brain = toad.getBrain();
+
+        if (SitDown.isSittingByChoice(toad))
+            return SitDown.canRelax(toad);
+        return SitDown.canStandUp(toad) && !brain.isActive(Activity.REST) && !brain.isActive(Activity.PANIC);
+    }
+
+    private static void standUp(ServerLevel world, Villager villager) {
+        Entity seat = villager.getVehicle();
+        Vec3 exit = SeatEntity.findExit(world, seat.blockPosition(), villager.getDirection(), villager);
+
+        villager.stopRiding();
+        if (exit != null)
+            villager.teleportTo(exit.x, exit.y, exit.z);
     }
 
     private static boolean canRelax(ToadEntity toad) {
         Brain<Villager> brain = toad.getBrain();
 
-        return (brain.isActive(Activity.IDLE) || brain.isActive(Activity.MEET)) && !toad.isSleeping() && !toad.isUsingShell()
+        return (brain.isActive(Activity.IDLE) || brain.isActive(Activity.MEET) || brain.isActive(Activity.PLAY)) && !toad.isSleeping() && !toad.isUsingShell()
                 && !brain.hasMemoryValue(MemoryModuleType.HURT_BY) && !brain.hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE)
                 && brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(entities -> entities
                 .findClosest(entity -> toad.closerThan(entity, ENEMY_DISTANCE) && toad.canAttack(entity))).isEmpty();
@@ -125,7 +155,8 @@ public class SitDown extends Behavior<Villager> {
     }
 
     private static int getSitTicks(Villager villager) {
-        return villager.getRandom().nextIntBetweenInclusive(MIN_SIT_TICKS, MAX_SIT_TICKS);
+        return villager.isBaby() ? villager.getRandom().nextIntBetweenInclusive(MIN_BABY_SIT_TICKS, MAX_BABY_SIT_TICKS)
+                : villager.getRandom().nextIntBetweenInclusive(MIN_SIT_TICKS, MAX_SIT_TICKS);
     }
 
     @Nullable

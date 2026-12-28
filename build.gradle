@@ -121,6 +121,7 @@ dependencies {
     compileOnly "curse.maven:the-undergarden-379849:7862546"
     implementation "curse.maven:treechop-421377:6254465"
     implementation "curse.maven:tree-physics-1522010:8448844" // Requires Sable
+    implementation "maven.modrinth:vanillabackport:1.2.2" // Requires Platform
     implementation "curse.maven:vista-${vista_version}" // Requires Moonlight
     compileOnly "maven.modrinth:weather-storms-tornadoes:1.21.0-2.8.7" // Requires CoroUtil
     compileOnly "curse.maven:windy-configurable-1506251:10033805"
@@ -139,6 +140,7 @@ dependencies {
     implementation "curse.maven:framework-549225:7530361"
     implementation "curse.maven:fzzy-config-1005914:7568897"
     implementation "curse.maven:owo-lib-${owo_version}"
+    implementation "maven.modrinth:platform:1.4.2"
     implementation "curse.maven:sable-${sable_version}" // Requires Create
     implementation "curse.maven:selene-${moonlight_version}"
     compileOnly "nonamecrackers2:simplecloudsapi-neoforge:1.4-1.21.1"

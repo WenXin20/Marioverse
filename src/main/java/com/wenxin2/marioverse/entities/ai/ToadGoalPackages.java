@@ -16,6 +16,7 @@ import com.wenxin2.marioverse.entities.ai.behaviors.PlayGames;
 import com.wenxin2.marioverse.entities.ai.behaviors.PlayParkour;
 import com.wenxin2.marioverse.entities.ai.behaviors.RideMount;
 import com.wenxin2.marioverse.entities.ai.behaviors.SitDown;
+import com.wenxin2.marioverse.entities.ai.behaviors.SleepInAnyBed;
 import com.wenxin2.marioverse.entities.ai.behaviors.StompEnemy;
 import com.wenxin2.marioverse.entities.ai.behaviors.ThrowShell;
 import com.wenxin2.marioverse.entities.ai.behaviors.TradeWithToad;
@@ -72,6 +73,7 @@ public class ToadGoalPackages {
                 Pair.of(4, new SitDown())));
 
         brain.addActivity(Activity.PANIC, ImmutableList.of(Pair.of(0, new FleeDanger())));
+        brain.addActivity(Activity.REST, ImmutableList.of(Pair.of(2, new SleepInAnyBed())));
 
         if (isBaby) {
             brain.addActivity(Activity.PLAY, ImmutableList.of(

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-27T23:46:23.5516506	Registries
+// 1.21.1	2026-12-28T01:18:51.1187244	Registries
 61b72938b4d73788d68c5721a35619b143f82eb2 data/marioverse/banner_pattern/bowser.json
 d4a73076526d03c9ff5d2be3525ff57d5d09ecaf data/marioverse/banner_pattern/plumber.json
 8ae0af93edd40ac1cb2f40b406efa8566285ffef data/marioverse/damage_type/bonked.json
@@ -32,7 +32,7 @@ a6cd3c026001d84215f8c5914598a06452d6d880 data/marioverse/marioverse/toad_variant
 06779325f461d451fe9bc7a73b73d3c6a1ca0ad0 data/marioverse/marioverse/toad_variant/pink.json
 1a9621a188af1cdc1f5f43dc81113ee296fbdf8a data/marioverse/marioverse/toad_variant/purple.json
 f32662fd6d5fde28a24b82732f508ae04823017d data/marioverse/marioverse/toad_variant/red.json
-02432922a98984a874433302a57edadf27813f84 data/marioverse/marioverse/toad_variant/toadette.json
+c8a953126b72915960a4f6239b076c6855b7aab1 data/marioverse/marioverse/toad_variant/toadette.json
 56ed8398bf25dcc77170678a059e165733c7a36a data/marioverse/marioverse/toad_variant/toadsworth.json
 cbc8692cfa93a410347f5c107d3ef0b78d026cbe data/marioverse/marioverse/toad_variant/yellow.json
 7bcea1e77e167bda2f10c00f2d5849c7125b7c27 data/marioverse/worldgen/configured_feature/mega_mushroot.json

@@ -81,22 +81,26 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import top.theillusivec4.curios.api.CuriosApi;
 
 public class ToadEntity extends Villager implements GeoEntity {
+    public static final String BOUNCE_CONTROLLER = "bounce_controller";
     public static final String HOLD_CONTROLLER = "hold_controller";
     public static final String PACIFIER_CONTROLLER = "pacifier_controller";
     public static final String POSE_CONTROLLER = "pose_controller";
     public static final String REACTION_CONTROLLER = "reaction_controller";
     public static final String WALK_CONTROLLER = "walk_controller";
+    public static final String ATTACK = "attack";
     public static final String BOUNCED = "bounced";
     public static final String CHEER = "cheer";
     public static final String PLACE = "place";
     public static final String WAVE = "wave";
 
+    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("misc.attack");
     private static final RawAnimation BOUNCED_ANIM = RawAnimation.begin().thenPlay("misc.bounced");
     private static final RawAnimation CHEER_ANIM = RawAnimation.begin().thenLoop("misc.cheer");
     private static final RawAnimation HELD_ANIM = RawAnimation.begin().thenLoop("misc.held");
     private static final RawAnimation HOLD_ANIM = RawAnimation.begin().thenLoop("misc.hold");
     private static final RawAnimation JUMP_ANIM = RawAnimation.begin().thenPlayAndHold("move.jump");
     private static final RawAnimation PACIFIER_ANIM = RawAnimation.begin().thenLoop("misc.pacifier");
+    private static final RawAnimation PACIFIER_SUCK_ANIM = RawAnimation.begin().thenLoop("misc.pacifier_suck");
     private static final RawAnimation PANIC_ANIM = RawAnimation.begin().thenLoop("move.panic");
     private static final RawAnimation PLACE_ANIM = RawAnimation.begin().thenPlay("misc.place");
     private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("misc.sit");
@@ -106,6 +110,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final RawAnimation WAVE_ANIM = RawAnimation.begin().thenPlay("misc.wave");
 
     private static final List<ToadEmotion> GRIEF_EMOTIONS = List.of(ToadEmotion.SAD, ToadEmotion.ANGRY, ToadEmotion.SHOCKED);
+    private static final int BOUNCE_COOLDOWN = 3;
     private static final int CHEER_MEMORY_TICKS = 100;
     private static final int MIN_GRIEF_TICKS = 12000;
     private static final int MAX_GRIEF_TICKS = 48000;
@@ -114,6 +119,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final int MAX_DROP = 8;
     private static final int MUSHROOMS_PER_BABY = 3;
     private static final int SPAWN_TICKS = 10;
+    private static final float BED_SEARCH_MULTIPLIER = 4.0F;
     private static final float HAT_DROP_CHANCE = 0.25F;
     private static final float MIN_STOMP_HEALTH = 0.5F;
     private static final float MUTATION_CHANCE = 0.05F;
@@ -141,6 +147,9 @@ public class ToadEntity extends Villager implements GeoEntity {
             .defineId(ToadEntity.class, EntityDataSerializers.STRING);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> parents = new HashSet<>();
+    @Nullable private LivingEntity stompTarget;
+    private int stompSpot;
+    private long lastBounceTime;
     private ToadEmotion reaction = ToadEmotion.NEUTRAL;
     private int reactionTicks;
     private ToadEmotion grief = ToadEmotion.SAD;
@@ -164,10 +173,12 @@ public class ToadEntity extends Villager implements GeoEntity {
         controllers.add(new AnimationController<>(this, HOLD_CONTROLLER, 3, this::holdController));
         controllers.add(new AnimationController<>(this, PACIFIER_CONTROLLER, 3, this::pacifierController));
         controllers.add(new AnimationController<>(this, REACTION_CONTROLLER, 3, this::reactionController)
-                .triggerableAnim(BOUNCED, BOUNCED_ANIM)
+                .triggerableAnim(ATTACK, ATTACK_ANIM)
                 .triggerableAnim(CHEER, CHEER_ANIM)
                 .triggerableAnim(PLACE, PLACE_ANIM)
                 .triggerableAnim(WAVE, WAVE_ANIM));
+        controllers.add(new AnimationController<>(this, BOUNCE_CONTROLLER, 0, state -> PlayState.STOP)
+                .triggerableAnim(BOUNCED, BOUNCED_ANIM));
     }
 
     @Override
@@ -265,6 +276,7 @@ public class ToadEntity extends Villager implements GeoEntity {
         if (this.tickCount % HAT_CHECK_INTERVAL == 1) {
             this.updateHolidayHat();
             this.updateWinterScarf();
+            this.updateBedSearch();
             if (!this.isBaby())
                 ToadGoalPackages.updateSchedule(this.getBrain());
         }
@@ -571,6 +583,20 @@ public class ToadEntity extends Villager implements GeoEntity {
                 && !TickEventHandlers.hasFlag(target, DataAttachmentRegistry.HAS_SUPER_STAR);
     }
 
+    @Nullable
+    public LivingEntity getStompTarget() {
+        return this.stompTarget;
+    }
+
+    public int getStompSpot() {
+        return this.stompSpot;
+    }
+
+    public void setStompTarget(@Nullable LivingEntity target, int spot) {
+        this.stompTarget = target;
+        this.stompSpot = spot;
+    }
+
     public boolean hasClearShot(LivingEntity target) {
         Vec3 start = this.getEyePosition();
         Vec3 end = target.getBoundingBox().getCenter();
@@ -596,11 +622,13 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     public void bounceOnHead(LivingEntity stompingEntity) {
         stompingEntity.resetFallDistance();
-        if (this.level().isClientSide || (this.reaction == ToadEmotion.SHOCKED && this.reactionTicks > 20))
+        if (this.level().isClientSide || this.level().getGameTime() - this.lastBounceTime < BOUNCE_COOLDOWN)
             return;
 
+        this.lastBounceTime = this.level().getGameTime();
         this.showEmotion(ToadEmotion.SHOCKED, 30);
-        this.triggerAnim(REACTION_CONTROLLER, BOUNCED);
+        this.stopTriggeredAnim(BOUNCE_CONTROLLER, BOUNCED);
+        this.triggerAnim(BOUNCE_CONTROLLER, BOUNCED);
         this.playSound(SoundRegistry.BLOCK_BOUNCE.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
     }
 
@@ -824,14 +852,21 @@ public class ToadEntity extends Villager implements GeoEntity {
         return !this.isBaby() && this.getHeldBaby() == null;
     }
 
+    private void updateBedSearch() {
+        Brain<Villager> brain = this.getBrain();
+        boolean needsBed = !brain.hasMemoryValue(MemoryModuleType.HOME) || brain.isActive(Activity.REST);
+        this.getNavigation().setMaxVisitedNodesMultiplier(needsBed ? BED_SEARCH_MULTIPLIER : 1.0F);
+    }
+
     private PlayState walkController(AnimationState<ToadEntity> state) {
         return !this.isPassenger() && !this.isSleeping() && state.getLimbSwingAmount() > 0.01F
                 ? state.setAndContinue(WALK_ANIM) : PlayState.STOP;
     }
 
     private PlayState pacifierController(AnimationState<ToadEntity> state) {
-        boolean isPlaying = this.showsPacifier() && this.getPacifierState() == PacifierState.PLAYING;
-        return isPlaying && !this.usesSmallModel() ? state.setAndContinue(PACIFIER_ANIM) : PlayState.STOP;
+        if (!this.showsPacifier() || this.usesSmallModel())
+            return PlayState.STOP;
+        return state.setAndContinue(this.getPacifierState() == PacifierState.PLAYING ? PACIFIER_ANIM : PACIFIER_SUCK_ANIM);
     }
 
     private PlayState poseController(AnimationState<ToadEntity> state) {

@@ -10,6 +10,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.loading.math.MolangQueries;
 import software.bernie.geckolib.model.GeoModel;
@@ -20,7 +22,14 @@ public class ToadModel extends GeoModel<ToadEntity> {
             .fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/toad.animation.json");
     private static final ResourceLocation BABY_ANIMATIONS = ResourceLocation
             .fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/baby_toad.animation.json");
+    private static final ResourceLocation STAFF_ANIMATIONS = ResourceLocation
+            .fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/toadsworth.animation.json");
+    private static final ResourceLocation LEFT_STAFF_ANIMATIONS = ResourceLocation
+            .fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/toadsworth_left.animation.json");
+    private static final String LEFT_ARM = "leftArm";
+    private static final String LEFT_HANDED = "_left";
     private static final String PACIFIER = "pacifier";
+    private static final String STAFF = "staff";
     private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm"};
 
     public ToadModel() {
@@ -38,7 +47,12 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     @Override
     public ResourceLocation getModelResource(ToadEntity animatable) {
-        ResourceLocation model = this.getModelPath(animatable.getVariantData().getModel(animatable.isBaby()));
+        ResourceLocation name = animatable.getVariantData().getModel(animatable.isBaby());
+        ResourceLocation model = this.getModelPath(name);
+        ResourceLocation leftModel = this.getModelPath(name.withSuffix(LEFT_HANDED));
+
+        if (animatable.isLeftHanded() && GeckoLibCache.getBakedModels().containsKey(leftModel))
+            return leftModel;
         return GeckoLibCache.getBakedModels().containsKey(model) ? model : this.getModelPath(ToadVariant.DEFAULT_MODEL);
     }
 
@@ -50,7 +64,11 @@ public class ToadModel extends GeoModel<ToadEntity> {
     @Override
     public ResourceLocation getAnimationResource(ToadEntity animatable) {
         boolean usesBabyModel = animatable.isBaby() && !animatable.usesSmallModel();
-        return usesBabyModel ? BABY_ANIMATIONS : ANIMATIONS;
+        if (usesBabyModel)
+            return BABY_ANIMATIONS;
+        if (!this.hasStaff(animatable))
+            return ANIMATIONS;
+        return this.isStaffInLeftHand(animatable) ? LEFT_STAFF_ANIMATIONS : STAFF_ANIMATIONS;
     }
 
     @Override
@@ -69,6 +87,17 @@ public class ToadModel extends GeoModel<ToadEntity> {
             this.getBone(emotion.getBoneName()).ifPresent(bone -> bone.setHidden(!emotion.getBoneName().equals(shownFace)));
 
         this.getBone(PACIFIER).ifPresent(bone -> bone.setHidden(!animatable.showsPacifier()));
+    }
+
+    public boolean hasStaff(ToadEntity animatable) {
+        BakedGeoModel model = GeckoLibCache.getBakedModels().get(this.getModelResource(animatable));
+        return model != null && model.getBone(STAFF).isPresent();
+    }
+
+    public boolean isStaffInLeftHand(ToadEntity animatable) {
+        BakedGeoModel model = GeckoLibCache.getBakedModels().get(this.getModelResource(animatable));
+        GeoBone arm = model == null ? null : model.getBone(STAFF).map(GeoBone::getParent).orElse(null);
+        return arm != null && arm.getName().equals(LEFT_ARM);
     }
 
     private ResourceLocation getModelPath(ResourceLocation model) {

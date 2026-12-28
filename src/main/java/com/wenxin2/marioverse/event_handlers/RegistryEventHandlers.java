@@ -71,6 +71,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.BlockItem;
@@ -86,6 +87,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -94,6 +96,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -109,6 +112,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.world.poi.ExtendPoiTypesEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
@@ -135,6 +139,18 @@ public class RegistryEventHandlers {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         PowerUpCommand.register(event.getDispatcher());
+    }
+
+    public static void addBedsToHomes(final ExtendPoiTypesEvent event) {
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!(block instanceof BedBlock))
+                continue;
+            Set<BlockState> beds = block.getStateDefinition().getPossibleStates().stream()
+                    .filter(state -> state.getValue(BedBlock.PART) == BedPart.HEAD && PoiTypes.forState(state).isEmpty())
+                    .collect(Collectors.toSet());
+            if (!beds.isEmpty())
+                event.addStatesToPoi(PoiTypes.HOME, beds);
+        }
     }
 
     public static void addBlockEntityValidBlocks(final BlockEntityTypeAddBlocksEvent event) {

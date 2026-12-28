@@ -59,6 +59,7 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorTy
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -172,6 +173,7 @@ public class Marioverse {
         NeoForge.EVENT_BUS.addListener(MarioverseEventHandlers::onJoinWorld);
         NeoForge.EVENT_BUS.addListener(MarioverseEventHandlers::onRightClickBlock);
         bus.addListener(this::commonSetup);
+        bus.addListener(EventPriority.LOWEST, RegistryEventHandlers::addBedsToHomes);
         bus.addListener(RegistryEventHandlers::addBlockEntityValidBlocks);
         bus.addListener(RegistryEventHandlers::addPackFinder);
         bus.addListener(RegistryEventHandlers::gatherData);
