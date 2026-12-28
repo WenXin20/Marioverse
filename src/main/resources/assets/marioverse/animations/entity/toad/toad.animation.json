@@ -3,7 +3,7 @@
 	"animations": {
 		"move.jump": {
 			"loop": "hold_on_last_frame",
-			"animation_length": 0.15,
+			"animation_length": 0.3,
 			"bones": {
 				"leftArm": {
 					"rotation": {
@@ -25,7 +25,7 @@
 						}
 					}
 				},
-				"leftShoe": {
+				"leftFoot": {
 					"rotation": {
 						"0.0": {
 							"vector": [0, 0, 0]
@@ -35,7 +35,7 @@
 						}
 					}
 				},
-				"rightShoe": {
+				"rightFoot": {
 					"rotation": {
 						"0.0": {
 							"vector": [0, 0, 0]
@@ -74,6 +74,40 @@
 						},
 						"0.25": {
 							"vector": [-25, 0, 85]
+						}
+					}
+				}
+			}
+		},
+		"move.walk": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"leftArm": {
+					"rotation": {
+						"0.0": {
+							"vector": ["57.3 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, 0]
+						}
+					}
+				},
+				"rightArm": {
+					"rotation": {
+						"0.0": {
+							"vector": ["-57.3 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, 0]
+						}
+					}
+				},
+				"leftFoot": {
+					"rotation": {
+						"0.0": {
+							"vector": ["-40.1 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, 0]
+						}
+					}
+				},
+				"rightFoot": {
+					"rotation": {
+						"0.0": {
+							"vector": ["40.1 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, 0]
 						}
 					}
 				}
@@ -190,20 +224,20 @@
 			"loop": true,
 			"animation_length": 1,
 			"bones": {
-				"leftShoe": {
+				"leftFoot": {
 					"rotation": {
-						"vector": [-90, 0, 25]
+						"vector": [-90, 0, 0]
 					},
 					"position": {
-						"vector": [0, 1, -4]
+						"vector": [0, 1, -3]
 					}
 				},
-				"rightShoe": {
+				"rightFoot": {
 					"rotation": {
-						"vector": [-90, 0, -25]
+						"vector": [-90, 0, 0]
 					},
 					"position": {
-						"vector": [0, 1, -4]
+						"vector": [0, 1, -3]
 					}
 				},
 				"root": {
