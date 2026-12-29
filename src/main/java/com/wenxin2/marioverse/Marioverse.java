@@ -23,6 +23,7 @@ import com.wenxin2.marioverse.registries.GameEventRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
 import com.wenxin2.marioverse.registries.MenuRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
+import com.wenxin2.marioverse.registries.MobProfessionRegistry;
 import com.wenxin2.marioverse.registries.ParticleRegistry;
 import com.wenxin2.marioverse.registries.PlacedFeatureRegistry;
 import com.wenxin2.marioverse.registries.PowerUpTypeRegistry;
@@ -31,6 +32,7 @@ import com.wenxin2.marioverse.registries.SensorRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import com.wenxin2.marioverse.registries.ToadVariantRegistry;
+import com.wenxin2.marioverse.registries.TradeRegistry;
 import com.wenxin2.marioverse.registries.TreeRegistry;
 import com.wenxin2.marioverse.registries.WoodTypeRegistry;
 import net.minecraft.advancements.CriterionTrigger;
@@ -177,8 +179,10 @@ public class Marioverse {
         bus.addListener(RegistryEventHandlers::addBlockEntityValidBlocks);
         bus.addListener(RegistryEventHandlers::addPackFinder);
         bus.addListener(RegistryEventHandlers::gatherData);
+        bus.addListener(MobProfessionRegistry::registerRegistry);
         bus.addListener(PowerUpTypeRegistry::registerRegistry);
         bus.addListener(ToadVariantRegistry::registerRegistry);
+        bus.addListener(TradeRegistry::registerRegistries);
 //        bus.addListener(TreesDataGen::gatherData);
     }
 

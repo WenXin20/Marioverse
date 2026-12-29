@@ -57,7 +57,9 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     @Override
     public ResourceLocation getModelResource(ToadEntity animatable) {
-        ResourceLocation name = animatable.getVariantData().getModel(animatable.isBaby());
+        ResourceLocation baseName = animatable.getVariantData().getModel(animatable.isBaby());
+        ResourceLocation name = animatable.showsProfession() ? animatable.getProfessionData()
+                .map(profession -> profession.getModel(baseName)).orElse(baseName) : baseName;
         ResourceLocation model = this.getModelPath(name);
         ResourceLocation leftModel = this.getModelPath(name.withSuffix(LEFT_HANDED));
 

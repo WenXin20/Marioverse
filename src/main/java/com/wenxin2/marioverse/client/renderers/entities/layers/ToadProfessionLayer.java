@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.client.renderers.entities.ToadRenderer;
+import com.wenxin2.marioverse.data.MobProfession;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,12 +33,13 @@ public class ToadProfessionLayer extends GeoRenderLayer<ToadEntity> {
         if (animatable.isInvisible() || !animatable.showsProfession())
             return;
 
-        VillagerProfession profession = animatable.getVillagerData().getProfession();
+        boolean showsLevel = animatable.getProfessionData().map(MobProfession::showsLevel)
+                .orElse(animatable.getVillagerData().getProfession() != VillagerProfession.NITWIT);
 
-        this.getProfessionTexture(profession).ifPresent(texture -> this.renderTexture(texture, poseStack, animatable,
+        this.getProfessionTexture(animatable).ifPresent(texture -> this.renderTexture(texture, poseStack, animatable,
                 bakedModel, bufferSource, partialTick, packedLight, packedOverlay));
 
-        if (profession != VillagerProfession.NITWIT) {
+        if (showsLevel) {
             int level = Mth.clamp(animatable.getVillagerData().getLevel(), 1, LEVELS.length);
             ResourceLocation badge = ResourceLocation.fromNamespaceAndPath(Marioverse.MOD_ID,
                     "textures/entity/toad/profession_level/" + LEVELS[level - 1] + ".png");
@@ -46,8 +48,12 @@ public class ToadProfessionLayer extends GeoRenderLayer<ToadEntity> {
         }
     }
 
-    public Optional<ResourceLocation> getProfessionTexture(VillagerProfession profession) {
-        return this.professionTextures.computeIfAbsent(profession, key -> {
+    public Optional<ResourceLocation> getProfessionTexture(ToadEntity toad) {
+        Optional<ResourceLocation> asset = toad.getProfessionData().flatMap(MobProfession::assetId);
+        if (asset.isPresent())
+            return asset.map(id -> id.withPath(path -> "textures/" + path + ".png"));
+
+        return this.professionTextures.computeIfAbsent(toad.getVillagerData().getProfession(), key -> {
             ResourceLocation id = BuiltInRegistries.VILLAGER_PROFESSION.getKey(key);
             String namespace = id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) ? Marioverse.MOD_ID : id.getNamespace();
             ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(namespace,

@@ -3,6 +3,7 @@ package com.wenxin2.marioverse.entities.variants;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wenxin2.marioverse.Marioverse;
+import com.wenxin2.marioverse.data.BreedingRole;
 import com.wenxin2.marioverse.data.SpawnCondition;
 import java.util.List;
 import java.util.Optional;

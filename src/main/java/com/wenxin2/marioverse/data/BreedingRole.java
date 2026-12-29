@@ -1,4 +1,4 @@
-package com.wenxin2.marioverse.entities.variants;
+package com.wenxin2.marioverse.data;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;

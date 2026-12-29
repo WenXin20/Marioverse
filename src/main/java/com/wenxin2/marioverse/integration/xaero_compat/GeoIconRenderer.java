@@ -93,7 +93,7 @@ public class GeoIconRenderer {
         if (animatable instanceof ToadEntity toad && toad.showsProfession()) {
             for (GeoRenderLayer<T> layer : renderer.getRenderLayers()) {
                 if ((Object) layer instanceof ToadProfessionLayer professionLayer)
-                    professionLayer.getProfessionTexture(toad.getVillagerData().getProfession()).ifPresent(professionTexture ->
+                    professionLayer.getProfessionTexture(toad).ifPresent(professionTexture ->
                             GeoIconRenderer.drawIcon(guiGraphics, icon, scale, config.offsetX, config.offsetY, professionTexture));
             }
         }

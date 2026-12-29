@@ -1,7 +1,7 @@
 package com.wenxin2.marioverse.registries;
 
 import com.wenxin2.marioverse.Marioverse;
-import com.wenxin2.marioverse.entities.variants.BreedingRole;
+import com.wenxin2.marioverse.data.BreedingRole;
 import com.wenxin2.marioverse.entities.variants.ToadVariant;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import java.util.ArrayList;

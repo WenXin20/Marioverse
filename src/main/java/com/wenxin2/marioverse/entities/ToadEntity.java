@@ -1,11 +1,13 @@
 package com.wenxin2.marioverse.entities;
 
 import com.mojang.serialization.Dynamic;
+import com.wenxin2.marioverse.data.BreedingRole;
+import com.wenxin2.marioverse.data.MobProfession;
+import com.wenxin2.marioverse.data.TradeSet;
 import com.wenxin2.marioverse.entities.ai.ToadGoalPackages;
 import com.wenxin2.marioverse.entities.ai.controls.ToadMoveControl;
 import com.wenxin2.marioverse.entities.ai.navigation.ToadPathNavigation;
 import com.wenxin2.marioverse.entities.ai.sensors.ToadHostilesSensor;
-import com.wenxin2.marioverse.entities.variants.BreedingRole;
 import com.wenxin2.marioverse.entities.variants.ToadVariant;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
@@ -16,14 +18,17 @@ import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
+import com.wenxin2.marioverse.registries.MobProfessionRegistry;
 import com.wenxin2.marioverse.registries.PowerUpTypeRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.registries.ToadVariantRegistry;
+import com.wenxin2.marioverse.registries.TradeRegistry;
 import com.wenxin2.marioverse.utils.DyedItemUtils;
 import com.wenxin2.marioverse.utils.HolidayUtils;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.Util;
@@ -37,6 +42,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -472,6 +478,16 @@ public class ToadEntity extends Villager implements GeoEntity {
     }
 
     @Override
+    protected void updateTrades() {
+        Optional<ResourceKey<TradeSet>> tradeSet = this.getProfessionData()
+                .flatMap(profession -> profession.getTradeSet(this.getVillagerData().getLevel()));
+
+        if (!(this.level() instanceof ServerLevel world) || tradeSet.isEmpty()
+                || !TradeRegistry.addOffers(world, this, tradeSet.get(), this.getOffers()))
+            super.updateTrades();
+    }
+
+    @Override
     protected Component getTypeName() {
         return this.getVariantData().name().orElseGet(() -> this.getType().getDescription());
     }
@@ -498,6 +514,10 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     public ToadVariant getVariantData() {
         return ToadVariantRegistry.getVariant(this.registryAccess(), this.getToadVariant()).orElse(ToadVariant.DEFAULT);
+    }
+
+    public Optional<MobProfession> getProfessionData() {
+        return MobProfessionRegistry.getProfession(this.registryAccess(), this.getType(), this.getVillagerData().getProfession());
     }
 
     public boolean showsProfession() {

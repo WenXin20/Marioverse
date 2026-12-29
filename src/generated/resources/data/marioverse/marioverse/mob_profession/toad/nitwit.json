@@ -1,0 +1,6 @@
+{
+  "asset_id": "marioverse:entity/toad/profession/nitwit_toad",
+  "entity_types": "marioverse:toad",
+  "profession": "minecraft:nitwit",
+  "shows_level": false
+}

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-28T01:18:51.1187244	Registries
+// 1.21.1	2026-12-29T02:05:33.7137526	Registries
 61b72938b4d73788d68c5721a35619b143f82eb2 data/marioverse/banner_pattern/bowser.json
 d4a73076526d03c9ff5d2be3525ff57d5d09ecaf data/marioverse/banner_pattern/plumber.json
 8ae0af93edd40ac1cb2f40b406efa8566285ffef data/marioverse/damage_type/bonked.json
@@ -25,6 +25,20 @@ db0aa45c0655ea8a0e111fc7e41f6ddf261a4a04 data/marioverse/damage_type/snow_pokey_
 76bcadc650dc431760ac4ddd0033b8af1a68385b data/marioverse/damage_type/spiked.json
 0c92f4aae51ef79ff99f8fbb28072cdeaac7b5c0 data/marioverse/damage_type/stomp.json
 616e93eae16b46ee49f2a4da6717f85c8b5570ce data/marioverse/damage_type/super_star.json
+e0f55db9250fdb768530ad76c5eef3f0a99b1c8b data/marioverse/marioverse/mob_profession/toad/armorer.json
+54c3bb1e02dd2e97cdd1f9a94b9dee922ede0971 data/marioverse/marioverse/mob_profession/toad/butcher.json
+c2a34e4558a08c043e67d7239d0274ff11b3e42d data/marioverse/marioverse/mob_profession/toad/cartographer.json
+380f21e093ed796a773cc2004ac8ad39f99e20c1 data/marioverse/marioverse/mob_profession/toad/cleric.json
+2c8d212f1ef358bd440c0644ef4fe020d6d5b4d6 data/marioverse/marioverse/mob_profession/toad/farmer.json
+bdcbd24394b35178bc3c89774d5709004fb89ee1 data/marioverse/marioverse/mob_profession/toad/fisherman.json
+ac7294b59ad8a23e564f5ba44ee258ef83fac91f data/marioverse/marioverse/mob_profession/toad/fletcher.json
+b0b904d64da3f27047ed81e31ff36aa7d5d8aaa2 data/marioverse/marioverse/mob_profession/toad/leatherworker.json
+34c945b26cebf85240f4ed286e64ce23caf0d985 data/marioverse/marioverse/mob_profession/toad/librarian.json
+c7bb802861262303d3dfaf35d4d50ef3df19d373 data/marioverse/marioverse/mob_profession/toad/mason.json
+1c6ba79c03772838a1cb83274cf1875c4f7c37f4 data/marioverse/marioverse/mob_profession/toad/nitwit.json
+3efd582cf66da1153d956d0d2943234fe1564a99 data/marioverse/marioverse/mob_profession/toad/shepherd.json
+a58faeac75b1b0c1ff448b2f1f61447d61a078b5 data/marioverse/marioverse/mob_profession/toad/toolsmith.json
+2d433a40b8baeefee546152c5ff52bbb047cb22f data/marioverse/marioverse/mob_profession/toad/weaponsmith.json
 489072e127cf9fe8683083aee0c9a2f2b4757adb data/marioverse/marioverse/toad_variant/blue.json
 710a21282534ccef6531831156ad45cc11d2f6fe data/marioverse/marioverse/toad_variant/cyan.json
 8d7a3a06bb51a56ab164664c9dab53338c6520b2 data/marioverse/marioverse/toad_variant/green.json

@@ -1,0 +1,5 @@
+{
+  "asset_id": "marioverse:entity/toad/profession/fletcher_toad",
+  "entity_types": "marioverse:toad",
+  "profession": "minecraft:fletcher"
+}
