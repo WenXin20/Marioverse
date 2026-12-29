@@ -113,6 +113,26 @@
 				}
 			}
 		},
+		"misc.aim": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"leftArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [-88, 8, 0]
+						}
+					}
+				},
+				"rightArm": {
+					"rotation": {
+						"0.0": {
+							"vector": [-78, -28, 0]
+						}
+					}
+				}
+			}
+		},
 		"misc.attack": {
 			"animation_length": 0.4,
 			"bones": {
