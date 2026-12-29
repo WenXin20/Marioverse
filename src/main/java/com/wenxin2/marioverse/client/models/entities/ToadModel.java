@@ -4,10 +4,15 @@ import com.wenxin2.marioverse.Marioverse;
 import com.wenxin2.marioverse.entities.ToadEmotion;
 import com.wenxin2.marioverse.entities.ToadEntity;
 import com.wenxin2.marioverse.entities.variants.ToadVariant;
+import com.wenxin2.marioverse.power_up.PowerUpType;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -35,6 +40,7 @@ public class ToadModel extends GeoModel<ToadEntity> {
     private static final String RIGHT_SHOE = "rightShoe";
     private static final String STAFF = "staff";
     private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm", "leftArmorBoot", "rightArmorBoot"};
+    private final Map<ResourceLocation, Boolean> powerUpTextures = new HashMap<>();
 
     public ToadModel() {
         super();
@@ -62,7 +68,15 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     @Override
     public ResourceLocation getTextureResource(ToadEntity animatable) {
-        return animatable.getVariantData().getAssetId(animatable.isBaby()).withPath(path -> "textures/" + path + ".png");
+        ResourceLocation asset = animatable.getVariantData().getAssetId(animatable.isBaby());
+        DeferredHolder<PowerUpType, PowerUpType> flower = animatable.getFlower();
+
+        if (flower != null) {
+            ResourceLocation powerUpTexture = this.getTexturePath(this.getPowerUpAsset(asset, flower.getId().getPath()));
+            if (this.powerUpTextures.computeIfAbsent(powerUpTexture, this::textureExists))
+                return powerUpTexture;
+        }
+        return this.getTexturePath(asset);
     }
 
     @Override
@@ -109,6 +123,19 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     private ResourceLocation getModelPath(ResourceLocation model) {
         return model.withPath(path -> "geo/" + path + ".geo.json");
+    }
+
+    private ResourceLocation getTexturePath(ResourceLocation asset) {
+        return asset.withPath(path -> "textures/" + path + ".png");
+    }
+
+    private ResourceLocation getPowerUpAsset(ResourceLocation asset, String powerUp) {
+        int nameStart = asset.getPath().lastIndexOf('/') + 1;
+        return asset.withPath(path -> path.substring(0, nameStart) + "power_up/" + powerUp + "/" + path.substring(nameStart));
+    }
+
+    private boolean textureExists(ResourceLocation texture) {
+        return Minecraft.getInstance().getResourceManager().getResource(texture).isPresent();
     }
 
     private void showShoe(String footName, String shoeName, boolean showsShoe) {

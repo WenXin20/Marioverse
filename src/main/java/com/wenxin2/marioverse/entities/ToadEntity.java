@@ -9,12 +9,14 @@ import com.wenxin2.marioverse.entities.variants.BreedingRole;
 import com.wenxin2.marioverse.entities.variants.ToadVariant;
 import com.wenxin2.marioverse.entities.variants.ToadVariants;
 import com.wenxin2.marioverse.event_handlers.TickEventHandlers;
+import com.wenxin2.marioverse.power_up.PowerUpType;
 import com.wenxin2.marioverse.registries.ConfigRegistry;
 import com.wenxin2.marioverse.registries.DataAttachmentRegistry;
 import com.wenxin2.marioverse.registries.DataComponentRegistry;
 import com.wenxin2.marioverse.registries.EntityRegistry;
 import com.wenxin2.marioverse.registries.ItemRegistry;
 import com.wenxin2.marioverse.registries.MemoryRegistry;
+import com.wenxin2.marioverse.registries.PowerUpTypeRegistry;
 import com.wenxin2.marioverse.registries.SoundRegistry;
 import com.wenxin2.marioverse.registries.TagRegistry;
 import com.wenxin2.marioverse.registries.ToadVariantRegistry;
@@ -70,6 +72,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -532,9 +535,15 @@ public class ToadEntity extends Villager implements GeoEntity {
         return (verticalSpeed + Math.sqrt(verticalSpeed * verticalSpeed + 2.0 * falling * Math.max(0.0, height))) / falling;
     }
 
+    @Nullable
+    public DeferredHolder<PowerUpType, PowerUpType> getFlower() {
+        if (TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_FIRE_FLOWER))
+            return PowerUpTypeRegistry.FIRE_FLOWER;
+        return TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_ICE_FLOWER) ? PowerUpTypeRegistry.ICE_FLOWER : null;
+    }
+
     public boolean hasFlower() {
-        return TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_FIRE_FLOWER)
-                || TickEventHandlers.hasFlag(this, DataAttachmentRegistry.HAS_ICE_FLOWER);
+        return this.getFlower() != null;
     }
 
     public boolean hasSuperStar() {
