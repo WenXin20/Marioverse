@@ -2,6 +2,12 @@ package com.wenxin2.marioverse.entities.ai.behaviors;
 
 import com.google.common.collect.ImmutableMap;
 import com.wenxin2.marioverse.entities.ToadEntity;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,23 +21,35 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class FindOwnBed extends Behavior<Villager> {
+    private static final int BABY_WAIT_TICKS = 100;
     private static final int CHECK_INTERVAL = 40;
     private static final int CROWD_DISTANCE = 3;
     private static final int GIVE_UP_TICKS = 200;
+    private static final int MAX_BEDS = 5;
+    private static final int WANDER_CHANCE = 3;
+    private static final int WANDER_DISTANCE = 10;
     private static final double OWNER_DISTANCE = 48.0;
     private static final float SPEED = 0.5F;
     @Nullable private GlobalPos checkedHome;
+    private long lastHomeTime;
     private long nextCheckTime;
 
     public FindOwnBed() {
         super(ImmutableMap.of(MemoryModuleType.HOME, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED,
                 MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED));
+    }
+
+    @Override
+    protected void start(ServerLevel world, Villager villager, long gameTime) {
+        this.lastHomeTime = gameTime;
     }
 
     @Override
@@ -52,6 +70,8 @@ public class FindOwnBed extends Behavior<Villager> {
         boolean isResting = brain.isActive(Activity.REST) && !villager.isPassenger();
 
         this.checkedHome = home;
+        if (home != null)
+            this.lastHomeTime = gameTime;
         if (villager.isSleeping())
             return;
         if (home == null && isResting)
@@ -61,8 +81,9 @@ public class FindOwnBed extends Behavior<Villager> {
 
         this.nextCheckTime = gameTime + CHECK_INTERVAL;
         if (home == null) {
-            if (isResting)
-                FindOwnBed.leaveTakenBed(world, villager);
+            boolean needsAdultBed = isResting && villager.isBaby() && gameTime - this.lastHomeTime > BABY_WAIT_TICKS;
+            if (isResting && !(needsAdultBed && FindOwnBed.takeAdultBed(world, villager)))
+                FindOwnBed.wander(world, villager);
         } else if (home.dimension() == world.dimension()) {
             if (FindOwnBed.hasOtherOwner(world, villager, home))
                 brain.eraseMemory(MemoryModuleType.HOME);
@@ -74,22 +95,54 @@ public class FindOwnBed extends Behavior<Villager> {
         }
     }
 
+    private static boolean takeAdultBed(ServerLevel world, Villager baby) {
+        Map<BlockPos, ToadEntity> owners = new HashMap<>();
+
+        world.getEntitiesOfClass(ToadEntity.class, baby.getBoundingBox().inflate(OWNER_DISTANCE),
+                        toad -> toad.isAlive() && !toad.isBaby() && !toad.isSleeping())
+                .forEach(toad -> toad.getBrain().getMemory(MemoryModuleType.HOME)
+                        .filter(home -> FindOwnBed.isEmptyBed(world, home))
+                        .ifPresent(home -> owners.put(home.pos(), toad)));
+
+        Set<BlockPos> beds = owners.keySet().stream()
+                .sorted(Comparator.comparingDouble(bed -> bed.distToCenterSqr(baby.position())))
+                .limit(MAX_BEDS).collect(Collectors.toSet());
+        Path path = beds.isEmpty() ? null : baby.getNavigation().createPath(beds, 1);
+        if (path == null || !path.canReach())
+            return false;
+
+        owners.get(path.getTarget()).getBrain().eraseMemory(MemoryModuleType.HOME);
+        baby.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(world.dimension(), path.getTarget()));
+        return true;
+    }
+
+    private static boolean isEmptyBed(ServerLevel world, GlobalPos home) {
+        if (home.dimension() != world.dimension() || !world.getPoiManager().existsAtPosition(PoiTypes.HOME, home.pos()))
+            return false;
+
+        BlockState state = world.getBlockState(home.pos());
+        return state.hasProperty(BedBlock.OCCUPIED) && !state.getValue(BedBlock.OCCUPIED);
+    }
+
     private static void ignoreTakenBed(ServerLevel world, Brain<Villager> brain) {
         brain.getMemory(MemoryModuleType.WALK_TARGET).map(target -> target.getTarget().currentBlockPosition())
                 .filter(pos -> FindOwnBed.isTaken(world.getPoiManager(), pos))
                 .ifPresent(pos -> brain.eraseMemory(MemoryModuleType.WALK_TARGET));
     }
 
-    private static void leaveTakenBed(ServerLevel world, Villager villager) {
+    private static void wander(ServerLevel world, Villager villager) {
         if (villager.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET))
             return;
 
-        world.getPoiManager().findClosest(type -> type.is(PoiTypes.HOME), villager.blockPosition(), CROWD_DISTANCE,
-                PoiManager.Occupancy.IS_OCCUPIED).ifPresent(bed -> {
-                    Vec3 target = LandRandomPos.getPosAway(villager, 10, 4, Vec3.atBottomCenterOf(bed));
-                    if (target != null)
-                        villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, SPEED, 1));
-                });
+        Optional<BlockPos> takenBed = world.getPoiManager().findClosest(type -> type.is(PoiTypes.HOME), villager.blockPosition(),
+                CROWD_DISTANCE, PoiManager.Occupancy.IS_OCCUPIED);
+        if (takenBed.isEmpty() && villager.getRandom().nextInt(WANDER_CHANCE) != 0)
+            return;
+
+        Vec3 target = takenBed.map(bed -> LandRandomPos.getPosAway(villager, WANDER_DISTANCE, 4, Vec3.atBottomCenterOf(bed)))
+                .orElseGet(() -> LandRandomPos.getPos(villager, WANDER_DISTANCE, 4));
+        if (target != null)
+            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, SPEED, 1));
     }
 
     private static boolean isTaken(PoiManager poiManager, BlockPos pos) {

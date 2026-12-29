@@ -146,6 +146,8 @@ public class ToadEntity extends Villager implements GeoEntity {
     public static final double MAX_JUMP_HEIGHT = 5.0;
     public static final double STOMP_CLEARANCE = 0.8;
     private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 1.35F).withEyeHeight(0.625F);
+    private static final EntityDimensions BABY_SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.7F, 0.7F).withEyeHeight(0.2F);
+    private static final EntityDimensions ADULT_SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.9F, 0.9F).withEyeHeight(0.2F);
     private static final EntityDataAccessor<Integer> EMOTION = SynchedEntityData
             .defineId(ToadEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PACIFIER = SynchedEntityData
@@ -382,6 +384,18 @@ public class ToadEntity extends Villager implements GeoEntity {
             this.setYHeadRot(parent.yBodyRot);
             this.setYBodyRot(parent.yBodyRot);
         }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        if (pose != Pose.SLEEPING)
+            return super.getDimensions(pose);
+        return this.isBaby() ? BABY_SLEEPING_DIMENSIONS : ADULT_SLEEPING_DIMENSIONS;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isSleeping() && super.isPushable();
     }
 
     @Override

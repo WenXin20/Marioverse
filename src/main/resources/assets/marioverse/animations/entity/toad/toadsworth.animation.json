@@ -302,6 +302,11 @@
 						"vector": [30, 0, 0]
 					}
 				},
+				"rightArm": {
+					"rotation": {
+						"vector": [45, 0, -37.5]
+					}
+				},
 				"staff": {
 					"scale": {
 						"vector": [0, 0, 0]
