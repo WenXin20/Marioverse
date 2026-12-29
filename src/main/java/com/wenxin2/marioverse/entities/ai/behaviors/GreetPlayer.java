@@ -50,7 +50,8 @@ public class GreetPlayer extends Behavior<Villager> {
 
         villager.playSound(isFriendly ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 1.0F,
                 0.9F + villager.getRandom().nextFloat() * 0.2F);
-        world.broadcastEntityEvent(villager, isFriendly ? EntityEvent.VILLAGER_HAPPY : EntityEvent.VILLAGER_ANGRY);
+        if (!isFriendly)
+            world.broadcastEntityEvent(villager, EntityEvent.VILLAGER_ANGRY);
 
         if (villager instanceof ToadEntity toad) {
             toad.showEmotion(isFriendly ? ToadEmotion.HAPPY : ToadEmotion.ANGRY, DURATION);
