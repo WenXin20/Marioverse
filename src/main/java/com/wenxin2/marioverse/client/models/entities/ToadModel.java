@@ -137,7 +137,7 @@ public class ToadModel extends GeoModel<ToadEntity> {
     private boolean textureExists(ResourceLocation texture) {
         return Minecraft.getInstance().getResourceManager().getResource(texture).isPresent();
     }
-
+iiii
     private void showShoe(String footName, String shoeName, boolean showsShoe) {
         this.getBone(shoeName).ifPresent(shoe -> {
             shoe.setHidden(!showsShoe);
