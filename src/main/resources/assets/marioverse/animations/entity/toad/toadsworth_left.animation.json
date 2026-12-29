@@ -100,7 +100,7 @@
 				"leftArm": {
 					"rotation": {
 						"0.0": {
-							"vector": ["-22 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, "-(14 * math.max(0, -math.sin(query.limb_swing * 38.17)) * query.limb_swing_amount)"]
+							"vector": ["-24 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, "-(34 * math.max(0, -math.sin(query.limb_swing * 38.17)) * query.limb_swing_amount)"]
 						}
 					}
 				},
@@ -115,6 +115,18 @@
 					"rotation": {
 						"0.0": {
 							"vector": ["28 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", 0, 0]
+						}
+					}
+				},
+				"staff": {
+					"rotation": {
+						"0.0": {
+							"vector": ["(24 + 4.7 * math.max(0, -math.sin(query.limb_swing * 38.17))) * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount", "-((21.4 + 25.4 * math.cos(query.limb_swing * 38.17)) * math.max(0, -math.sin(query.limb_swing * 38.17)) * query.limb_swing_amount)", "-((24.9 * math.cos(query.limb_swing * 38.17) - 22.5) * math.max(0, -math.sin(query.limb_swing * 38.17)) * query.limb_swing_amount)"]
+						}
+					},
+					"position": {
+						"0.0": {
+							"vector": ["-((1.2 * math.cos(query.limb_swing * 38.17) - 2) * math.max(0, -math.sin(query.limb_swing * 38.17)) * query.limb_swing_amount)", "((0.5 * math.cos(query.limb_swing * 38.17) - 0.6) * math.max(0, -math.sin(query.limb_swing * 38.17)) - 0.4 * math.cos(query.limb_swing * 38.17) * math.cos(query.limb_swing * 38.17)) * query.limb_swing_amount", "-2 * math.cos(query.limb_swing * 38.17) * query.limb_swing_amount"]
 						}
 					}
 				}
@@ -247,7 +259,7 @@
 			"bones": {
 				"rightFoot": {
 					"rotation": {
-						"vector": [-90, 0, 0]
+						"vector": [-90, 0, -25]
 					},
 					"position": {
 						"vector": [0, 1, -3]
@@ -255,7 +267,7 @@
 				},
 				"leftFoot": {
 					"rotation": {
-						"vector": [-90, 0, 0]
+						"vector": [-90, 0, 25]
 					},
 					"position": {
 						"vector": [0, 1, -3]
@@ -264,6 +276,14 @@
 				"root": {
 					"position": {
 						"vector": [0, -3, 0]
+					}
+				},
+				"staff": {
+					"rotation": {
+						"vector": [-90, 55, -90]
+					},
+					"position": {
+						"vector": [0, 3, -3]
 					}
 				}
 			}
@@ -274,16 +294,17 @@
 			"bones": {
 				"root": {
 					"position": {
-						"0.0": {
-							"vector": [0, -9.6, 0]
-						}
+						"vector": [0, -9.6, 0]
 					}
 				},
 				"head": {
 					"rotation": {
-						"0.0": {
-							"vector": [30, 0, 0]
-						}
+						"vector": [30, 0, 0]
+					}
+				},
+				"staff": {
+					"scale": {
+						"vector": [0, 0, 0]
 					}
 				}
 			}
