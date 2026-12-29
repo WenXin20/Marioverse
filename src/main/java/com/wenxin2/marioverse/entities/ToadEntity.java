@@ -668,7 +668,7 @@ public class ToadEntity extends Villager implements GeoEntity {
             this.isWearingHolidayHat = false;
         } else if (Math.floorMod(this.getUUID().hashCode(), 100) < HOLIDAY_HAT_CHANCE) {
             if (isChristmas && costumeHat.isEmpty()) {
-                this.setCurio(HAT_SLOT, DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, this.random));
+                this.setCurio(HAT_SLOT, DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, DyedItemUtils.DYED_HAT_CHANCE, this.random));
                 this.isWearingHolidayHat = true;
             } else if (isHalloween && helmet.isEmpty())
                 BuiltInRegistries.ITEM.getRandomElementOf(TagRegistry.HALLOWEEN_MASKS, this.random)
@@ -781,7 +781,7 @@ public class ToadEntity extends Villager implements GeoEntity {
                 this.setCurio(NECKLACE_SLOT, ItemStack.EMPTY);
             this.isWearingWinterScarf = false;
         } else if (!this.isWearingWinterScarf && needsScarf && necklace.isEmpty()) {
-            this.setCurio(NECKLACE_SLOT, DyedItemUtils.createRandomlyDyed(ItemRegistry.SCARF.get(), DyeColor.YELLOW, this.random));
+            this.setCurio(NECKLACE_SLOT, DyedItemUtils.createRandomlyDyed(ItemRegistry.SCARF.get(), DyeColor.YELLOW, DyedItemUtils.DYED_SCARF_CHANCE, this.random));
             this.isWearingWinterScarf = true;
         }
     }

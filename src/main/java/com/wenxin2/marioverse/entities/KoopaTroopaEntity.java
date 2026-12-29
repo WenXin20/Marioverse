@@ -430,7 +430,7 @@ public class KoopaTroopaEntity extends Monster implements CrackableEntity, GeoEn
                 boolean appliedHat = false;
 
                 if (random.nextFloat() < 0.40F) {
-                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
+                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, DyedItemUtils.DYED_HAT_CHANCE, random);
                     this.setItemSlot(EquipmentSlot.HEAD, hat);
                     appliedHat = true;
                 }

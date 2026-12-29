@@ -134,6 +134,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
     private static final int STOMP_COOLDOWN_TICKS = 5;
 
     private static final float CANDY_CANE_NOSE_CHANCE = 0.4F;
+    private static final float DYED_HAT_CHANCE = 0.05F;
     private static final float CHRISTMAS_HAT_CHANCE = 0.4F;
     private static final float HALLOWEEN_PUMPKIN_CHANCE = 0.25F;
 
@@ -1241,7 +1242,7 @@ public class SnowmanEntity extends PathfinderMob implements GeoEntity, OwnableEn
 
     private static ItemStack rollHeadItem(RandomSource random, DifficultyInstance difficulty) {
         if (SnowmanEntity.isChristmas() && random.nextFloat() < CHRISTMAS_HAT_CHANCE)
-            return DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
+            return DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, DYED_HAT_CHANCE, random);
         if (SnowmanEntity.isHalloween() && random.nextFloat() < HALLOWEEN_PUMPKIN_CHANCE)
             return new ItemStack(Items.CARVED_PUMPKIN);
         if (random.nextFloat() < HELMET_CHANCE * difficulty.getSpecialMultiplier())

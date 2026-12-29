@@ -216,7 +216,7 @@ public class SnowPokeyEntity extends PokeyEntity implements GeoEntity, NeutralMo
 
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             if (random.nextFloat() < 0.60F) {
-                ItemStack stack = DyedItemUtils.createRandomlyDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.RED, random);
+                ItemStack stack = DyedItemUtils.createRandomlyDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.RED, DyedItemUtils.DYED_HAT_CHANCE, random);
 
                 if (random.nextFloat() < 0.2F && this.level() instanceof ServerLevelAccessor levelAccessor)
                     PlasticBucketItem.applyRandomTrim(levelAccessor, random, stack);
@@ -254,7 +254,7 @@ public class SnowPokeyEntity extends PokeyEntity implements GeoEntity, NeutralMo
                 boolean appliedHat = false;
 
                 if (random.nextFloat() < 0.40F) {
-                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, random);
+                    ItemStack hat = DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, DyedItemUtils.DYED_HAT_CHANCE, random);
                     this.setItemSlot(EquipmentSlot.HEAD, hat);
                     appliedHat = true;
                 }

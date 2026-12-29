@@ -9,12 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 
 public final class DyedItemUtils {
-    private static final float DYED_CHANCE = 0.05F;
+    public static final float DYED_HAT_CHANCE = 0.15F;
+    public static final float DYED_SCARF_CHANCE = 0.75F;
 
     private DyedItemUtils() {}
 
-    public static ItemStack createRandomlyDyed(Item item, DyeColor defaultColor, RandomSource random) {
-        return random.nextFloat() < DYED_CHANCE
+    public static ItemStack createRandomlyDyed(Item item, DyeColor defaultColor, float chance, RandomSource random) {
+        return random.nextFloat() < chance
                 ? DyedItemUtils.createDyed(item, DyedItemUtils.getOtherColor(defaultColor, random)) : new ItemStack(item);
     }
 
