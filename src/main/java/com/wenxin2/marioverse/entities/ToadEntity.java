@@ -411,11 +411,10 @@ public class ToadEntity extends Villager implements GeoEntity {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         boolean isFromEgg = spawnType == MobSpawnType.SPAWN_EGG || spawnType == MobSpawnType.DISPENSER || MobSpawnType.isSpawner(spawnType);
-        boolean isToadetteEgg = isFromEgg && this.getToadVariant().equals(ToadVariants.TOADETTE);
 
-        if (isToadetteEgg || ToadVariantRegistry.getVariant(this.registryAccess(), this.getToadVariant()).isEmpty())
+        if (ToadVariantRegistry.getVariant(this.registryAccess(), this.getToadVariant()).isEmpty())
             ToadVariantRegistry.getRandomName(world, this.blockPosition(), this.random,
-                            variant -> !isFromEgg || (variant.value().breedingRole() == BreedingRole.MOTHER) == isToadetteEgg)
+                            variant -> !isFromEgg || variant.value().breedingRole() != BreedingRole.MOTHER)
                     .ifPresent(this::setToadVariant);
         this.entityData.set(SPAWNING, true);
 
@@ -456,6 +455,13 @@ public class ToadEntity extends Villager implements GeoEntity {
     public void setToadVariant(String variant) {
         ResourceLocation id = ToadVariantRegistry.getId(variant);
         this.entityData.set(VARIANT, id != null ? ToadVariantRegistry.getName(id) : ToadVariants.NORMAL);
+    }
+
+    public void setVariantFromEgg(ServerLevel world, String variant) {
+        this.setToadVariant(variant);
+        if (variant.equals(ToadVariants.TOADETTE))
+            ToadVariantRegistry.getRandomName(world, this.blockPosition(), this.random,
+                    toadette -> toadette.value().breedingRole() == BreedingRole.MOTHER).ifPresent(this::setToadVariant);
     }
 
     public ToadVariant getVariantData() {

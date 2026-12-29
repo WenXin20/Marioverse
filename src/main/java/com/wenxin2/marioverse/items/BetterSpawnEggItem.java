@@ -191,8 +191,8 @@ public class BetterSpawnEggItem extends DeferredSpawnEggItem {
             piranhaPlant.setVariant(variant);
         else if (entity instanceof PorcupufferEntity porcupuffer)
             porcupuffer.setVariant(variant);
-        else if (entity instanceof ToadEntity toad && !variant.equals(ToadVariants.NORMAL))
-            toad.setToadVariant(variant);
+        else if (entity instanceof ToadEntity toad && entity.level() instanceof ServerLevel world && !variant.equals(ToadVariants.NORMAL))
+            toad.setVariantFromEgg(world, variant);
     }
 
     public static void applySpawnerVariant(ItemStack stack, Level world, BlockPos pos) {
