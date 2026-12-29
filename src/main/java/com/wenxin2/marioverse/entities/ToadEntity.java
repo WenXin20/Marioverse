@@ -61,6 +61,7 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -117,15 +118,20 @@ public class ToadEntity extends Villager implements GeoEntity {
     private static final int HAT_CHECK_INTERVAL = 100;
     private static final int HOLIDAY_HAT_CHANCE = 50;
     private static final int MAX_DROP = 8;
+    private static final int MAX_HEAD_BOUNCES = 3;
     private static final int MUSHROOMS_PER_BABY = 3;
     private static final int SPAWN_TICKS = 10;
     private static final float BED_SEARCH_MULTIPLIER = 4.0F;
+    private static final float BUCKET_CHANCE = 0.05F;
+    private static final float COSTUME_HAT_CHANCE = 0.05F;
     private static final float HAT_DROP_CHANCE = 0.25F;
+    private static final float KOOPA_SHOES_CHANCE = 0.05F;
     private static final float MIN_STOMP_HEALTH = 0.5F;
     private static final float MUTATION_CHANCE = 0.05F;
     private static final float SAFE_FALL_BONUS = 7.0F;
     private static final double CHEER_DISTANCE = 16.0;
     private static final double GRIEF_DISTANCE = 16.0;
+    private static final double HOP_OFF_SPEED = 0.25;
     private static final double TALK_DISTANCE = 6.0;
 
     public static final String CHARM_SLOT = "charm";
@@ -148,6 +154,7 @@ public class ToadEntity extends Villager implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Set<UUID> parents = new HashSet<>();
     @Nullable private LivingEntity stompTarget;
+    private int headBounces;
     private int stompSpot;
     private long lastBounceTime;
     private ToadEmotion reaction = ToadEmotion.NEUTRAL;
@@ -271,6 +278,8 @@ public class ToadEntity extends Villager implements GeoEntity {
 
         if (this.tickCount > SPAWN_TICKS && this.isSpawning())
             this.entityData.set(SPAWNING, false);
+        if (this.onGround())
+            this.headBounces = 0;
         if (this.reactionTicks > 0)
             this.reactionTicks--;
         if (this.tickCount % HAT_CHECK_INTERVAL == 1) {
@@ -417,6 +426,8 @@ public class ToadEntity extends Villager implements GeoEntity {
                             variant -> !isFromEgg || variant.value().breedingRole() != BreedingRole.MOTHER)
                     .ifPresent(this::setToadVariant);
         this.entityData.set(SPAWNING, true);
+        if (spawnType != MobSpawnType.BREEDING)
+            this.wearRandomOutfit();
 
         return super.finalizeSpawn(world, difficulty, spawnType, spawnData);
     }
@@ -462,6 +473,10 @@ public class ToadEntity extends Villager implements GeoEntity {
         if (variant.equals(ToadVariants.TOADETTE))
             ToadVariantRegistry.getRandomName(world, this.blockPosition(), this.random,
                     toadette -> toadette.value().breedingRole() == BreedingRole.MOTHER).ifPresent(this::setToadVariant);
+
+        ItemStack costumeHat = this.getCurio(HAT_SLOT);
+        if (costumeHat.is(ItemRegistry.CROWN.get()) || costumeHat.is(ItemRegistry.HAT.get()))
+            this.setCurio(HAT_SLOT, costumeHat.transmuteCopy(this.wearsCrown() ? ItemRegistry.CROWN.get() : ItemRegistry.HAT.get()));
     }
 
     public ToadVariant getVariantData() {
@@ -628,6 +643,8 @@ public class ToadEntity extends Villager implements GeoEntity {
 
     public void bounceOnHead(LivingEntity stompingEntity) {
         stompingEntity.resetFallDistance();
+        if (!this.level().isClientSide && stompingEntity instanceof ToadEntity toad)
+            toad.hopOff(this);
         if (this.level().isClientSide || this.level().getGameTime() - this.lastBounceTime < BOUNCE_COOLDOWN)
             return;
 
@@ -636,6 +653,25 @@ public class ToadEntity extends Villager implements GeoEntity {
         this.stopTriggeredAnim(BOUNCE_CONTROLLER, BOUNCED);
         this.triggerAnim(BOUNCE_CONTROLLER, BOUNCED);
         this.playSound(SoundRegistry.BLOCK_BOUNCE.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+    }
+
+    public boolean isDoneBouncingOn(LivingEntity entity) {
+        return entity instanceof ToadEntity && this.headBounces >= MAX_HEAD_BOUNCES;
+    }
+
+    private void hopOff(ToadEntity toad) {
+        this.headBounces++;
+        if (this.stompTarget == toad)
+            return;
+
+        Vec3 direction = this.position().subtract(toad.position()).multiply(1.0, 0.0, 1.0);
+        if (direction.lengthSqr() < 0.01) {
+            double angle = this.random.nextDouble() * Math.PI * 2.0;
+            direction = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+        }
+
+        Vec3 motion = direction.normalize().scale(HOP_OFF_SPEED);
+        this.setDeltaMovement(motion.x, this.getDeltaMovement().y, motion.z);
     }
 
     public static boolean isFriendly(LivingEntity entity) {
@@ -667,7 +703,7 @@ public class ToadEntity extends Villager implements GeoEntity {
                 this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             this.isWearingHolidayHat = false;
         } else if (Math.floorMod(this.getUUID().hashCode(), 100) < HOLIDAY_HAT_CHANCE) {
-            if (isChristmas && costumeHat.isEmpty()) {
+            if (isChristmas && costumeHat.isEmpty() && !helmet.is(ItemRegistry.PLASTIC_BUCKET.get())) {
                 this.setCurio(HAT_SLOT, DyedItemUtils.createRandomlyDyed(ItemRegistry.CHRISTMAS_HAT.get(), DyeColor.RED, DyedItemUtils.DYED_HAT_CHANCE, this.random));
                 this.isWearingHolidayHat = true;
             } else if (isHalloween && helmet.isEmpty())
@@ -680,6 +716,30 @@ public class ToadEntity extends Villager implements GeoEntity {
         this.setItemSlot(EquipmentSlot.HEAD, mask);
         this.setDropChance(EquipmentSlot.HEAD, HAT_DROP_CHANCE);
         this.isWearingHolidayHat = true;
+    }
+
+    public boolean isWearingBoots() {
+        return this.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ArmorItem;
+    }
+
+    private boolean wearsCrown() {
+        return this.getVariantData().breedingRole() == BreedingRole.MOTHER;
+    }
+
+    private void wearRandomOutfit() {
+        float hatRoll = this.random.nextFloat();
+
+        if (hatRoll < BUCKET_CHANCE && this.getItemBySlot(EquipmentSlot.HEAD).isEmpty())
+            this.setItemSlot(EquipmentSlot.HEAD, DyedItemUtils.createRandomlyDyed(ItemRegistry.PLASTIC_BUCKET.get(), DyeColor.RED,
+                    DyedItemUtils.DYED_HAT_CHANCE, this.random));
+        else if (hatRoll >= BUCKET_CHANCE && hatRoll < BUCKET_CHANCE + COSTUME_HAT_CHANCE && this.getCurio(HAT_SLOT).isEmpty())
+            this.setCurio(HAT_SLOT, this.wearsCrown()
+                    ? DyedItemUtils.createRandomlyDyed(ItemRegistry.CROWN.get(), DyeColor.PINK, 1.0F, this.random)
+                    : DyedItemUtils.createRandomlyDyed(ItemRegistry.HAT.get(), DyeColor.RED, 1.0F, this.random));
+
+        if (this.random.nextFloat() < KOOPA_SHOES_CHANCE && this.getItemBySlot(EquipmentSlot.FEET).isEmpty())
+            BuiltInRegistries.ITEM.getRandomElementOf(TagRegistry.KOOPA_SHOES, this.random)
+                    .ifPresent(shoes -> this.setItemSlot(EquipmentSlot.FEET, new ItemStack(shoes)));
     }
 
     private void updateEmotion() {

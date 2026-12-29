@@ -437,6 +437,7 @@ public abstract class EntityMixin implements BlockWarpEntityHandler, EntityWarpE
         if (!nearbyEntities.isEmpty()) {
             for (Entity entity : nearbyEntities) {
                 if (entity instanceof LivingEntity damagedEntity && !damagedEntity.isVehicle()
+                        && !(stompingEntity instanceof ToadEntity stompingToad && stompingToad.isDoneBouncingOn(damagedEntity))
                         && (stompingEntity.getType().is(TagRegistry.CAN_STOMP_ENEMIES) || ConfigRegistry.ALL_MOBS_CAN_STOMP.get()
                             || stompingEntity.level().getGameRules().getBoolean(Marioverse.ALL_MOBS_CAN_STOMP))
 

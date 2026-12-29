@@ -30,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -43,10 +44,14 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
     private static final String ARMOR_RIGHT_ARM = "armorRightArm";
     private static final String FACE = "face";
     private static final String HELMET = "armorHead";
-    private static final String RIGHT_ARM = "rightArm";
     private static final String LEFT_ARM = "leftArm";
+    private static final String LEFT_BOOT = "leftArmorBoot";
+    private static final String RIGHT_ARM = "rightArm";
+    private static final String RIGHT_BOOT = "rightArmorBoot";
     private static final String TORSO = "torso";
+    private static final float BOOTS_CENTER = 2.5F;
     private static final float HELD_ITEM_SCALE = 0.65F;
+    private static final float LEG_LENGTH = 12.0F;
 
     public ToadRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ToadModel());
@@ -57,6 +62,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
         this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getItemBySlot(EquipmentSlot.CHEST));
         this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.SHIRT_SLOT));
         this.addArmorLayer(EquipmentSlot.CHEST, toad -> toad.getCurio(ToadEntity.NECKLACE_SLOT));
+        this.addArmorLayer(EquipmentSlot.FEET, toad -> toad.getItemBySlot(EquipmentSlot.FEET));
 
         this.addRenderLayer(new BlockAndItemGeoLayer<>(this) {
             @Nullable
@@ -174,6 +180,7 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                 EquipmentSlot boneSlot = switch (bone.getName()) {
                     case FACE, HELMET -> EquipmentSlot.HEAD;
                     case ARMOR_BODY, ARMOR_LEFT_ARM, ARMOR_RIGHT_ARM -> EquipmentSlot.CHEST;
+                    case LEFT_BOOT, RIGHT_BOOT -> EquipmentSlot.FEET;
                     default -> null;
                 };
 
@@ -198,12 +205,19 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
                     case ARMOR_BODY -> baseModel.body;
                     case ARMOR_LEFT_ARM -> baseModel.leftArm;
                     case ARMOR_RIGHT_ARM -> baseModel.rightArm;
+                    case LEFT_BOOT -> baseModel.leftLeg;
+                    case RIGHT_BOOT -> baseModel.rightLeg;
                     default -> baseModel.head;
                 };
             }
 
             @Override
             protected void prepModelPartForRender(PoseStack poseStack, GeoBone bone, ModelPart sourcePart) {
+                if (armorSlot == EquipmentSlot.FEET) {
+                    ToadRenderer.fitBoots(poseStack, bone, sourcePart, this.bootsStack.getItem() instanceof GeoItem);
+                    return;
+                }
+
                 if (bone.getName().equals(ARMOR_LEFT_ARM) || bone.getName().equals(ARMOR_RIGHT_ARM))
                     poseStack.translate(Math.signum(bone.getPivotX()) * 0.03125F, 0.0625F, 0.0F);
                 super.prepModelPartForRender(poseStack, bone, sourcePart);
@@ -239,6 +253,16 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
 
     private static String getHatBone(ItemStack stack) {
         return stack.is(TagRegistry.HALLOWEEN_MASKS) || ToadRenderer.isMobHead(stack) ? FACE : HELMET;
+    }
+
+    private static void fitBoots(PoseStack poseStack, GeoBone bone, ModelPart leg, boolean isGeoItem) {
+        float width = isGeoItem ? 1.0F : 0.75F;
+        float height = isGeoItem ? 0.75F : 0.6F;
+        float centerX = isGeoItem ? bone.getPivotX() : Math.signum(bone.getPivotX()) * BOOTS_CENTER;
+
+        leg.setPos(-centerX / width, -LEG_LENGTH, bone.getPivotZ());
+        leg.setRotation(0.0F, 0.0F, 0.0F);
+        poseStack.scale(width, height, 1.0F);
     }
 
     private static Vector3f getCubeSize(GeoBone bone) {

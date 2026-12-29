@@ -394,7 +394,7 @@
 					]
 				},
 				{
-					"name": "leftBoots",
+					"name": "leftArmorBoot",
 					"parent": "leftFoot",
 					"pivot": [3, 3, -1],
 					"cubes": [
@@ -423,7 +423,7 @@
 					]
 				},
 				{
-					"name": "rightBoots",
+					"name": "rightArmorBoot",
 					"parent": "rightFoot",
 					"pivot": [-3, 3, -1],
 					"cubes": [

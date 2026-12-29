@@ -27,10 +27,14 @@ public class ToadModel extends GeoModel<ToadEntity> {
     private static final ResourceLocation LEFT_STAFF_ANIMATIONS = ResourceLocation
             .fromNamespaceAndPath(Marioverse.MOD_ID, "animations/entity/toad/toadsworth_left.animation.json");
     private static final String LEFT_ARM = "leftArm";
+    private static final String LEFT_FOOT = "leftFoot";
     private static final String LEFT_HANDED = "_left";
+    private static final String LEFT_SHOE = "leftShoe";
     private static final String PACIFIER = "pacifier";
+    private static final String RIGHT_FOOT = "rightFoot";
+    private static final String RIGHT_SHOE = "rightShoe";
     private static final String STAFF = "staff";
-    private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm"};
+    private static final String[] ARMOR_BONES = {"armorHead", "armorBody", "armorLeftArm", "armorRightArm", "leftArmorBoot", "rightArmorBoot"};
 
     public ToadModel() {
         super();
@@ -83,6 +87,9 @@ public class ToadModel extends GeoModel<ToadEntity> {
         for (String name : ARMOR_BONES)
             this.getBone(name).ifPresent(bone -> bone.setHidden(true));
 
+        this.showShoe(LEFT_FOOT, LEFT_SHOE, !animatable.isWearingBoots());
+        this.showShoe(RIGHT_FOOT, RIGHT_SHOE, !animatable.isWearingBoots());
+
         for (ToadEmotion emotion : ToadEmotion.VALUES)
             this.getBone(emotion.getBoneName()).ifPresent(bone -> bone.setHidden(!emotion.getBoneName().equals(shownFace)));
 
@@ -102,6 +109,16 @@ public class ToadModel extends GeoModel<ToadEntity> {
 
     private ResourceLocation getModelPath(ResourceLocation model) {
         return model.withPath(path -> "geo/" + path + ".geo.json");
+    }
+
+    private void showShoe(String footName, String shoeName, boolean showsShoe) {
+        this.getBone(shoeName).ifPresent(shoe -> {
+            shoe.setHidden(!showsShoe);
+            this.getBone(footName).ifPresent(foot -> {
+                foot.setHidden(showsShoe);
+                foot.setChildrenHidden(false);
+            });
+        });
     }
 
     private void addRotation(String name, float rotX, float rotY) {
