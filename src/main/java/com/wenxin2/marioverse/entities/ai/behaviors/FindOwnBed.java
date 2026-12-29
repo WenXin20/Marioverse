@@ -107,7 +107,7 @@ public class FindOwnBed extends Behavior<Villager> {
         Set<BlockPos> beds = owners.keySet().stream()
                 .sorted(Comparator.comparingDouble(bed -> bed.distToCenterSqr(baby.position())))
                 .limit(MAX_BEDS).collect(Collectors.toSet());
-        Path path = beds.isEmpty() ? null : baby.getNavigation().createPath(beds, 1);
+        Path path = beds.isEmpty() ? null : FindOwnBed.findPath(baby, beds);
         if (path == null || !path.canReach())
             return false;
 
@@ -152,8 +152,18 @@ public class FindOwnBed extends Behavior<Villager> {
     private static boolean cannotReachBed(Villager villager, GlobalPos home, long gameTime) {
         boolean isTakingTooLong = villager.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
                 .filter(since -> gameTime - since > GIVE_UP_TICKS).isPresent();
-        Path path = isTakingTooLong ? villager.getNavigation().createPath(home.pos(), 1) : null;
+        Path path = isTakingTooLong ? FindOwnBed.findPath(villager, Set.of(home.pos())) : null;
         return path != null && !path.canReach();
+    }
+
+    @Nullable
+    private static Path findPath(Villager villager, Set<BlockPos> beds) {
+        Path path = villager.getNavigation().createPath(beds, 1);
+        if (path == null || beds.contains(path.getTarget()))
+            return path;
+
+        villager.getNavigation().stop();
+        return villager.getNavigation().createPath(beds, 1);
     }
 
     private static boolean hasOtherOwner(ServerLevel world, Villager villager, GlobalPos home) {
