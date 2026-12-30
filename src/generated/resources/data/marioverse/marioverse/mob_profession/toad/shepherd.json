@@ -1,5 +1,12 @@
 {
   "asset_id": "marioverse:entity/toad/profession/shepherd_toad",
   "entity_types": "marioverse:toad",
-  "profession": "minecraft:shepherd"
+  "profession": "minecraft:shepherd",
+  "trade_sets": {
+    "1": "marioverse:toad/shepherd/level_1",
+    "2": "marioverse:toad/shepherd/level_2",
+    "3": "marioverse:toad/shepherd/level_3",
+    "4": "marioverse:toad/shepherd/level_4",
+    "5": "marioverse:toad/shepherd/level_5"
+  }
 }

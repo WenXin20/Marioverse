@@ -1,11 +1,12 @@
 ## Update 1.14.0
 - Added Toad
-  - Multiple color variants
+  - Multiple color variants, more can be added by datapack
   - Includes Toadette & Toadsworth
   - Toads can have professions from vanilla blocks
     - Two new professions, builder and guard
     - Modded villager professions also work, but will not wear a profession outfit
       - To add an outfit, place a texture in `assets/<mod id>/textures/entity/toad/profession/<profession>_toad.png`
+    - Trades can be configured by datapack
 - Added a 5% chance for Xmas Hats, Scarves, & plastic buckets to be dyed on mobs that spawns with it
 - Fixed mobs using ice flowers correctly
 - Fixed mobs bouncing on deactivated mushroom trampoline blocks

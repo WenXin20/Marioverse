@@ -1,0 +1,16 @@
+{
+  "additional_wants": {
+    "count": 6.0,
+    "id": "minecraft:salmon"
+  },
+  "gives": {
+    "count": 6,
+    "id": "minecraft:cooked_salmon"
+  },
+  "max_uses": 16.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "marioverse:coin"
+  },
+  "xp": 5.0
+}

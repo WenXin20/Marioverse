@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "marioverse:coin"
+  },
+  "max_uses": 16.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 11.0,
+    "id": "minecraft:glass_pane"
+  },
+  "xp": 10.0
+}

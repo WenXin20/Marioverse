@@ -1,5 +1,12 @@
 {
   "asset_id": "marioverse:entity/toad/profession/librarian_toad",
   "entity_types": "marioverse:toad",
-  "profession": "minecraft:librarian"
+  "profession": "minecraft:librarian",
+  "trade_sets": {
+    "1": "marioverse:toad/librarian/level_1",
+    "2": "marioverse:toad/librarian/level_2",
+    "3": "marioverse:toad/librarian/level_3",
+    "4": "marioverse:toad/librarian/level_4",
+    "5": "marioverse:toad/librarian/level_5"
+  }
 }

@@ -1,5 +1,12 @@
 {
   "asset_id": "marioverse:entity/toad/profession/toolsmith_toad",
   "entity_types": "marioverse:toad",
-  "profession": "minecraft:toolsmith"
+  "profession": "minecraft:toolsmith",
+  "trade_sets": {
+    "1": "marioverse:toad/toolsmith/level_1",
+    "2": "marioverse:toad/toolsmith/level_2",
+    "3": "marioverse:toad/toolsmith/level_3",
+    "4": "marioverse:toad/toolsmith/level_4",
+    "5": "marioverse:toad/toolsmith/level_5"
+  }
 }

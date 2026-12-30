@@ -79,6 +79,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -214,6 +215,7 @@ public class ToadEntity extends Villager implements GeoEntity {
         return Brain.provider(ToadGoalPackages.getMemories(), ToadGoalPackages.getSensors());
     }
 
+    @NotNull
     @Override
     @SuppressWarnings("unchecked")
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {

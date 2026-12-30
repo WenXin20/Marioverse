@@ -1,10 +1,13 @@
 package com.wenxin2.marioverse.event_handlers;
 
+import com.wenxin2.marioverse.datagen.ToadTradeGen;
+import com.wenxin2.marioverse.datagen.VillagerTradeTagsGen;
 import com.wenxin2.marioverse.inventory.WarpPipeFluidHandler;
 import com.wenxin2.marioverse.inventory.WarpPipeItemHandler;
 import com.wenxin2.marioverse.registries.BlockEntityRegistry;
 import com.wenxin2.marioverse.registries.MobProfessionRegistry;
 import com.wenxin2.marioverse.registries.ToadVariantRegistry;
+import com.wenxin2.marioverse.registries.TradeRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.util.RandomSource;
 import com.wenxin2.marioverse.Marioverse;
@@ -438,12 +441,15 @@ public class RegistryEventHandlers {
 
         generator.addProvider(event.includeServer(), new AdvancementDataGen(output, provider, existingFileHelper));
         generator.addProvider(event.includeServer(), new DataMapGen(output, provider));
-        generator.addProvider(event.includeServer(), new DatapackBuiltinEntriesProvider(output, provider, new RegistrySetBuilder()
-                .add(Registries.BANNER_PATTERN, BannerPatternRegistry::bootstrap)
-                .add(Registries.DAMAGE_TYPE, DamageTypeRegistry::bootstrap)
-                .add(Registries.CONFIGURED_FEATURE, SuperTreeFeatures::bootstrap)
-                .add(MobProfessionRegistry.MOB_PROFESSION, MobProfessionRegistry::bootstrap)
-                .add(ToadVariantRegistry.TOAD_VARIANT, ToadVariantRegistry::bootstrap), Set.of(Marioverse.MOD_ID)));
+        DatapackBuiltinEntriesProvider datapackEntries = generator.addProvider(event.includeServer(),
+                new DatapackBuiltinEntriesProvider(output, provider, new RegistrySetBuilder()
+                        .add(Registries.BANNER_PATTERN, BannerPatternRegistry::bootstrap)
+                        .add(Registries.DAMAGE_TYPE, DamageTypeRegistry::bootstrap)
+                        .add(Registries.CONFIGURED_FEATURE, SuperTreeFeatures::bootstrap)
+                        .add(MobProfessionRegistry.MOB_PROFESSION, MobProfessionRegistry::bootstrap)
+                        .add(ToadVariantRegistry.TOAD_VARIANT, ToadVariantRegistry::bootstrap)
+                        .add(TradeRegistry.TRADE_SET, ToadTradeGen::bootstrapSets)
+                        .add(TradeRegistry.VILLAGER_TRADE, ToadTradeGen::bootstrapTrades), Set.of(Marioverse.MOD_ID)));
 
         generator.addProvider(event.includeServer(), blockTags);
         generator.addProvider(event.includeServer(), new BannerPatternTagsGen(output, provider, existingFileHelper));
@@ -455,6 +461,7 @@ public class RegistryEventHandlers {
         generator.addProvider(event.includeServer(), new FluidTagsGen(output, provider, existingFileHelper));
         generator.addProvider(event.includeServer(), new ItemTagsGen(output, provider, blockTags.contentsGetter(), existingFileHelper));
         generator.addProvider(event.includeServer(), new RecipeGen(output, provider));
+        generator.addProvider(event.includeServer(), new VillagerTradeTagsGen(output, datapackEntries.getRegistryProvider(), existingFileHelper));
     }
 
     public static void addPackFinder(final AddPackFindersEvent event) {
