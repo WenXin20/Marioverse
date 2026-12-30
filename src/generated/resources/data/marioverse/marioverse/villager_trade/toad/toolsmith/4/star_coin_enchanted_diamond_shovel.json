@@ -1,0 +1,28 @@
+{
+  "given_item_modifiers": [
+    {
+      "function": "minecraft:enchant_with_levels",
+      "levels": {
+        "type": "minecraft:uniform",
+        "max": 19.0,
+        "min": 5.0
+      },
+      "options": "#minecraft:on_traded_equipment"
+    }
+  ],
+  "gives": {
+    "count": 1,
+    "id": "minecraft:diamond_shovel"
+  },
+  "max_uses": 3.0,
+  "reputation_discount": 0.2,
+  "wants": {
+    "count": {
+      "type": "minecraft:uniform",
+      "max": 24.0,
+      "min": 10.0
+    },
+    "id": "marioverse:star_coin"
+  },
+  "xp": 15.0
+}

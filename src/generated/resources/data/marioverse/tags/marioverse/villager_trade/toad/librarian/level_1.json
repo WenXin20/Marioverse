@@ -1,7 +1,7 @@
 {
   "values": [
-    "marioverse:toad/librarian/1/coin_book_enchanted_book",
-    "marioverse:toad/librarian/1/coin_bookshelf",
-    "marioverse:toad/librarian/1/paper_coin"
+    "marioverse:toad/librarian/1/paper_coin",
+    "marioverse:toad/librarian/1/star_coin_book_enchanted_book",
+    "marioverse:toad/librarian/1/star_coin_bookshelf"
   ]
 }

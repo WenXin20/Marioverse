@@ -10,6 +10,7 @@
   "max_uses": 16.0,
   "reputation_discount": 0.05,
   "wants": {
+    "count": 9.0,
     "id": "marioverse:coin"
   },
   "xp": 5.0

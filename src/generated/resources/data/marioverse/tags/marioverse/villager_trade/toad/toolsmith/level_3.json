@@ -1,9 +1,9 @@
 {
   "values": [
     "marioverse:toad/toolsmith/3/coin_diamond_hoe",
-    "marioverse:toad/toolsmith/3/coin_enchanted_iron_axe",
-    "marioverse:toad/toolsmith/3/coin_enchanted_iron_pickaxe",
-    "marioverse:toad/toolsmith/3/coin_enchanted_iron_shovel",
-    "marioverse:toad/toolsmith/3/flint_coin"
+    "marioverse:toad/toolsmith/3/flint_coin",
+    "marioverse:toad/toolsmith/3/star_coin_enchanted_iron_axe",
+    "marioverse:toad/toolsmith/3/star_coin_enchanted_iron_pickaxe",
+    "marioverse:toad/toolsmith/3/star_coin_enchanted_iron_shovel"
   ]
 }
