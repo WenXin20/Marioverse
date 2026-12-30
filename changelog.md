@@ -8,6 +8,7 @@
       - To add an outfit, place a texture in `assets/<mod id>/textures/entity/toad/profession/<profession>_toad.png`
     - Trades can be configured by datapack
 - Added a 5% chance for Xmas Hats, Scarves, & plastic buckets to be dyed on mobs that spawns with it
+- Nerfed coin drop, mobs that die to fire have a 25% chance to drop unless killed by a fireball, then 100% chance
 - Fixed mobs using ice flowers correctly
 - Fixed mobs bouncing on deactivated mushroom trampoline blocks
 
