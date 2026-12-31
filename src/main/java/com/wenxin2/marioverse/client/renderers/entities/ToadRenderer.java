@@ -49,7 +49,9 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
     private static final String RIGHT_ARM = "rightArm";
     private static final String RIGHT_BOOT = "rightArmorBoot";
     private static final String TORSO = "torso";
-    private static final float BOOTS_CENTER = 2.5F;
+    private static final float BOOTS_OUTER_EDGE = 4.0F;
+    private static final float BOOTS_SIZE = 5.8F;
+    private static final float GECKOLIB_BOOTS_SIZE = 4.5F;
     private static final float HELD_ITEM_SCALE = 0.65F;
     private static final float LEG_LENGTH = 12.0F;
 
@@ -256,17 +258,25 @@ public class ToadRenderer extends GeoEntityRenderer<ToadEntity> {
     }
 
     private static void fitBoots(PoseStack poseStack, GeoBone bone, ModelPart leg, boolean isGeoItem) {
-        float width = isGeoItem ? 1.0F : 0.75F;
+        Vector3f size = ToadRenderer.getInflatedCubeSize(bone);
+        float bootsSize = isGeoItem ? GECKOLIB_BOOTS_SIZE : BOOTS_SIZE;
+        float width = size.x() / bootsSize;
+        float depth = size.z() / bootsSize;
         float height = isGeoItem ? 0.75F : 0.6F;
-        float centerX = isGeoItem ? bone.getPivotX() : Math.signum(bone.getPivotX()) * BOOTS_CENTER;
+        float centerX = Math.signum(bone.getPivotX()) * (BOOTS_OUTER_EDGE - ToadRenderer.getCubeSize(bone).x() / 2.0F);
 
-        leg.setPos(-centerX / width, -LEG_LENGTH, bone.getPivotZ());
+        leg.setPos(-centerX / width, -LEG_LENGTH, bone.getPivotZ() / depth);
         leg.setRotation(0.0F, 0.0F, 0.0F);
-        poseStack.scale(width, height, 1.0F);
+        poseStack.scale(width, height, depth);
     }
 
     private static Vector3f getCubeSize(GeoBone bone) {
         return bone.getCubes().isEmpty() ? new Vector3f(6.0F) : bone.getCubes().getFirst().size().toVector3f();
+    }
+
+    private static Vector3f getInflatedCubeSize(GeoBone bone) {
+        float inflate = bone.getCubes().isEmpty() ? 0.0F : (float) bone.getCubes().getFirst().inflate() * 16.0F;
+        return ToadRenderer.getCubeSize(bone).add(inflate * 2.0F, inflate * 2.0F, inflate * 2.0F);
     }
 
     private static void scaleToBone(PoseStack poseStack, GeoBone bone, float width, float height) {
